@@ -39,21 +39,21 @@ export function eventQuickstartHtml(card: EventQuickstartCard): string {
       <div class="serial"><span>POCKET // EVENT</span><code>${serial}</code></div>
       <div class="brand-wrap">
         <div class="brand">POCKET</div>
-        <div class="pass"><div class="tiny">Valid for one scene</div><div class="when">${escape(when)}</div></div>
+        <div class="pass"><div class="tiny">1개 장면에 유효</div><div class="when">${escape(when)}</div></div>
       </div>
-      <div class="admit">Admit one jump</div>
+      <div class="admit">1회 점프 허용</div>
     </aside>
 
     <section class="body">
-      <div class="body-top"><div class="kicker">A little time skip</div><div class="classification">scene handoff</div></div>
+      <div class="body-top"><div class="kicker">짧은 시간 건너뛰기</div><div class="classification">장면 전환</div></div>
       <h2>${escape(card.title)}</h2>
       <p class="people">${escape(card.people)}</p>
       ${card.description ? `<p class="desc">${escape(card.description)}</p>` : ''}
 
-      <div class="route"><span>Messages</span><span class="route-line"></span><span>Scene</span></div>
+      <div class="route"><span>메시지</span><span class="route-line"></span><span>장면</span></div>
 
       <div class="footer">
-        <div class="carried"><b>${messageCount} texts carried forward</b>Context preserved from the preceding exchange</div>
+        <div class="carried"><b>${messageCount} texts carried forward</b>이전 대화의 맥락이 보존되었습니다</div>
         <div class="barcode" aria-hidden="true"></div>
       </div>
     </section>

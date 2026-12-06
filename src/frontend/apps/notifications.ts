@@ -25,13 +25,13 @@ function notificationRow(host: NotificationsViewHost, notification: PhoneNotific
   copy.append(el('strong', '', notification.title), el('span', 'lp-copy', notification.body), el('time', 'lp-copy', formatTime(notification.createdAt)))
   const avatar = el('span', 'lp-notification-avatar', notification.title.slice(0, 1).toUpperCase()); avatar.setAttribute('aria-hidden', 'true')
   open.append(avatar, copy)
-  open.setAttribute('aria-label', `Open ${notification.title}`)
+  open.setAttribute('aria-label', `${notification.title} 열기`)
   open.addEventListener('click', () => {
     host.send('lumiphone:notification_mark_read', { notificationId: notification.id })
     host.navigate(notification.route || { app: notification.app })
   })
   const dismiss = button('×', 'lp-notification-dismiss')
-  dismiss.setAttribute('aria-label', `Dismiss ${notification.title}`)
+  dismiss.setAttribute('aria-label', `${notification.title} 닫기`)
   dismiss.addEventListener('click', () => host.send('lumiphone:notification_dismiss', { notificationId: notification.id }))
   row.append(open, dismiss)
   return row
@@ -40,9 +40,9 @@ function notificationRow(host: NotificationsViewHost, notification: PhoneNotific
 export function renderNotificationsView(host: NotificationsViewHost): HTMLDivElement {
   const notifications = activeNotifications(host.notifications).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
   const unread = notifications.filter((entry) => !entry.read).length
-  const { page, content } = host.page('Notification Center', unread ? `${unread} unread` : 'All caught up', { label: notifications.length ? 'Clear' : '', enabled: Boolean(notifications.length), callback: () => { if (window.confirm('Clear all notifications? Messages remain in their apps.')) host.send('lumiphone:notifications_clear', { mode: 'all' }) } })
+  const { page, content } = host.page('알림 센터', unread ? `읽지 않음 ${unread}개` : '모두 확인했어요', { label: notifications.length ? '지우기' : '', enabled: Boolean(notifications.length), callback: () => { if (window.confirm('모든 알림을 지울까요? 메시지는 각 앱에 그대로 남습니다.')) host.send('lumiphone:notifications_clear', { mode: 'all' }) } })
   if (notifications.some((entry) => entry.read)) {
-    const clearRead = button('Clear read', 'lp-button lp-button-quiet')
+    const clearRead = button('읽은 알림 지우기', 'lp-button lp-button-quiet')
     clearRead.addEventListener('click', () => host.send('lumiphone:notifications_clear', { mode: 'read' }))
     content.appendChild(clearRead)
   }
@@ -50,13 +50,13 @@ export function renderNotificationsView(host: NotificationsViewHost): HTMLDivEle
   const earlier: PhoneNotification[] = []
   const now = new Date()
   for (const entry of notifications) (sameDay(new Date(entry.createdAt), now) ? today : earlier).push(entry)
-  for (const [label, entries] of [['Today', today], ['Earlier', earlier]] as const) {
+  for (const [label, entries] of [['오늘', today], ['이전', earlier]] as const) {
     if (!entries.length) continue
     const group = el('section', 'lp-notification-group')
     group.appendChild(el('div', 'lp-eyebrow', label))
     for (const entry of entries) group.appendChild(notificationRow(host, entry))
     content.appendChild(group)
   }
-  if (!notifications.length) content.appendChild(el('p', 'lp-notification-empty', 'No notifications. Messages, trackers, notes, and timeline data remain in their apps.'))
+  if (!notifications.length) content.appendChild(el('p', 'lp-notification-empty', '알림이 없습니다. 메시지, 트래커, 메모, 타임라인 데이터는 각 앱에 그대로 남아 있어요.'))
   return page
 }

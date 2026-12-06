@@ -231,7 +231,7 @@ function choices(label: string, value: string, options: string[] | undefined, ch
     const selected = new Set(value.split(',').map(x => x.trim()).filter(Boolean));
     const list = el('div', 'lumistry-choice-list');
     const publish = () => { const result = [...selected].join(', '); summary.textContent = label + (result ? ': ' + result : ''); change(result); };
-    const search=el('input','lp-input'),more=act('Show more choices',()=>{limit+=20;refresh();});let limit=20;
+    const search=el('input','lp-input'),more=act('선택지 더 보기',()=>{limit+=20;refresh();});let limit=20;
     search.type='search';search.placeholder='Search '+label;search.setAttribute('aria-label','Search '+label+' choices');
     const refresh=()=>{list.replaceChildren();const matches=options.filter(v=>v.toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>Number(selected.has(b))-Number(selected.has(a)));const shown=options.length>20?matches.slice(0,limit):matches;
     for (const option of shown) {
@@ -361,7 +361,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
     card.append(looks);}
     if (!self)
         card.append(control('Distance (km)',hasKnownDistance(p)?String(p.distanceKm):'',v=>{p.distanceKm=v.trim()?Number(v):100001;if(v.trim())p.location={...p.location,mode:'radius'};},'number'));
-    if(!self){const key=reviewedSettingKey(datingFor(h.state,h.owner));if(key&&profileSettingKey(p)!==key)card.append(el('p','lp-copy','Setting membership is unconfirmed. Confirm only if this person belongs in your reviewed world.'),act('Confirm current setting',()=>{p.location={mode:hasKnownDistance(p)?'radius':'setting',settingKey:key};h.render();},false,'check'));}
+    if(!self){const key=reviewedSettingKey(datingFor(h.state,h.owner));if(key&&profileSettingKey(p)!==key)card.append(el('p','lp-copy','Setting membership is unconfirmed. Confirm only if this person belongs in your reviewed world.'),act('현재 배경 확정',()=>{p.location={mode:hasKnownDistance(p)?'radius':'setting',settingKey:key};h.render();},false,'check'));}
     if(!self||section==='public'||section==='details'){
     const details = el('details'), summary = el('summary', '', 'Profile details & visibility');
     details.append(summary);
@@ -542,7 +542,7 @@ function profileCard(h: DatingHost, p: DatingProfile, canManage = false): HTMLEl
         const menuLabel = el('summary', '', '⋯'); menuLabel.setAttribute('aria-label', 'Profile & photo options');
         tools.append(menuLabel);
         const actions = el('div', 'lumistry-actions');
-        const generate = act('Generate photo', () => { h.ui.photoTarget = p.id; h.ui.photoBrief = ''; h.render(); }, false, 'camera');
+        const generate = act('사진 생성', () => { h.ui.photoTarget = p.id; h.ui.photoBrief = ''; h.render(); }, false, 'camera');
         generate.disabled = !h.images || h.ui.busy;
         if (p.id !== 'self') {
             const develop = act(p.development?.error ? 'Retry background development' : 'Develop NPC profile', () => h.action('enrich', { profileId: p.id }), false, 'sparkle');
@@ -553,29 +553,29 @@ function profileCard(h: DatingHost, p: DatingProfile, canManage = false): HTMLEl
                 if (!p.development.error && (canPortray ? p.development.portrayal : p.development.match)) { develop.textContent = 'Background developed'; develop.disabled = true; }
                 develop.title = p.development.error || 'Background develops after a mutual match; further portrayal follows contact exchange or an established meeting.';
             }
-            if(datingFor(h.state,h.owner).generationSettings.experience?.voiceLab){const lab=act('Practice talking · model request, not canon',()=>h.action('voice_lab',{profileId:p.id}),false,'sparkle');lab.disabled=h.ui.busy||!h.generation||!p.development||!datingFor(h.state,h.owner).decisions.some(x=>x.profileId===p.id&&x.status==='matched');actions.append(lab);}
+            if(datingFor(h.state,h.owner).generationSettings.experience?.voiceLab){const lab=act('대화 연습 · 모델 요청이며 공식 설정 아님',()=>h.action('voice_lab',{profileId:p.id}),false,'sparkle');lab.disabled=h.ui.busy||!h.generation||!p.development||!datingFor(h.state,h.owner).decisions.some(x=>x.profileId===p.id&&x.status==='matched');actions.append(lab);}
             if(!datingFor(h.state,h.owner).decisions.some(x=>x.profileId===p.id&&x.status==='matched')){
-                const force=act('Force match',()=>h.action('force_match',{profileId:p.id}),false,'doodle:heart');force.disabled=!!h.ui.busy||!datingFor(h.state,h.owner).self;actions.append(force);
+                const force=act('강제 매칭',()=>h.action('force_match',{profileId:p.id}),false,'doodle:heart');force.disabled=!!h.ui.busy||!datingFor(h.state,h.owner).self;actions.append(force);
             }
-            actions.append(develop, act('Edit profile', () => { h.ui.draft = structuredClone(p); h.ui.editingNpc = true; h.render(); }, false, 'edit'));
+            actions.append(develop, act('프로필 수정', () => { h.ui.draft = structuredClone(p); h.ui.editingNpc = true; h.render(); }, false, 'edit'));
             if (!datingFor(h.state, h.owner).decisions.some(x => x.profileId === p.id && x.conversationId))
-                actions.append(act('Remove profile', () => h.action('remove', { profileId: p.id }), false, 'trash', true,'remove'));
+                actions.append(act('프로필 삭제', () => h.action('remove', { profileId: p.id }), false, 'trash', true,'remove'));
         }
         const rewriting=el('details','lp-stack');rewriting.append(el('summary','','Rewrite one public item'));
         const item=el('select','lp-select');item.setAttribute('aria-label','Public item to rewrite');
         const addItem=(value:string,label:string)=>{const option=el('option','',label);option.value=value;item.append(option);};
         addItem('bio','Bio');p.person?.prompts.forEach((_q,i)=>addItem(`answer:${i}`,`Answer ${i+1}`));p.photoPlan.forEach((_plan,i)=>addItem(`caption:${i}`,`Caption ${i+1}`));
-        const rewrite=act('Create rewrite draft',()=>{const [target,index]=item.value.split(':');h.action('rewrite_item',{profileId:p.id,target,...(index!==undefined?{index:Number(index)}:{})});},false,'sparkle');rewrite.disabled=!h.generation||!!h.ui.profileBusy;rewriting.append(item,rewrite);actions.append(rewriting);
-        actions.append(generate, act('Choose from Gallery', () => h.gallery(p.id), false, 'image'));
+        const rewrite=act('다시 쓰기 초안 작성',()=>{const [target,index]=item.value.split(':');h.action('rewrite_item',{profileId:p.id,target,...(index!==undefined?{index:Number(index)}:{})});},false,'sparkle');rewrite.disabled=!h.generation||!!h.ui.profileBusy;rewriting.append(item,rewrite);actions.append(rewriting);
+        actions.append(generate, act('갤러리에서 선택', () => h.gallery(p.id), false, 'image'));
         const currentPhoto = () => inventory[h.ui.photoIndex[p.id] || 0]?.photo;
         if (p.photos.length) {
-            const reroll = act('Reroll this photo', () => { const photo = currentPhoto(); if (photo) h.action('photo', { profileId: p.id, index: p.photos.indexOf(photo) }); }, false, 'refresh');
-            const remove = act('Remove this photo', () => { const photo = currentPhoto(); if (photo) h.action('photo_remove', { profileId: p.id, index: p.photos.indexOf(photo) }); }, false, 'trash', true);
+            const reroll = act('이 사진 다시 생성', () => { const photo = currentPhoto(); if (photo) h.action('photo', { profileId: p.id, index: p.photos.indexOf(photo) }); }, false, 'refresh');
+            const remove = act('이 사진 삭제', () => { const photo = currentPhoto(); if (photo) h.action('photo_remove', { profileId: p.id, index: p.photos.indexOf(photo) }); }, false, 'trash', true);
             tools.addEventListener('toggle', () => { reroll.disabled = remove.disabled = !currentPhoto() || h.ui.busy; });
             actions.append(reroll, remove);
         }
         tools.append(actions);
-        if(p.hasPrivateAuthoring)tools.append(act('Private authoring inspector',()=>h.action('inspect_profile_authoring',{profileId:p.id}),h.ui.busy,'eye'));
+        if(p.hasPrivateAuthoring)tools.append(act('비공개 작성 인스펙터',()=>h.action('inspect_profile_authoring',{profileId:p.id}),h.ui.busy,'eye'));
         else if(p.authoring){const inspector=el('details','lp-stack');inspector.append(el('summary','','Private authoring inspector'),profileAuthoringSources(p.authoring,p.development?.voiceLab));tools.append(inspector);}
 
         if (p.photoPlan.length) {
@@ -609,11 +609,11 @@ function profileCard(h: DatingHost, p: DatingProfile, canManage = false): HTMLEl
 function connectionActions(h: DatingHost, p: DatingProfile, x: DatingDecision): HTMLElement {
     const card = el('div', 'lumistry-connection-actions lp-stack');
     if (x.status === 'matched' && x.conversationId) {
-        card.append(act('Open dating chat', () => h.openConversation(x.conversationId!), true, 'chat'));
+        card.append(act('데이트 채팅 열기', () => h.openConversation(x.conversationId!), true, 'chat'));
         if(h.planDate)card.append(act('Plan a date',()=>h.planDate!(x.conversationId!)));
         card.append(renderAgreedDateSummaries(h.state,h.owner,x.conversationId,id=>h.openTimeline?.(id)));
         if (p.privateFields.photoOpener && !h.state.conversations.find(c => c.id === x.conversationId)?.messages.length) {
-            const opener = act('Create incoming photo', () => h.action('photo', { profileId: p.id, incoming: true }), false, 'camera');
+            const opener = act('받는 사진 만들기', () => h.action('photo', { profileId: p.id, incoming: true }), false, 'camera');
             opener.disabled = h.ui.busy || !h.images;
             card.append(opener);
         }
@@ -631,12 +631,12 @@ function connectionActions(h: DatingHost, p: DatingProfile, x: DatingDecision): 
         }, false, 'chat');
         ordinary.disabled = !agreed || h.ui.busy;
         exchange.append(label, ordinary);
-        card.append(exchange, act('Unmatch', () => h.action('unmatch', { profileId: p.id }), false, 'x', true,'unmatch'));
+        card.append(exchange, act('매칭 취소', () => h.action('unmatch', { profileId: p.id }), false, 'x', true,'unmatch'));
     }
     if (x.status === 'unmatched' && x.conversationId)
-        card.append(act('Read archived chat', () => h.openConversation(x.conversationId!), false, 'chat'));
+        card.append(act('보관된 채팅 읽기', () => h.openConversation(x.conversationId!), false, 'chat'));
     if (x.status === 'evaluating')
-        card.append(act('Recover interrupted evaluation', () => h.action('recover'), false, 'refresh'));
+        card.append(act('중단된 평가 복구', () => h.action('recover'), false, 'refresh'));
     if (x.status === 'error')
         card.append(act('Remove failed like', () => h.action('clear_error', { profileId: p.id }), false, 'trash', true,'remove'));
     return card;
@@ -687,17 +687,17 @@ function savedProfileControls(h:DatingHost):HTMLElement {
   if(entry){
    box.append(el('p','lp-copy','Saved '+entry.updatedAt+' · Loading replaces your current unsaved editor. Your active profile stays unchanged until you save.'));
    const load=act('Load for review',()=>h.action('saved_profile_load',{profileId:entry.id,revision:entry.revision}),true);load.disabled=h.ui.busy||!!h.ui.profileBusy;box.append(load);
-   const remove=act('Delete saved copy',()=>{h.ui.savedProfileDeleteId=entry.id;h.render();},false,undefined,true);remove.disabled=h.ui.busy;box.append(remove);
-   if(h.ui.savedProfileDeleteId===entry.id){const confirm=act('Confirm delete saved copy',()=>h.action('saved_profile_delete',{profileId:entry.id,revision:entry.revision}),false,undefined,true);confirm.disabled=h.ui.busy;box.append(el('p','lp-copy','Deletes only this reusable copy. Your active profile and chats stay saved.'),confirm,act('Keep saved copy',()=>{h.ui.savedProfileDeleteId=undefined;h.render();}));}
+   const remove=act('저장된 사본 삭제',()=>{h.ui.savedProfileDeleteId=entry.id;h.render();},false,undefined,true);remove.disabled=h.ui.busy;box.append(remove);
+   if(h.ui.savedProfileDeleteId===entry.id){const confirm=act('저장된 사본 삭제 확인',()=>h.action('saved_profile_delete',{profileId:entry.id,revision:entry.revision}),false,undefined,true);confirm.disabled=h.ui.busy;box.append(el('p','lp-copy','Deletes only this reusable copy. Your active profile and chats stay saved.'),confirm,act('저장된 사본 유지',()=>{h.ui.savedProfileDeleteId=undefined;h.render();}));}
   }
  }
  const active=datingFor(h.state,h.owner).self,current=h.ui.selfEditing||!active?h.ui.editor:active;
  if(current){
   box.append(control('Saved copy name',h.ui.savedProfileName??current.alias,v=>h.ui.savedProfileName=v));
   const payload=()=>({name:h.ui.savedProfileName??current.alias,profile:current});
-  const save=act('Save as new copy',()=>h.action('saved_profile_save',payload()));save.disabled=h.ui.busy||!!h.ui.profileBusy;box.append(save);
+  const save=act('새 사본으로 저장',()=>h.action('saved_profile_save',payload()));save.disabled=h.ui.busy||!!h.ui.profileBusy;box.append(save);
   const entry=entries?.find(e=>e.id===h.ui.savedProfileId);
-  if(entry){const update=act('Update selected copy',()=>h.action('saved_profile_save',{...payload(),profileId:entry.id,revision:entry.revision}));update.disabled=save.disabled;box.append(update);}
+  if(entry){const update=act('선택한 사본 업데이트',()=>h.action('saved_profile_save',{...payload(),profileId:entry.id,revision:entry.revision}));update.disabled=save.disabled;box.append(update);}
   box.append(el('p','lp-copy','Saving a reusable copy does not change the active profile or generate anything. Appearance, answers, privacy choices and gallery references are included.'));
  }
  return box;
@@ -765,7 +765,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     page.append(tabs);
     const content = el('div', 'lp-content');
     const d = datingFor(h.state, h.owner);
-    if(h.matchNotices?.length){const notices=h.matchNotices,notice=el('section','lumistry-match-notice');const key=JSON.stringify(notices.map(n=>[n.profileId,n.conversationId,n.forced])),fresh=h.ui.matchNoticeKey!==key;h.ui.matchNoticeKey=key;notice.dataset.new=String(fresh);notice.setAttribute('role',fresh?'status':'region');notice.setAttribute('aria-label','New matches');notice.setAttribute('aria-live',fresh?'polite':'off');notice.append(el('strong','',notices.length>1?`${notices.length} new matches`:notices[0].forced?'Match created':'You liked each other.'));for(const n of notices){const person=d.profiles.find(p=>p.id===n.profileId);notice.append(act(`Say hello${notices.length>1?' to '+(person?.alias||'your match'):''}`,()=>{h.dismissMatchNotices?.();h.openConversation(n.conversationId);}));}notice.append(act('Dismiss',()=>{h.dismissMatchNotices?.();h.render();}));content.append(notice);}
+    if(h.matchNotices?.length){const notices=h.matchNotices,notice=el('section','lumistry-match-notice');const key=JSON.stringify(notices.map(n=>[n.profileId,n.conversationId,n.forced])),fresh=h.ui.matchNoticeKey!==key;h.ui.matchNoticeKey=key;notice.dataset.new=String(fresh);notice.setAttribute('role',fresh?'status':'region');notice.setAttribute('aria-label','New matches');notice.setAttribute('aria-live',fresh?'polite':'off');notice.append(el('strong','',notices.length>1?`${notices.length} new matches`:notices[0].forced?'Match created':'You liked each other.'));for(const n of notices){const person=d.profiles.find(p=>p.id===n.profileId);notice.append(act(`Say hello${notices.length>1?' to '+(person?.alias||'your match'):''}`,()=>{h.dismissMatchNotices?.();h.openConversation(n.conversationId);}));}notice.append(act('닫기',()=>{h.dismissMatchNotices?.();h.render();}));content.append(notice);}
 
     page.append(content);
     const preferenceScope=JSON.stringify([h.state.chatId,h.state.characterId,h.owner]);
@@ -775,15 +775,15 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     const settingsTools=h.ui.tab==='settings'?el('details','lp-card lumistry-settings-section'):undefined;
     const diagnostics=el('div','lp-stack');
     if(settingsTools)settingsTools.append(el('summary','','Troubleshooting & archives'),diagnostics,qualityTools(d));
-    const exportDiagnostics=act('Export all Lumistry diagnostics',()=>h.action('export_diagnostics',{frontendPerformance:frontendPerformance.snapshot('ui')}),!!h.ui.busy,'download');
+    const exportDiagnostics=act('모든 Lumistry 진단 내보내기',()=>h.action('export_diagnostics',{frontendPerformance:frontendPerformance.snapshot('ui')}),!!h.ui.busy,'download');
 
     diagnostics.append(el('p','lp-copy','One private file with settings, measurements, failures and all retained repair evidence.'));
-    diagnostics.append(act('Preview redacted support export',()=>h.action('export_diagnostics',{redacted:true}),false,'eye'));
-    if(h.ui.supportExport){const preview=el('details','lp-card');preview.open=true;preview.append(el('summary','','Redacted support file'),el('p','lp-copy','Technical counts only. Review before sharing; this is not guaranteed anonymous.'));const text=JSON.stringify(h.ui.supportExport,null,2),body=el('pre','',text);body.style.maxHeight='240px';body.style.overflow='auto';preview.append(body,act('Download support file',()=>{const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lumistry-support.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),act('Dismiss preview',()=>{h.ui.supportExport=undefined;h.render();}));content.append(preview);}
+    diagnostics.append(act('마스킹된 지원 내보내기 미리보기',()=>h.action('export_diagnostics',{redacted:true}),false,'eye'));
+    if(h.ui.supportExport){const preview=el('details','lp-card');preview.open=true;preview.append(el('summary','','Redacted support file'),el('p','lp-copy','Technical counts only. Review before sharing; this is not guaranteed anonymous.'));const text=JSON.stringify(h.ui.supportExport,null,2),body=el('pre','',text);body.style.maxHeight='240px';body.style.overflow='auto';preview.append(body,act('지원 파일 다운로드',()=>{const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lumistry-support.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),act('Dismiss preview',()=>{h.ui.supportExport=undefined;h.render();}));content.append(preview);}
 
     if (h.ui.tab === 'filters') {
         content.append(renderSimpleFilters(h,d,{ageRange,choices,height:(value,change)=>heightControl(h,value,change,true)}));
-        const extras=el('details');extras.append(el('summary','','Your private interests · separate from filters'),act('My interests',()=>{h.ui.tab='self';h.ui.selfPage='interests';h.render();}),act('World and advanced settings',()=>openPanel(h,'settings')));content.append(extras);
+        const extras=el('details');extras.append(el('summary','','Your private interests · separate from filters'),act('My interests',()=>{h.ui.tab='self';h.ui.selfPage='interests';h.render();}),act('세계관 및 고급 설정',()=>openPanel(h,'settings')));content.append(extras);
         return page;
     }
     if (h.ui.tab === 'self' && (!d.self || h.ui.selfEditing)) page.dataset.lumistryView = 'self:edit';
@@ -794,11 +794,11 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     const periodUsage=subtractUsage(d.discoveryAccounting,d.measurementBaseline?.accounting),periodTelemetry=measurementTelemetry(d.creationTelemetry||emptyCreationTelemetry(),d.measurementBaseline);
     if(periodUsage.calls)diagnostics.append(el('p','lp-copy',`Discovery accounting: ${periodUsage.calls} calls in this measurement period; ${periodUsage.input.toLocaleString()} input + ${periodUsage.output.toLocaleString()} output tokens across ${periodUsage.reported} fully reported calls. Missing usage excluded.`));
     {
-        const t=creationSummary(periodTelemetry),panel=el('details','lumistry-progress');panel.append(el('summary','','Creation measurements'),el('p','lp-copy',`${t.published} published · ${t.unfinished} unfinished · ${t.abandoned} abandoned candidates. ${t.usage.calls} calls; ${t.usage.reported}/${t.usage.calls} fully measured. ${t.usage.input.toLocaleString()} input + ${t.usage.output.toLocaleString()} output reported tokens, including ${t.usage.reasoning.toLocaleString()} reasoning tokens. Missing usage is excluded.`),el('p','lp-copy',`${t.photoRecords} accepted photo records across ${t.photoCalls} photo calls; ${t.interrupted} interrupted requests. First-pass checkpoints ${t.firstPassAccepted}/${t.firstPass}; repairs ${t.repairsAccepted}/${t.repairs}, spending ${t.repairUsage.input.toLocaleString()} input + ${t.repairUsage.output.toLocaleString()} output reported tokens. Cached-input coverage ${t.cachedReported}/${t.usage.calls}, ${t.cachedInput.toLocaleString()} reported cached input tokens.${t.callsPerPublished===undefined?'':` ${t.callsPerPublished.toFixed(2)} calls per published candidate, including its repairs.${t.tokensPerPublished===undefined?'':' '+Math.round(t.tokensPerPublished).toLocaleString()+' reported tokens per published candidate.'}`} Overall totals also retain unfinished and abandoned work; monetary cost is unknown.`));panel.append(el('p','lp-copy',`Error status recorded for ${t.validationReported}/${t.usage.calls} requests: ${t.validResponses} without errors, ${t.invalidResponses} with errors. Request-size sections recorded for ${t.sectionReported}/${t.usage.calls}; source bytes are not provider tokens.`));panel.append(act('Export creation measurements',()=>{const payload={version:1,exportedAt:new Date().toISOString(),settings:d.generationSettings.creation,configuration:h.creationConfiguration,publishedPlans:d.profiles.flatMap(p=>p.creationPlan?[{planId:p.creationPlan.id,contract:p.creationPlan.creationContract,work:{roleId:p.creationPlan.work.roleId,family:p.creationPlan.work.family,domain:p.creationPlan.work.domain},species:p.creationPlan.species?{id:p.creationPlan.species.id,family:p.creationPlan.species.family}:undefined,speciesPolicy:p.creationPlan.speciesPolicyVersion,speciesCatalog:p.creationPlan.speciesCatalogVersion,creativeSpecies:p.creationPlan.creativeSpecies?.status,appearance:p.creationPlan.appearance,aesthetic:p.creationPlan.aesthetic,experience:p.creationPlan.experience,photoCount:p.creationPlan.photoCount,questionCount:p.creationPlan.questionCount}]:[]),lifetime:d.discoveryAccounting,measurementStartedAt:d.measurementBaseline?.startedAt,cumulative:periodTelemetry,jobs:[d.discoveryJob,d.draftJob].filter(Boolean).map(j=>({id:j!.id,contract:j!.creationContract,scheduling:j!.scheduling,invocation:j!.invocation,spent:j!.spent,metrics:j!.metrics,plans:j!.slots.map(s=>({slot:s.id,planId:s.plan?.id,policy:s.plan?.policyVersion,catalog:s.plan?.catalogVersion,species:s.plan?.species?{id:s.plan.species.id,family:s.plan.species.family}:undefined,speciesPolicy:s.plan?.speciesPolicyVersion,speciesCatalog:s.plan?.speciesCatalogVersion,creativeSpecies:s.plan?.creativeSpecies?.status,appearance:s.plan?.appearance,aesthetic:s.plan?.aesthetic,status:s.status}))})),limits:'Reported token usage only; reasoning is included in output. Unknown monetary cost. Prompt documents provide current source instructions, not exact historical provider requests.'};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lumistry-creation-measurements.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},false,'download'));const archiveButton=act('Archive and clear measurements',()=>h.action('archive_measurements'),false,'archive',true,'archive_measurements');archiveButton.disabled=!!(h.ui.profileBusy||h.ui.busy);panel.append(archiveButton,el('p','lp-copy',`Archives this period and clears visible counters and recent diagnostics. Profiles, drafts, lifetime accounting and spending limits stay saved.${d.measurementBaseline?' Current period started '+d.measurementBaseline.startedAt+'.':''} Candidates carried over from an earlier period do not receive a full-profile cost average.`));
+        const t=creationSummary(periodTelemetry),panel=el('details','lumistry-progress');panel.append(el('summary','','Creation measurements'),el('p','lp-copy',`${t.published} published · ${t.unfinished} unfinished · ${t.abandoned} abandoned candidates. ${t.usage.calls} calls; ${t.usage.reported}/${t.usage.calls} fully measured. ${t.usage.input.toLocaleString()} input + ${t.usage.output.toLocaleString()} output reported tokens, including ${t.usage.reasoning.toLocaleString()} reasoning tokens. Missing usage is excluded.`),el('p','lp-copy',`${t.photoRecords} accepted photo records across ${t.photoCalls} photo calls; ${t.interrupted} interrupted requests. First-pass checkpoints ${t.firstPassAccepted}/${t.firstPass}; repairs ${t.repairsAccepted}/${t.repairs}, spending ${t.repairUsage.input.toLocaleString()} input + ${t.repairUsage.output.toLocaleString()} output reported tokens. Cached-input coverage ${t.cachedReported}/${t.usage.calls}, ${t.cachedInput.toLocaleString()} reported cached input tokens.${t.callsPerPublished===undefined?'':` ${t.callsPerPublished.toFixed(2)} calls per published candidate, including its repairs.${t.tokensPerPublished===undefined?'':' '+Math.round(t.tokensPerPublished).toLocaleString()+' reported tokens per published candidate.'}`} Overall totals also retain unfinished and abandoned work; monetary cost is unknown.`));panel.append(el('p','lp-copy',`Error status recorded for ${t.validationReported}/${t.usage.calls} requests: ${t.validResponses} without errors, ${t.invalidResponses} with errors. Request-size sections recorded for ${t.sectionReported}/${t.usage.calls}; source bytes are not provider tokens.`));panel.append(act('생성 측정값 내보내기',()=>{const payload={version:1,exportedAt:new Date().toISOString(),settings:d.generationSettings.creation,configuration:h.creationConfiguration,publishedPlans:d.profiles.flatMap(p=>p.creationPlan?[{planId:p.creationPlan.id,contract:p.creationPlan.creationContract,work:{roleId:p.creationPlan.work.roleId,family:p.creationPlan.work.family,domain:p.creationPlan.work.domain},species:p.creationPlan.species?{id:p.creationPlan.species.id,family:p.creationPlan.species.family}:undefined,speciesPolicy:p.creationPlan.speciesPolicyVersion,speciesCatalog:p.creationPlan.speciesCatalogVersion,creativeSpecies:p.creationPlan.creativeSpecies?.status,appearance:p.creationPlan.appearance,aesthetic:p.creationPlan.aesthetic,experience:p.creationPlan.experience,photoCount:p.creationPlan.photoCount,questionCount:p.creationPlan.questionCount}]:[]),lifetime:d.discoveryAccounting,measurementStartedAt:d.measurementBaseline?.startedAt,cumulative:periodTelemetry,jobs:[d.discoveryJob,d.draftJob].filter(Boolean).map(j=>({id:j!.id,contract:j!.creationContract,scheduling:j!.scheduling,invocation:j!.invocation,spent:j!.spent,metrics:j!.metrics,plans:j!.slots.map(s=>({slot:s.id,planId:s.plan?.id,policy:s.plan?.policyVersion,catalog:s.plan?.catalogVersion,species:s.plan?.species?{id:s.plan.species.id,family:s.plan.species.family}:undefined,speciesPolicy:s.plan?.speciesPolicyVersion,speciesCatalog:s.plan?.speciesCatalogVersion,creativeSpecies:s.plan?.creativeSpecies?.status,appearance:s.plan?.appearance,aesthetic:s.plan?.aesthetic,status:s.status}))})),limits:'Reported token usage only; reasoning is included in output. Unknown monetary cost. Prompt documents provide current source instructions, not exact historical provider requests.'};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lumistry-creation-measurements.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},false,'download'));const archiveButton=act('Archive and clear measurements',()=>h.action('archive_measurements'),false,'archive',true,'archive_measurements');archiveButton.disabled=!!(h.ui.profileBusy||h.ui.busy);panel.append(archiveButton,el('p','lp-copy',`Archives this period and clears visible counters and recent diagnostics. Profiles, drafts, lifetime accounting and spending limits stay saved.${d.measurementBaseline?' Current period started '+d.measurementBaseline.startedAt+'.':''} Candidates carried over from an earlier period do not receive a full-profile cost average.`));
         const saved=el('details');saved.append(el('summary','','Archived measurement periods'));
         for(const archive of d.measurementArchives||[])saved.append(act(`${archive.createdAt} · ${archive.calls} calls · ${(archive.input+archive.output).toLocaleString()} reported tokens`,()=>h.action('archive_read',{archiveId:archive.id}),false,'eye'));
         if(!d.measurementArchives?.length)saved.append(el('p','lp-copy','No archived periods yet.'));panel.append(saved);
-        if((h.ui.authoringArchive as any)?.kind==='measurements')panel.append(el('pre','lumistry-authoring-source',JSON.stringify(h.ui.authoringArchive,null,2)),act('Download archived measurements',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(h.ui.authoringArchive,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lumistry-archived-measurements.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},false,'download'),act('Close archive',()=>{h.ui.authoringArchive=undefined;h.render()},false,'x'));
+        if((h.ui.authoringArchive as any)?.kind==='measurements')panel.append(el('pre','lumistry-authoring-source',JSON.stringify(h.ui.authoringArchive,null,2)),act('보관된 측정값 다운로드',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(h.ui.authoringArchive,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lumistry-archived-measurements.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},false,'download'),act('보관함 닫기',()=>{h.ui.authoringArchive=undefined;h.render()},false,'x'));
         diagnostics.append(panel);
     }
     }
@@ -808,10 +808,10 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         const review=el('section','lumistry-progress lp-stack');review.append(el('strong','','Review provisional species · '+proposal.name),el('p','lp-copy','Accept for this character only. It does not establish a new world population. Review the anatomy and setting fit before continuing.'));
         for(const key of ['bodyPlan','limbs','surface','face','currentForm','compatibility','minAdultAge','requires'])review.append(el('p','lp-copy',key+': '+(Array.isArray(proposal[key])?proposal[key].join(', '):String(proposal[key]))));
         const payload={slotId:slot.id,jobId:job!.id,planRevision:slot.plan.revision,manual:label==='Manual draft',proposalSnapshot:JSON.stringify(proposal)};
-        review.append(act('Accept species for this character',()=>h.action('species_accept',payload),h.ui.profileBusy,'check'),act('Reject provisional species',()=>h.action('species_reject',payload),h.ui.profileBusy,'x'));content.append(review);
+        review.append(act('이 캐릭터의 종족 수락',()=>h.action('species_accept',payload),h.ui.profileBusy,'check'),act('임시 종족 거절',()=>h.action('species_reject',payload),h.ui.profileBusy,'x'));content.append(review);
     }
     if(h.ui.tab==='discover'&&!h.ui.profileBusy&&!h.ui.profileError&&d.discoveryJob?.lastError&&['partial','paused'].includes(d.discoveryJob.status)){
-        const attention=el('section','lumistry-progress');attention.setAttribute('role','alert');attention.append(el('strong','','Saved discovery work needs attention'),el('p','lp-copy',d.discoveryJob.lastError),act('Review saved work',()=>openPanel(h,'settings','technical')));content.append(attention);
+        const attention=el('section','lumistry-progress');attention.setAttribute('role','alert');attention.append(el('strong','','Saved discovery work needs attention'),el('p','lp-copy',d.discoveryJob.lastError),act('저장된 작업 검토',()=>openPanel(h,'settings','technical')));content.append(attention);
     }
     if(h.ui.tab==='settings'&&h.ui.settingsPage==='technical'&&authoringJobs.some(([,job])=>job?.slots.some(s=>s.progress||s.quarantinedProgress))){
         const inspect=el('details','lumistry-progress');inspect.append(el('summary','','Private unfinished authoring'),el('p','lp-copy','Editor-only evidence; unfinished people are not public profiles or contacts.'));
@@ -819,12 +819,12 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
             for(const slot of job?.slots.filter(s=>s.progress||s.quarantinedProgress)||[]){
                 const section=el('details');
                 const draft={jobId:job!.id,slotId:slot.id,manual:label==='Manual draft'};
-                section.append(el('summary','',`${label} · ${slot.id} · ${slot.progress?.task||'storage review'}`),act('Inspect saved draft',()=>h.action('inspect_draft_authoring',draft),h.ui.busy,'eye'));
+                section.append(el('summary','',`${label} · ${slot.id} · ${slot.progress?.task||'storage review'}`),act('저장된 초안 살펴보기',()=>h.action('inspect_draft_authoring',draft),h.ui.busy,'eye'));
                 if(slot.status==='failed')section.append(el('p','lp-copy',slot.quarantineReason||slot.progress?.problems.slice(0,2).join('; ')||(slot.progress?.lastAttempt?.outcome==='provider-failed'&&slot.progress.lastAttempt.issues?.some(i=>i.code==='timeout')?'The provider timed out before returning an accepted unit. Check authoring reasoning/output settings, then use Retry this draft and Find more. Saved identity and accepted work are kept.':'Provider request paused. Check authoring connection settings, then retry this draft.')));
                 for(const issue of slot.progress?.issues||[])section.append(el('p','lp-copy',`${issue.recordId||issue.labels.join(', ')||'Draft'} · ${issue.code}: ${issue.message}`));
-                section.append(act('Export private repair evidence',()=>h.action('export_repair_evidence',draft),h.ui.busy,'download'));
+                section.append(act('비공개 복구 증거 내보내기',()=>h.action('export_repair_evidence',draft),h.ui.busy,'download'));
                 section.append(el('p','lp-copy','Private evidence includes this draft’s authoring and Lumistry request data, before native provider adaptation.'));
-                if(slot.status==='failed'&&!slot.quarantinedProgress&&slot.plan?.creativeSpecies?.status!=='rejected'&&!slot.progress?.draft.speciesProposal)section.append(act('Retry this draft',()=>h.action('retry_slot',{slotId:slot.id,manual:label==='Manual draft'}),h.ui.profileBusy,'refresh'));
+                if(slot.status==='failed'&&!slot.quarantinedProgress&&slot.plan?.creativeSpecies?.status!=='rejected'&&!slot.progress?.draft.speciesProposal)section.append(act('이 초안 다시 시도',()=>h.action('retry_slot',{slotId:slot.id,manual:label==='Manual draft'}),h.ui.profileBusy,'refresh'));
                 inspect.append(section);
             }
             if(job?.slots.some(s=>s.progress)&&!h.ui.profileBusy)inspect.append(act(label==='Discovery'?'Discard unfinished discovery':'Discard unfinished manual draft',()=>h.action(label==='Discovery'?'discard_discovery':'discard_manual'),false,'trash',true));
@@ -861,9 +861,9 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         status.append(el('summary', '', imageChecking?(h.ui.profileError?'Image inspection needs attention':h.ui.profileBusy?'Inspecting saved image':'Image inspection complete'):worldReading?(h.ui.profileError?'World reading needs attention':h.ui.profileBusy?'Reading world':'World reading complete'):h.ui.profileError ? 'Profile generation needs attention' : h.ui.pendingProfile ? 'Profile ready · review' : h.ui.profileBusy?'Profile generation in progress':h.ui.profileStatus?.match(/^\d+ profiles ready/)?.[0]||'Profile update complete'));
         status.setAttribute('role', h.ui.profileError ? 'alert' : 'status');
         const statusText=el('p','lp-copy',h.ui.profileError||h.ui.profileStatus||(worldReading?'Reading world evidence…':'Creating profiles in the background…'));statusText.dataset.lumistryProfileStatus='';status.append(statusText);
-        if(h.ui.worldReview&&h.ui.tab==='settings'&&h.ui.settingsPage!=='world')status.append(act('Review world suggestions',()=>{h.ui.settingsPage='world';h.render();}));
+        if(h.ui.worldReview&&h.ui.tab==='settings'&&h.ui.settingsPage!=='world')status.append(act('세계관 제안 검토',()=>{h.ui.settingsPage='world';h.render();}));
         if (h.ui.pendingProfile)
-            status.append(act('Review generated profile', () => {
+            status.append(act('생성된 프로필 검토', () => {
                 if (h.ui.pendingProfileKind === 'self_draft') {
                     h.ui.editor = h.ui.pendingProfile;
                     h.ui.draft = undefined;
@@ -898,7 +898,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     }
     if (h.ui.photoTarget) {
         const p = h.ui.photoTarget, box = el('div', 'lp-card lp-stack');
-        box.append(control('Photo description', h.ui.photoBrief || '', v => h.ui.photoBrief = v, 'textarea'), act('Generate one photo', () => h.action('photo', { profileId: p, description: h.ui.photoBrief || '' }), true, 'camera'), act('Back', () => { h.ui.photoTarget = undefined; h.render(); }, false, 'chevronLeft'));
+        box.append(control('Photo description', h.ui.photoBrief || '', v => h.ui.photoBrief = v, 'textarea'), act('사진 1장 생성', () => h.action('photo', { profileId: p, description: h.ui.photoBrief || '' }), true, 'camera'), act('Back', () => { h.ui.photoTarget = undefined; h.render(); }, false, 'chevronLeft'));
         content.append(box);
         return page;
     }
@@ -961,16 +961,16 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         worldOverview.append(el('h2','lp-title','World & setting'));
         const palette=h.ui.worldGuideDraft?.species||d.worldGuide?.species||[];
         const worldStatus=el('p','lp-copy',`${title(world.kind)} · ${palette.length?palette.length+' selected species':'No species palette selected'}`);worldStatus.setAttribute('role','status');worldOverview.append(worldStatus,el('p','lp-copy','Read your story to suggest a setting, then review the suggestions. You can also edit the world yourself.'));
-        const readWorld=act('Read world & suggest filters',()=>h.action('world',{extraEvidence:h.ui.worldEvidenceDraft,selectedSourceIds:h.ui.worldSourceIds}),false,'sparkle');readWorld.disabled=h.ui.busy||!!h.ui.profileBusy||!h.generation;worldOverview.append(readWorld);
+        const readWorld=act('세계관 분석 및 필터 추천',()=>h.action('world',{extraEvidence:h.ui.worldEvidenceDraft,selectedSourceIds:h.ui.worldSourceIds}),false,'sparkle');readWorld.disabled=h.ui.busy||!!h.ui.profileBusy||!h.generation;worldOverview.append(readWorld);
         worldOverview.append(act('Choose reading sources',()=>h.action('world_sources'),false,'eye'));
         if(h.ui.worldSources){const picker=el('details','lp-stack');picker.open=true;picker.append(el('summary','','Sources for the next read'));const search=el('input','lp-input');search.type='search';search.placeholder='Find a source';search.value=h.ui.worldSourceSearch||'';const rows=el('div','lp-stack'),pager=el('div','lp-row');
-          const draw=()=>{const found=h.ui.worldSources!.filter(s=>s.label.toLowerCase().includes(search.value.toLowerCase()));const page=Math.max(0,Math.min(h.ui.worldSourcePage||0,Math.max(0,Math.ceil(found.length/24)-1)));rows.replaceChildren();pager.replaceChildren();rows.append(el('p','lp-copy',`${found.length} sources; up to 64 may be selected. Lore excerpts share a 24,000-character budget.`));for(const source of found.slice(page*24,page*24+24)){const label=el('label','lp-row'),choice=el('input');choice.type='checkbox';choice.checked=(h.ui.worldSourceIds||[]).includes(source.id);choice.addEventListener('change',()=>{const ids=new Set(h.ui.worldSourceIds||[]);if(choice.checked){if(ids.size>=64){choice.checked=false;return;}ids.add(source.id);}else ids.delete(source.id);h.ui.worldSourceIds=[...ids];});label.append(choice,document.createTextNode(source.label+(source.originalCharacters===undefined?' · content not read':` · ${source.originalCharacters} characters`)));rows.append(label);if(source.reason)rows.append(el('small','lp-copy',source.reason));}if(page)pager.append(act('Previous sources',()=>{h.ui.worldSourcePage=page-1;draw();}));if((page+1)*24<found.length)pager.append(act('Next sources',()=>{h.ui.worldSourcePage=page+1;draw();}));};
+          const draw=()=>{const found=h.ui.worldSources!.filter(s=>s.label.toLowerCase().includes(search.value.toLowerCase()));const page=Math.max(0,Math.min(h.ui.worldSourcePage||0,Math.max(0,Math.ceil(found.length/24)-1)));rows.replaceChildren();pager.replaceChildren();rows.append(el('p','lp-copy',`${found.length} sources; up to 64 may be selected. Lore excerpts share a 24,000-character budget.`));for(const source of found.slice(page*24,page*24+24)){const label=el('label','lp-row'),choice=el('input');choice.type='checkbox';choice.checked=(h.ui.worldSourceIds||[]).includes(source.id);choice.addEventListener('change',()=>{const ids=new Set(h.ui.worldSourceIds||[]);if(choice.checked){if(ids.size>=64){choice.checked=false;return;}ids.add(source.id);}else ids.delete(source.id);h.ui.worldSourceIds=[...ids];});label.append(choice,document.createTextNode(source.label+(source.originalCharacters===undefined?' · content not read':` · ${source.originalCharacters} characters`)));rows.append(label);if(source.reason)rows.append(el('small','lp-copy',source.reason));}if(page)pager.append(act('이전 출처',()=>{h.ui.worldSourcePage=page-1;draw();}));if((page+1)*24<found.length)pager.append(act('다음 출처',()=>{h.ui.worldSourcePage=page+1;draw();}));};
           search.addEventListener('input',()=>{h.ui.worldSourceSearch=search.value;h.ui.worldSourcePage=0;draw();});picker.append(search,rows,pager,...(h.ui.worldSourceWarnings||[]).map(w=>el('p','lp-copy',w)));draw();worldOverview.append(picker);
         }
         const advanced = el('details', 'lumistry-advanced-settings lumistry-settings-section');advanced.dataset.lumistryDetail='world-manual';
         advanced.append(el('summary', '', 'Edit world details'),worldBox);
         advanced.append(control('Additional world evidence (optional)',h.ui.worldEvidenceDraft||'',v=>h.ui.worldEvidenceDraft=v,'textarea'),el('p','lp-copy','Add relevant lore that source coverage cannot read. This is evidence for the next explicit Read world action; it is not automatically accepted.'));
-        const separate=act('Start a separate setting',()=>h.action('setting_new'),false,'plus');separate.disabled=!reviewedSettingKey(d)||h.ui.busy;advanced.append(el('p','lp-copy','Refining a world summary keeps its setting identity. Use a separate setting when moving to another world; saved people and matches remain intact.'),separate);
+        const separate=act('별도 배경 시작',()=>h.action('setting_new'),false,'plus');separate.disabled=!reviewedSettingKey(d)||h.ui.busy;advanced.append(el('p','lp-copy','Refining a world summary keeps its setting identity. Use a separate setting when moving to another world; saved people and matches remain intact.'),separate);
         if (d.worldContext)
             {const summary=el('details');summary.append(el('summary','','Saved world summary'),el('p','lumistry-bio',d.worldContext));advanced.append(summary);}
         if(h.ui.worldReview)worldOverview.append(worldReviewEditor(h,h.ui.worldReview));
@@ -979,7 +979,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
             preview.append(el('h2', 'lp-title', 'Review setting suggestions'), control('World context', h.ui.worldContext || '', v => h.ui.worldContext = v, 'textarea'));
             for (const w of h.ui.world)
                 preview.append(control('Category name', w.label, v => w.label = v), control(`${w.label} options`, w.options.join(', '), v => w.options = v.split(',').map(x => x.trim()).filter(Boolean)));
-            preview.append(act('Accept suggestions', () => h.action('world_accept', { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, 'check'), act('Discard', () => { h.ui.world = undefined; h.render(); }, false, 'x'));
+            preview.append(act('제안 수락', () => h.action('world_accept', { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, 'check'), act('Discard', () => { h.ui.world = undefined; h.render(); }, false, 'x'));
             worldOverview.append(preview);
         }
 
@@ -1035,24 +1035,24 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         range.setAttribute('aria-label', 'Profile assessment chance');
         const chance = el('p', 'lp-copy', `Profile assessment chance: ${settings.chance}%`);
         range.addEventListener('input', () => { settings.chance = Number(range.value); chance.textContent = `Profile assessment chance: ${settings.chance}%`; });
-        bank.append(label, chance, range, el('p', 'lp-copy', 'Chance per eligible Pocket background opportunity, not a forced signup or match. Off sends no NPC Bank dating evidence to generation. Pocket background activity must also be enabled. Saved assessments are not rerolled.'), act('Save NPC Bank settings', () => h.action('bank_settings', { settings }), true, 'check'));
+        bank.append(label, chance, range, el('p', 'lp-copy', 'Chance per eligible Pocket background opportunity, not a forced signup or match. Off sends no NPC Bank dating evidence to generation. Pocket background activity must also be enabled. Saved assessments are not rerolled.'), act('NPC 뱅크 설정 저장', () => h.action('bank_settings', { settings }), true, 'check'));
         if (!h.backgroundEnabled)
-            bank.append(act('Turn on Pocket background activity (occasional)', () => h.action('enable_background'), false, 'check'));
+            bank.append(act('Pocket 백그라운드 활동 켜기 (간헐적)', () => h.action('enable_background'), false, 'check'));
         const assessmentHistory=el('details');assessmentHistory.append(el('summary','','Past Bank decisions · '+d.bankDating.assessments.length));
         for (const a of d.bankDating.assessments) {
             const contact = h.state.contacts.find(c => c.source.kind === 'npc' && c.source.bankId === a.bankId);
             assessmentHistory.append(el('p', 'lp-copy', `${contact?.name || 'Bank NPC'} · ${title(a.status)} · Fit estimate ${a.suitability}% · ${a.reason}`));
         }
         if (d.bankDating.assessments.some(a => a.status !== 'joined'))
-            bank.append(act('Reconsider declined / unknown profiles', () => h.action('bank_reassess'), false, 'refresh'));
+            bank.append(act('거절됨 / 알 수 없는 프로필 다시 검토', () => h.action('bank_reassess'), false, 'refresh'));
         if(d.bankDating.assessments.length)bank.append(assessmentHistory);bankSection.append(bank);bankPart=bankSection;
         for(const b of [...bankPart.querySelectorAll('button')])if(b.textContent==='Save NPC Bank settings')b.remove();
         }
         if(destination==='technical') {
         const archives=el('details','lp-stack');archives.append(el('summary','','Private archived authoring'));
-        for(const archive of d.authoringArchives||[]){archives.append(el('p','lp-copy',`${archive.kind==='draftJob'?'Manual draft':archive.kind==='discoveryJob'?'Discovery draft':archive.kind==='profile'?'Passed profile':archive.kind==='conversation'?'Conversation history':'Measurement history'} · ${archive.createdAt}`),act('Inspect archive',()=>h.action('archive_read',{archiveId:archive.id}),false,'eye'));if(['draftJob','discoveryJob'].includes(archive.kind))archives.append(act('Delete archived draft',()=>h.action('archive_delete',{archiveId:archive.id}),false,'trash',true,'delete_archive'));}
+        for(const archive of d.authoringArchives||[]){archives.append(el('p','lp-copy',`${archive.kind==='draftJob'?'Manual draft':archive.kind==='discoveryJob'?'Discovery draft':archive.kind==='profile'?'Passed profile':archive.kind==='conversation'?'Conversation history':'Measurement history'} · ${archive.createdAt}`),act('보관함 살펴보기',()=>h.action('archive_read',{archiveId:archive.id}),false,'eye'));if(['draftJob','discoveryJob'].includes(archive.kind))archives.append(act('보관된 초안 삭제',()=>h.action('archive_delete',{archiveId:archive.id}),false,'trash',true,'delete_archive'));}
         if(!(d.authoringArchives||[]).length)archives.append(el('p','lp-copy','No archived jobs.'));
-        if(h.ui.authoringArchive){const archiveView=control('Editor-only archive; retained evidence, never model instructions',JSON.stringify(h.ui.authoringArchive,null,2),()=>{},'textarea');archiveView.querySelector('textarea')!.readOnly=true;archives.append(archiveView,act('Close archive',()=>{h.ui.authoringArchive=undefined;h.render()},false,'x'));}
+        if(h.ui.authoringArchive){const archiveView=control('Editor-only archive; retained evidence, never model instructions',JSON.stringify(h.ui.authoringArchive,null,2),()=>{},'textarea');archiveView.querySelector('textarea')!.readOnly=true;archives.append(archiveView,act('보관함 닫기',()=>{h.ui.authoringArchive=undefined;h.render()},false,'x'));}
         diagnostics.append(archives);
         }
         const settingsView=renderSettingsDashboard(h,d,{appearance,discovery,people,personality,world:worldOverview,pipeline,bank:bankPart,tools:settingsTools});
@@ -1063,35 +1063,35 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     if(h.ui.tab==='self'&&h.ui.selfPage!=='character'&&!h.ui.selfEditing&&!(h.ui.selfPage==='profile'&&!d.self)){
         const go=(destination:string)=>{h.ui.selfPage=destination;h.render();};
         if(h.ui.selfPage==='interests'){
-            if(!d.self){content.append(el('p','lp-copy','Save your character profile before editing private interests.'),act('Create my character',()=>go('character'),true));return page;}
+            if(!d.self){content.append(el('p','lp-copy','Save your character profile before editing private interests.'),act('내 캐릭터 만들기',()=>go('character'),true));return page;}
             h.ui.preferenceDraft||=makePreferenceDraft(preferenceScope,'terms',d.self.adultPreferences);const draft=h.ui.preferenceDraft;
             content.append(act('Back to Me',()=>{if(preferenceDraftDirty(draft))h.ui.preferenceLeave=()=>{h.ui.preferenceDraft=undefined;go('');};else{h.ui.preferenceDraft=undefined;go('');}h.render();},false,'chevronLeft'),renderMyInterests(draft,d.populationWorld!,d.worldGuide,()=>h.action('self_preferences',{kind:'both',preferences:draft.value,baseline:draft.baseline}),()=>{h.ui.preferenceDraft=undefined;h.render();},h.ui.busy,kind=>{go(kind);}));return page;
         }
         if(h.ui.selfPage==='terms'||h.ui.selfPage==='species'){
-            if(!d.self){content.append(el('p','lp-copy','Create and save your character profile before editing personal preferences.'),act('Create my character',()=>go('character'),true));return page;}
+            if(!d.self){content.append(el('p','lp-copy','Create and save your character profile before editing personal preferences.'),act('내 캐릭터 만들기',()=>go('character'),true));return page;}
             const kind=h.ui.selfPage==='terms'?'terms':'species';
             if(!h.ui.preferenceDraft)h.ui.preferenceDraft=makePreferenceDraft(preferenceScope,kind,d.self.adultPreferences);
             if(h.ui.preferenceDraft.kind!==kind){Object.assign(h.ui.preferenceDraft,{kind,selected:[],search:'',category:'',page:0},h.ui.libraryView?.[preferenceScope+':'+kind]||{});}
             const draft=h.ui.preferenceDraft;const viewKey=preferenceScope+':'+kind;h.ui.libraryView||={};h.ui.libraryView[viewKey]={search:draft.search,category:draft.category};
-            content.append(act('Back to Me',()=>{if(preferenceDraftDirty(draft))h.ui.preferenceLeave=()=>{h.ui.preferenceDraft=undefined;go('');};else{h.ui.preferenceDraft=undefined;go('');}h.render();},false,'chevronLeft'),act('Back to My interests',()=>go('interests')),renderPreferenceLibrary(draft,d.populationWorld!,d.worldGuide,()=>h.action('self_preferences',{kind:'both',preferences:draft.value,baseline:draft.baseline}),()=>{h.ui.preferenceDraft=undefined;go('');},h.ui.busy,()=>{h.ui.libraryView![viewKey]={search:draft.search,category:draft.category};}));return page;
+            content.append(act('Back to Me',()=>{if(preferenceDraftDirty(draft))h.ui.preferenceLeave=()=>{h.ui.preferenceDraft=undefined;go('');};else{h.ui.preferenceDraft=undefined;go('');}h.render();},false,'chevronLeft'),act('내 관심사로 돌아가기',()=>go('interests')),renderPreferenceLibrary(draft,d.populationWorld!,d.worldGuide,()=>h.action('self_preferences',{kind:'both',preferences:draft.value,baseline:draft.baseline}),()=>{h.ui.preferenceDraft=undefined;go('');},h.ui.busy,()=>{h.ui.libraryView![viewKey]={search:draft.search,category:draft.category};}));return page;
         }
         if(h.ui.selfPage==='play'){content.append(act('Back to Me',()=>go(''),false,'chevronLeft'),renderSimplePlay(h,d));return page;}
         if(h.ui.selfPage==='type'){
-            content.append(sectionHeading('My Type','Personal attraction and discovery rules are separate choices.'),act('Back to Me',()=>go(''),false,'chevronLeft'),act('My interests',()=>go('interests'),true),el('p','lp-copy','Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters.'),act('Discovery filters',()=>openPanel(h,'filters')),el('p','lp-copy',`${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter(f=>f.mode==='required'&&f.value).length} strict requirements`));return page;
+            content.append(sectionHeading('My Type','Personal attraction and discovery rules are separate choices.'),act('Back to Me',()=>go(''),false,'chevronLeft'),act('My interests',()=>go('interests'),true),el('p','lp-copy','Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters.'),act('탐색 필터',()=>openPanel(h,'filters')),el('p','lp-copy',`${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter(f=>f.mode==='required'&&f.value).length} strict requirements`));return page;
         }
         if(h.ui.selfPage!=='profile'){
             content.append(sectionHeading('Me','Make it yours.'));
             const hub=el('div','lumistry-me-grid');
             const destination=(name:string,summary:string,fn:()=>void)=>{const b=act('',fn);b.classList.add('lumistry-settings-destination');b.append(el('strong','',name),el('span','lp-copy',summary));return b;};
             hub.append(destination('My profile',d.self?d.self.alias+' · identity, appearance and dating card':'Create your dating profile',()=>go('character')),destination('Who I want',`${d.filters.minAge}–${d.filters.maxAge} · your dating preferences`,()=>openPanel(h,'filters')),destination('How it feels','Tone, adult content and boundaries',()=>go('play')));
-            const more=el('details','lumistry-me-more');more.append(el('summary','','More'),act('My interests',()=>go('interests')),act('Quick setup · eight optional choices',()=>{h.ui.setupQuick=true;h.ui.settingsPage='setup';openPanel(h,'settings','setup');}),act('Advanced settings',()=>openPanel(h,'settings')));content.append(hub,more);return page;
+            const more=el('details','lumistry-me-more');more.append(el('summary','','More'),act('My interests',()=>go('interests')),act('빠른 설정 · 8가지 선택 항목',()=>{h.ui.setupQuick=true;h.ui.settingsPage='setup';openPanel(h,'settings','setup');}),act('고급 설정',()=>openPanel(h,'settings')));content.append(hub,more);return page;
         }
     }
     if (h.ui.tab === 'self') {
         content.append(sectionHeading('My profile', 'Your identity, appearance and dating card.'));
         if(h.ui.savedProfileDiff?.length&&!h.ui.busy&&!h.ui.error){const diff=el('details');diff.append(el('summary','','Your last profile save · public changes'));for(const row of h.ui.savedProfileDiff)diff.append(el('strong','',row.field),el('pre','',JSON.stringify(row.before)+' → '+JSON.stringify(row.after)));content.append(diff);}
         if (d.self && !h.ui.selfEditing && h.ui.selfPage==='profile') {
-            content.append(savedProfileControls(h),act('My interests',()=>{h.ui.selfPage='interests';h.render();}),act('Edit profile', () => { h.ui.selfEditing = true; h.ui.editor ||= structuredClone(d.self!);h.ui.selfBaseline??=profileEditSignature(d.self); h.render(); }, true, 'edit'), profileCard(h, d.self, true));
+            content.append(savedProfileControls(h),act('My interests',()=>{h.ui.selfPage='interests';h.render();}),act('프로필 수정', () => { h.ui.selfEditing = true; h.ui.editor ||= structuredClone(d.self!);h.ui.selfBaseline??=profileEditSignature(d.self); h.render(); }, true, 'edit'), profileCard(h, d.self, true));
             return page;
         }
         if (d.self) content.append(act('Back to Me', () => { if(profileEditorDirty(h.ui)){h.ui.editorLeave=()=>{clearProfileEditor(h.ui);h.render();};}else{h.ui.selfEditing = false; h.ui.selfPage=undefined;}h.render(); }, false, 'chevronLeft'));
@@ -1102,10 +1102,10 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
             h.ui.editor.contactId = h.owner;
         }
         const tools=el('details');tools.dataset.lumistryDetail='profile-tools';tools.append(el('summary','','Use a Persona or saved profile · optional'),savedProfileControls(h));
-        const enhance = act('Enhance from Persona', () => h.action('self_generate', { profile: h.ui.editor }), false, 'sparkle');
+        const enhance = act('페르소나에서 보강', () => h.action('self_generate', { profile: h.ui.editor }), false, 'sparkle');
         enhance.disabled = h.ui.profileBusy || !h.generation;
         tools.append(enhance,el('p','lp-copy','Creates an editable draft. Review it before saving.'));content.append(tools);
-        content.append(editor(h,h.ui.editor,true));if(d.self)content.append(act('Preview dating card',()=>{const preview=content.querySelector<HTMLElement>('.lumistry-editor-preview');if(preview){preview.tabIndex=-1;preview.focus({preventScroll:true});preview.scrollIntoView?.({block:'nearest'});}},false,'person'));
+        content.append(editor(h,h.ui.editor,true));if(d.self)content.append(act('데이팅 카드 미리보기',()=>{const preview=content.querySelector<HTMLElement>('.lumistry-editor-preview');if(preview){preview.tabIndex=-1;preview.focus({preventScroll:true});preview.scrollIntoView?.({block:'nearest'});}},false,'person'));
         return page;
     }
     if (h.ui.tab === 'generate') {
@@ -1132,8 +1132,8 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         const toolbar = el('div', 'lumistry-discovery-toolbar'), actions = el('div', 'lumistry-toolbar-actions');
         const options = el('details', 'lumistry-options'); options.append(el('summary', '', 'More'));
         const menu = el('div', 'lumistry-options-menu');
-        menu.append(act('Advanced settings', () => openPanel(h, 'settings'), false, 'sliders'),
-            act('Add a profile', () => { openPanel(h, 'generate'); }, false, 'plus'), act('Restore passed profiles', () => h.action('reset_passes'), false, 'refresh'));
+        menu.append(act('고급 설정', () => openPanel(h, 'settings'), false, 'sliders'),
+            act('프로필 추가', () => { openPanel(h, 'generate'); }, false, 'plus'), act('넘긴 프로필 복원', () => h.action('reset_passes'), false, 'refresh'));
         options.append(menu);
         actions.append(act('Wishlist', () => { openPanel(h, 'filters'); }, false, 'sliders'), options);
         toolbar.append(sectionHeading('Discover', 'See who catches your eye.'), actions); content.append(toolbar);
@@ -1183,7 +1183,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         if (p && x) {
             const layout=el('div','lumistry-connections-layout'),side=el('nav','lumistry-connections-sidebar'),detail=el('section','lp-stack');side.setAttribute('aria-label','Your connections');
             for(const decision of decisions){const person=profilesById.get(decision.profileId);if(person)side.append(matchTile(h,person,decision));}
-            detail.append(act('Back to matches', () => { h.ui.selectedProfileId = undefined; h.render(); }, false, 'chevronLeft'),el('p', 'lumistry-detail-status', connectionStatus(x)), profileCard(h, p, true), h.owner===h.state.pocketPersonaActorId?renderLoveMeter(h.state,p.id,(a,v)=>h.action(a,v),h.ui.busy,h.visible!==false):el('div'), connectionActions(h, p, x));layout.append(side,detail);content.append(layout);
+            detail.append(act('매칭 목록으로 돌아가기', () => { h.ui.selectedProfileId = undefined; h.render(); }, false, 'chevronLeft'),el('p', 'lumistry-detail-status', connectionStatus(x)), profileCard(h, p, true), h.owner===h.state.pocketPersonaActorId?renderLoveMeter(h.state,p.id,(a,v)=>h.action(a,v),h.ui.busy,h.visible!==false):el('div'), connectionActions(h, p, x));layout.append(side,detail);content.append(layout);
             return page;
         }
         h.ui.selectedProfileId = undefined;
@@ -1209,8 +1209,8 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     }
     if (!h.backgroundEnabled || !h.automaticReplies) {
         const settings = el('details', 'lumistry-chat-settings'); settings.append(el('summary', '', 'Replies and background matching'));
-        if (!h.backgroundEnabled) settings.append(el('p', 'lp-copy', 'Likes you send stay pending until Pocket\u2019s background activity looks at them.'), act('Turn on Pocket background activity (occasional)', () => h.action('enable_background'), false, 'check'));
-        if (!h.automaticReplies) settings.append(el('p', 'lp-copy', 'Automatic replies are off. You can still request replies manually.'), act('Turn on automatic replies', () => h.action('enable_replies'), false, 'check'));
+        if (!h.backgroundEnabled) settings.append(el('p', 'lp-copy', 'Likes you send stay pending until Pocket\u2019s background activity looks at them.'), act('Pocket 백그라운드 활동 켜기 (간헐적)', () => h.action('enable_background'), false, 'check'));
+        if (!h.automaticReplies) settings.append(el('p', 'lp-copy', 'Automatic replies are off. You can still request replies manually.'), act('자동 답장 켜기', () => h.action('enable_replies'), false, 'check'));
         content.append(settings);
     }
     return page;

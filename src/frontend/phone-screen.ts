@@ -75,7 +75,7 @@ function composer(): HTMLSpanElement {
   bar.setAttribute('aria-hidden', 'true')
   const add = el('span', 'pocket-phone-composer-action')
   add.append(pocketIcon('plus'))
-  const field = el('span', 'pocket-phone-composer-field', 'Message')
+  const field = el('span', 'pocket-phone-composer-field', '메시지')
   const send = el('span', 'pocket-phone-composer-send')
   send.append(pocketIcon('send'))
   bar.append(add, field, send)

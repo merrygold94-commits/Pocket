@@ -14,15 +14,15 @@ function renderPowerControl(power: PocketPowerControl): HTMLElement {
   const row = el('div', 'pocket-portal-power')
   const control = button('', 'pocket-portal-switch')
   control.setAttribute('role', 'switch')
-  control.setAttribute('aria-label', 'Enable Pocket')
+  control.setAttribute('aria-label', 'Pocket 활성화')
   control.setAttribute('aria-checked', String(power.enabled))
   if (power.saving) control.setAttribute('aria-disabled', 'true')
   control.onclick = power.toggle
   const copy = el('span', 'pocket-portal-switch-copy')
-  copy.append(el('strong', '', 'Enable Pocket'), el('small', '', 'Applies to your account'))
+  copy.append(el('strong', '', 'Pocket 활성화'), el('small', '', '계정에 적용됩니다'))
   const indicator = el('span', 'pocket-portal-switch-indicator')
   indicator.setAttribute('aria-hidden', 'true')
-  indicator.append(el('span', '', power.enabled ? 'On' : 'Off'), el('span', 'pocket-portal-switch-track'))
+  indicator.append(el('span', '', power.enabled ? '켜짐' : '꺼짐'), el('span', 'pocket-portal-switch-track'))
   control.append(copy, indicator)
   row.append(control)
   if (power.error) {
@@ -38,8 +38,8 @@ export function renderPocketPortal(view: PocketPortalView, navigate: (view: Pock
   const root = el('section', 'pocket-portal lumiphone-device-drawer')
   root.setAttribute('aria-label', 'Pocket')
   const nav = el('nav', 'pocket-portal-nav'); nav.setAttribute('aria-label', 'Pocket navigation')
-  const home = button('pocket', 'pocket-portal-wordmark'); home.setAttribute('aria-label', 'Pocket home'); home.onclick = () => navigate('home')
-  nav.append(home, el('span', 'pocket-portal-mode', view === 'home' ? 'A WORLD WITHIN REACH' : view === 'devices' ? 'ROLEPLAY' : 'FREEFORM'))
+  const home = button('pocket', 'pocket-portal-wordmark'); home.setAttribute('aria-label', 'Pocket 홈'); home.onclick = () => navigate('home')
+  nav.append(home, el('span', 'pocket-portal-mode', view === 'home' ? '손끝에서 닿는 세상' : view === 'devices' ? '롤플레이' : '자유 모드'))
   root.append(nav)
   const body = el('div', 'pocket-portal-body')
   if (view === 'home') {
@@ -48,24 +48,24 @@ export function renderPocketPortal(view: PocketPortalView, navigate: (view: Pock
       root.append(body)
       return root
     }
-    const title = el('h2', '', 'A little closer.'); title.tabIndex = -1
-    body.append(el('p', 'pocket-portal-eyebrow', 'WELCOME TO YOUR POCKET'), title, el('p', 'pocket-portal-intro', 'Pick up where you are. Or go somewhere new.'))
+    const title = el('h2', '', '조금 더 가까이.'); title.tabIndex = -1
+    body.append(el('p', 'pocket-portal-eyebrow', 'POCKET에 오신 것을 환영합니다'), title, el('p', 'pocket-portal-intro', '있던 자리에서 바로 이어가거나, 새로운 곳으로 가보세요.'))
     const cards = el('div', 'pocket-portal-destinations')
     for (const [id, eyebrow, name, copy, art] of [
-      ['devices', 'IN THE STORY', 'Roleplay', 'The phones, people, and moments in your current chat.', '<rect x="35" y="9" width="42" height="68" rx="9"/><path d="M49 17h14M51 68h10M45 32h22M45 40h15"/><circle cx="87" cy="27" r="4"/><path d="M18 48h10m-5-5v10"/>'],
-      ['freeform', 'ON YOUR OWN TERMS', 'Freeform', 'Choose a persona. Log in to a world of your own.', '<rect x="15" y="18" width="65" height="45" rx="8"/><path d="M27 32h35M27 41h24M32 63l-9 11V63"/><rect x="64" y="46" width="32" height="28" rx="6"/><path d="M73 56h14M73 63h9"/>'],
+      ['devices', '스토리 속에서', '롤플레이', '현재 채팅에 담긴 휴대폰, 사람, 순간들.', '<rect x="35" y="9" width="42" height="68" rx="9"/><path d="M49 17h14M51 68h10M45 32h22M45 40h15"/><circle cx="87" cy="27" r="4"/><path d="M18 48h10m-5-5v10"/>'],
+      ['freeform', '나만의 방식대로', '자유 모드', '페르소나를 선택하고 온전한 나만의 세상에 로그인하세요.', '<rect x="15" y="18" width="65" height="45" rx="8"/><path d="M27 32h35M27 41h24M32 63l-9 11V63"/><rect x="64" y="46" width="32" height="28" rx="6"/><path d="M73 56h14M73 63h9"/>'],
     ] as const) {
-      const card = button('', 'pocket-portal-destination'); card.setAttribute('aria-label', `Open ${name}`)
+      const card = button('', 'pocket-portal-destination'); card.setAttribute('aria-label', `${name} 열기`)
       const artwork = el('span', 'pocket-portal-art'); artwork.setAttribute('aria-hidden', 'true')
       artwork.innerHTML = `<svg viewBox="0 0 112 88" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`
       const arrow = el('span', 'pocket-portal-arrow', '↗'); arrow.setAttribute('aria-hidden', 'true')
       card.append(el('small', '', eyebrow), el('strong', '', name), artwork, el('span', 'pocket-portal-card-copy', copy), arrow)
       card.onclick = () => navigate(id); cards.append(card)
     }
-    const manage=button('Manage sessions','pocket-portal-text-action');manage.onclick=()=>navigate('sessions')
-    body.append(cards,manage, el('p', 'pocket-portal-footnote', 'Same Pocket. A different place to begin.'))
+    const manage=button('세션 관리','pocket-portal-text-action');manage.onclick=()=>navigate('sessions')
+    body.append(cards,manage, el('p', 'pocket-portal-footnote', '같은 Pocket, 시작하는 또 다른 공간.'))
   } else {
-    const back = button('All spaces', 'pocket-portal-text-action')
+    const back = button('모든 공간', 'pocket-portal-text-action')
     const chevron = el('span', '', '‹ '); chevron.setAttribute('aria-hidden', 'true'); back.prepend(chevron)
     back.onclick = () => navigate('home'); body.append(back)
     if (content) body.append(content)

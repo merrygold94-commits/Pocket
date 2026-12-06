@@ -39,10 +39,10 @@ export function wallpaperImageControl(
   card.setAttribute('aria-label', `${label} wallpaper`)
   const heading = el('div', 'lp-row-between')
   const copy = el('span'); copy.append(el('strong', '', label), el('span', 'lp-copy', resolved.status === 'error' ? `${resolved.sourceLabel} · unavailable` : resolved.sourceLabel))
-  const clear = button('Clear background', 'lp-button lp-button-quiet')
+  const clear = button('배경 지우기', 'lp-button lp-button-quiet')
   clear.setAttribute('aria-label',`Clear ${label} background`)
   clear.addEventListener('click',()=>change({...current,source:null}))
-  const useDefault=personal?button('Use default','lp-button lp-button-quiet'):null
+  const useDefault=personal?button('기본값 사용','lp-button lp-button-quiet'):null
   if(useDefault){useDefault.setAttribute('aria-label',`Use default wallpaper for ${label}`);useDefault.onclick=()=>{current={...current,source:null};inherited=true;if(host.inherit)host.inherit();else host.change(current);sync()}}
   heading.append(copy);if(!personal)heading.append(clear)
   const preview = el('div', 'lp-wallpaper-preview')
@@ -63,7 +63,7 @@ export function wallpaperImageControl(
   const presets = button('Pocket Wallpapers', 'lp-button lp-button-quiet lp-wallpaper-presets-button')
   presets.addEventListener('click', () => showWallpaperGallery(presets, current, target.endsWith('chat') ? 'Chat' : 'Home', change))
   actions.append(presets)
-  for (const [mode, text] of [['gallery', 'Gallery'], ['upload', 'Upload'], ['url', 'Image URL']] as const) {
+  for (const [mode, text] of [['gallery', '갤러리'], ['upload', '업로드'], ['url', '이미지 URL']] as const) {
     const choose = button(text, 'lp-button lp-button-quiet')
     choose.addEventListener('click', () => host.choose(target, mode))
     actions.appendChild(choose)
@@ -76,10 +76,10 @@ export function wallpaperImageControl(
   fit.addEventListener('change', () => change({ ...current, fit: fit.value as PocketWallpaper['fit'] }))
   const focal = el('div', 'lp-wallpaper-focal')
   focal.append(
-    range('Horizontal focus', wallpaper.focalX, (value) => change({ ...current, focalX: value })),
-    range('Vertical focus', wallpaper.focalY, (value) => change({ ...current, focalY: value })),
-    range('Scrim', wallpaper.scrim, (value) => change({ ...current, scrim: value })),
+    range('가로 초점', wallpaper.focalX, (value) => change({ ...current, focalX: value })),
+    range('세로 초점', wallpaper.focalY, (value) => change({ ...current, focalY: value })),
+    range('어둡기 조절', wallpaper.scrim, (value) => change({ ...current, scrim: value })),
   )
-  card.append(heading, preview);if(useDefault)card.append(modes);card.append(actions, disclosure('Adjust wallpaper', fit, focal))
+  card.append(heading, preview);if(useDefault)card.append(modes);card.append(actions, disclosure('배경화면 조정', fit, focal))
   return card
 }

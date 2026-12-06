@@ -15,8 +15,8 @@ export function tool(label:string,name:string,run:()=>void,className='na-icon-bu
 export function textButton(label:string,run:()=>void,className='na-button'):HTMLButtonElement{const b=button(label,className);b.onclick=run;return b}
 export function go(h:NativeHost,panel='',selected?:string){h.ui.panels[h.app]=panel;if(selected!==undefined)h.ui.selected[h.app]=selected;h.render()}
 export function header(title:string,back:HTMLElement,...actions:HTMLElement[]):HTMLElement{const root=el('header','na-header');root.append(back,el('h1','',title),...actions);return root}
-export function subBack(h:NativeHost,panel='',label='Back'):HTMLButtonElement {return tool(label,'back',()=>go(h,panel))}
+export function subBack(h:NativeHost,panel='',label='뒤로'):HTMLButtonElement {return tool(label,'back',()=>go(h,panel))}
 export function scroll(...nodes:Node[]):HTMLElement{const root=el('div','na-scroll');root.append(...nodes);return root}
-export function bottomNav(h:NativeHost,items:Array<[string,string,string]>,current:string):HTMLElement {const root=el('nav','na-bottom-nav');root.setAttribute('aria-label',`${h.app} navigation`);for(const [id,label,name]of items){const b=tool(label,name,()=>go(h,id),'na-nav-item');b.append(el('span','',label));if(id===current)b.setAttribute('aria-current','page');root.append(b)}return root}
+export function bottomNav(h:NativeHost,items:Array<[string,string,string]>,current:string):HTMLElement {const root=el('nav','na-bottom-nav');root.setAttribute('aria-label',`${h.app} 내비게이션`);for(const [id,label,name]of items){const b=tool(label,name,()=>go(h,id),'na-nav-item');b.append(el('span','',label));if(id===current)b.setAttribute('aria-current','page');root.append(b)}return root}
 export function empty(title:string,copy:string,name='bookmark'):HTMLElement{const root=el('div','na-empty');root.append(icon(name),el('h3','',title),el('p','',copy));return root}
 export function avatar(name:string,className='na-avatar'):HTMLElement {return el('span',className,Array.from(name||'?')[0])}

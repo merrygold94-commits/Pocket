@@ -71,67 +71,67 @@ function draftPayload(draft: PocketContactDraft): Record<string, unknown> {
 
 function contactEditor(host: ContactsViewHost, contact: PocketContact | null, draft: PocketContactDraft | null = null): HTMLDivElement {
   let saveContact = () => {}
-  const { page, content } = host.page(contact ? 'Contact Settings' : draft ? 'Edit Draft' : 'New Contact', contact?.source.kind || (draft ? 'Generated preview · unsaved' : 'Pocket NPC'), { label: 'Save', callback: () => saveContact() })
+  const { page, content } = host.page(contact ? '연락처 설정' : draft ? '초안 수정' : '새 연락처', contact?.source.kind || (draft ? '생성된 미리보기 · 저장되지 않음' : 'Pocket NPC'), { label: 'Save', callback: () => saveContact() })
   page.classList.add('lp-contact-create')
-  const name = el('input', 'lp-input'); name.placeholder = 'Name'; name.value = contact?.name || draft?.name || ''
-  const role = el('input', 'lp-input'); role.placeholder = 'Role'; role.value = contact?.role || draft?.role || ''
-  const description = el('textarea', 'lp-textarea'); description.placeholder = 'Compact profile — stable identity, role, relationship'; description.maxLength = 500; description.value = contact?.identityBrief || contact?.description || draft?.identityBrief || ''
+  const name = el('input', 'lp-input'); name.placeholder = '이름'; name.value = contact?.name || draft?.name || ''
+  const role = el('input', 'lp-input'); role.placeholder = '역할'; role.value = contact?.role || draft?.role || ''
+  const description = el('textarea', 'lp-textarea'); description.placeholder = '간단 프로필 — 고정된 신원, 역할, 관계'; description.maxLength = 500; description.value = contact?.identityBrief || contact?.description || draft?.identityBrief || ''
   const phoneProfile = contact?.phoneProfile || draft?.phoneProfile || { personality: '', appearance: '', textingStyle: '' }
-  const personality = el('textarea', 'lp-textarea'); personality.placeholder = 'Personality — stable traits that shape conversation'; personality.maxLength = 600; personality.value = phoneProfile.personality
-  const appearance = el('textarea', 'lp-textarea'); appearance.placeholder = 'Minimal appearance — only a few recognizable details'; appearance.maxLength = 360; appearance.value = phoneProfile.appearance
-  const textingStyle = el('textarea', 'lp-textarea'); textingStyle.placeholder = 'Texting quirks — casing, punctuation, slang/register, emoji/kaomoji habits, fragmentation…'; textingStyle.maxLength = 600; textingStyle.value = phoneProfile.textingStyle
-  const sceneNote = el('textarea', 'lp-textarea'); sceneNote.placeholder = 'Current scene note — temporary state, objective, or reason they are here'; sceneNote.maxLength = 600; sceneNote.value = contact?.sceneNote || ''
+  const personality = el('textarea', 'lp-textarea'); personality.placeholder = '성격 — 대화의 성격을 형성하는 고정된 특징'; personality.maxLength = 600; personality.value = phoneProfile.personality
+  const appearance = el('textarea', 'lp-textarea'); appearance.placeholder = '외모 요약 — 한눈에 알아볼 수 있는 특징 몇 가지'; appearance.maxLength = 360; appearance.value = phoneProfile.appearance
+  const textingStyle = el('textarea', 'lp-textarea'); textingStyle.placeholder = '문자 습관 — 대소문자, 문장부호, 은어/어조, 이모지 습관, 문장 끊어쓰기 등'; textingStyle.maxLength = 600; textingStyle.value = phoneProfile.textingStyle
+  const sceneNote = el('textarea', 'lp-textarea'); sceneNote.placeholder = '현재 장면 메모 — 임시 상태, 목적, 여기에 있는 이유'; sceneNote.maxLength = 600; sceneNote.value = contact?.sceneNote || ''
   const accent = el('input', 'lp-color-input'); accent.type = 'color'; accent.value = /^#[0-9a-f]{6}$/i.test(contact?.accent || draft?.accent || '') ? (contact?.accent || draft!.accent) : '#8b7dff'
-  const colorRow = controlRow('Contact color', accent)
+  const colorRow = controlRow('연락처 색상', accent)
   const colorMode = el('select', 'lp-select')
-  for (const [value, label] of [['pocket', 'Pocket color'], ['source', contact?.sourceAccent ? 'Inherit source color' : 'Inherit source color (unavailable)']] as const) {
+  for (const [value, label] of [['pocket', 'Pocket 색상'], ['source', contact?.sourceAccent ? '원본 색상 상속' : '원본 색상 상속 (사용 불가)']] as const) {
     const option = el('option', '', label); option.value = value; option.selected = (contact?.colorMode || 'pocket') === value; option.disabled = value === 'source' && !contact?.sourceAccent; colorMode.appendChild(option)
   }
-  const colorModeLabel = fieldBlock('Color source', colorMode)
+  const colorModeLabel = fieldBlock('색상 출처', colorMode)
   const relationship = el('select', 'lp-select')
-  for (const [value, label] of [['background', 'Background / plot actor'], ['close', 'Close to this character']] as const) {
+  for (const [value, label] of [['background', '배경 / 조연 인물'], ['close', '이 캐릭터와 가까운 사이']] as const) {
     const option = el('option', '', label); option.value = value; option.selected = (contact?.relationship || 'background') === value; relationship.appendChild(option)
   }
-  const relationshipLabel = fieldBlock('Relationship importance', relationship)
+  const relationshipLabel = fieldBlock('관계 중요도', relationship)
   const inScene = el('input'); inScene.type = 'checkbox'; inScene.checked = contact?.presence.inScene || false
-  const sceneRow = controlRow('Here in current scene', inScene)
+  const sceneRow = controlRow('현재 장면에 있음', inScene)
   const pinned = el('input'); pinned.type = 'checkbox'; pinned.checked = contact?.contextPolicy.pinned || false
-  const pinRow = controlRow('Pin compact brief to model context', pinned)
+  const pinRow = controlRow('간단 소개글을 모델 컨텍스트에 고정', pinned)
   const relevant = el('input'); relevant.type = 'checkbox'; relevant.checked = contact?.generationPolicy.relevant ?? true
-  const relevantRow = controlRow('Relevant to Pocket generation', relevant)
+  const relevantRow = controlRow('Pocket 생성에 관련됨', relevant)
   const remote = el('input'); remote.type = 'checkbox'; remote.checked = contact?.messagingPolicy.remoteEligible ?? true
-  const remoteRow = controlRow('Eligible for remote messages', remote)
+  const remoteRow = controlRow('원격 메시지 수신 가능', remote)
   const ambientHere = el('input'); ambientHere.type = 'checkbox'; ambientHere.checked = contact?.messagingPolicy.allowAmbientInScene || false
-  const ambientHereRow = controlRow('Allow ambient texts while in scene', ambientHere)
+  const ambientHereRow = controlRow('장면 참여 중 일상 문자 허용', ambientHere)
   const style = contact?.messagingStyle || draft?.messagingStyle || { talkativeness: 50, fragmentation: 35 }
   const talkativeness = el('input'); talkativeness.type = 'range'; talkativeness.min = '0'; talkativeness.max = '100'; talkativeness.value = String(style.talkativeness)
   const talkValue = el('span', 'lp-copy', `${talkativeness.value}%`); talkativeness.addEventListener('input', () => { talkValue.textContent = `${talkativeness.value}%` })
-  const talkHead = el('span', 'lp-row-between'); talkHead.append(el('strong', '', 'Talkativeness'), talkValue)
-  const talkEnds = el('span', 'lp-range-ends'); talkEnds.append(el('span', '', 'Quiet'), el('span', '', 'Chatty'))
+  const talkHead = el('span', 'lp-row-between'); talkHead.append(el('strong', '', '말수/활동량'), talkValue)
+  const talkEnds = el('span', 'lp-range-ends'); talkEnds.append(el('span', '', '과묵함'), el('span', '', '수다스러움'))
   const talkRow = el('label', 'lp-style-control'); talkRow.append(talkHead, talkativeness, talkEnds)
   const fragmentation = el('input'); fragmentation.type = 'range'; fragmentation.min = '0'; fragmentation.max = '100'; fragmentation.value = String(style.fragmentation)
   const fragmentValue = el('span', 'lp-copy', `${fragmentation.value}%`); fragmentation.addEventListener('input', () => { fragmentValue.textContent = `${fragmentation.value}%` })
-  const fragmentHead = el('span', 'lp-row-between'); fragmentHead.append(el('strong', '', 'Texting style'), fragmentValue)
-  const fragmentEnds = el('span', 'lp-range-ends'); fragmentEnds.append(el('span', '', 'Compact'), el('span', '', 'Bursty'))
+  const fragmentHead = el('span', 'lp-row-between'); fragmentHead.append(el('strong', '', '문자 스타일'), fragmentValue)
+  const fragmentEnds = el('span', 'lp-range-ends'); fragmentEnds.append(el('span', '', '간결하게'), el('span', '', '자주 끊어서'))
   const fragmentRow = el('label', 'lp-style-control'); fragmentRow.append(fragmentHead, fragmentation, fragmentEnds)
   let photoCard: HTMLElement | null = null
   if (contact) {
     const { section, body } = sectionBlock(
-      'Contact photo',
+      '연락처 사진',
       contact.sourceAvatarUrl ? 'Uses the linked source image unless you choose a Pocket override.' : 'Choose any Pocket/Lumiverse gallery image as a local override.',
       'lp-card lp-contact-photo-editor',
     )
     const actions = actionGroup()
-    const choosePhoto = button('Choose from Gallery', 'lp-button lp-button-quiet')
+    const choosePhoto = button('갤러리에서 선택', 'lp-button lp-button-quiet')
     choosePhoto.addEventListener('click', () => host.choosePhoto(contact.id))
     actions.appendChild(choosePhoto)
-    const uploadPhoto = button('Upload avatar', 'lp-button lp-button-quiet'); uploadPhoto.disabled = !host.capabilities?.images
+    const uploadPhoto = button('아바타 업로드', 'lp-button lp-button-quiet'); uploadPhoto.disabled = !host.capabilities?.images
     uploadPhoto.addEventListener('click', () => host.uploadPhoto(contact.id)); actions.append(uploadPhoto)
-    const generatePhoto = button('Quick Generate', 'lp-button')
+    const generatePhoto = button('빠른 생성', 'lp-button')
     generatePhoto.addEventListener('click', () => host.generatePhoto(contact.id))
     actions.appendChild(generatePhoto)
     if (contact.sourceAvatarUrl && contact.avatarOverrideUrl) {
-      const sourcePhoto = button('Use linked image', 'lp-button lp-button-quiet')
+      const sourcePhoto = button('연결된 이미지 사용', 'lp-button lp-button-quiet')
       sourcePhoto.addEventListener('click', () => host.useSourcePhoto(contact.id))
       actions.appendChild(sourcePhoto)
     }
@@ -139,7 +139,7 @@ function contactEditor(host: ContactsViewHost, contact: PocketContact | null, dr
     photoCard = section
   }
   saveContact = () => {
-    if (!name.value.trim()) { host.showError('A contact needs a name.'); return }
+    if (!name.value.trim()) { host.showError('연락처 이름이 필요합니다.'); return }
     host.send('lumiphone:save_contact', { contact: {
       id: contact?.id, name: name.value.trim(), role: role.value.trim(), identityBrief: description.value.trim(), description: description.value.trim(),
       phoneProfile: {

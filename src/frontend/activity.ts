@@ -229,12 +229,12 @@ function buildBatchArtifact(
     const more = el('button', 'pocket-inline-transcript-more pk-thread-more-btn')
     more.type = 'button'
     more.setAttribute('aria-expanded', 'false')
-    const collapsed = `Show ${visible.length - 3} more messages`
+    const collapsed = `메시지 ${visible.length - 3}개 더 보기`
     more.textContent = collapsed
     more.addEventListener('click', () => {
       const expanded = more.getAttribute('aria-expanded') !== 'true'
       more.setAttribute('aria-expanded', String(expanded))
-      more.textContent = expanded ? 'Show fewer messages' : collapsed
+      more.textContent = expanded ? '메시지 접기' : collapsed
       for (const [index, row] of [...transcript.children].entries()) {
         ;(row as HTMLElement).hidden = !expanded && index >= 3
       }
@@ -273,7 +273,7 @@ function buildMessageArtifact(
 
     const head = el('span', 'pk-standby-head')
     const headLeft = el('span', 'pk-standby-app')
-    headLeft.append(appTile('phone'), el('span', '', isObserved ? `${ownerLine} · Phone` : 'Phone Audio'))
+    headLeft.append(appTile('phone'), el('span', '', isObserved ? `${ownerLine} · 전화` : '통화 오디오'))
 
     const headRight = el('span', 'pk-call-chip')
     if (call.status === 'connected') {
@@ -281,7 +281,7 @@ function buildMessageArtifact(
       headRight.textContent = clockTime || 'Live'
     } else if (call.status === 'missed') {
       headRight.classList.add('is-missed')
-      headRight.append(pocketIcon('missed'), el('span', '', 'Missed'))
+      headRight.append(pocketIcon('missed'), el('span', '', '부재중'))
     } else {
       headRight.textContent = durationText || 'Ended'
     }
@@ -300,28 +300,28 @@ function buildMessageArtifact(
     const foot = el('span', 'pk-standby-foot')
     const footChips = el('span', 'pk-standby-chips')
     if (call.status === 'connected') {
-      const liveChip = el('span', 'pk-call-chip is-live', 'Live audio')
+      const liveChip = el('span', 'pk-call-chip is-live', '실시간 통화')
       footChips.append(liveChip)
     } else if (call.status === 'missed') {
-      footChips.append(el('span', 'pk-call-chip', isObserved ? ownerLine : isSent ? 'Outgoing' : 'Incoming'))
+      footChips.append(el('span', 'pk-call-chip', isObserved ? ownerLine : isSent ? '발신' : '수신'))
     } else {
-      footChips.append(el('span', 'pk-call-chip', call.speakerphone ? 'Speaker' : 'Handset'))
+      footChips.append(el('span', 'pk-call-chip', call.speakerphone ? '스피커폰' : '수화기'))
     }
 
     const footDock = el('span', 'pk-call-hud-dock')
     if (call.status === 'connected') {
       const speakerPill = el('span', `pk-call-btn is-pill${call.speakerphone ? ' is-active' : ''}`)
-      speakerPill.append(pocketIcon('speaker'), el('span', '', 'Speaker'))
+      speakerPill.append(pocketIcon('speaker'), el('span', '', '스피커폰'))
       const mutePill = el('span', 'pk-call-btn is-pill')
-      mutePill.append(pocketIcon('mute'), el('span', '', 'Mute'))
+      mutePill.append(pocketIcon('mute'), el('span', '', '음소거'))
       const endCircle = el('span', 'pk-call-btn is-circle is-danger')
       endCircle.append(pocketIcon('phoneEnd'))
       footDock.append(speakerPill, mutePill, endCircle)
     } else {
       const msgPill = el('span', 'pk-call-btn is-pill')
-      msgPill.append(pocketIcon('chatOutline'), el('span', '', 'Message'))
+      msgPill.append(pocketIcon('chatOutline'), el('span', '', '메시지'))
       const backPill = el('span', `pk-call-btn is-pill${call.status === 'missed' ? ' is-answer' : ''}`)
-      backPill.append(pocketIcon('phone'), el('span', '', call.status === 'missed' ? 'Call back' : 'Call again'))
+      backPill.append(pocketIcon('phone'), el('span', '', call.status === 'missed' ? '다시 걸기' : '재다이얼'))
       footDock.append(msgPill, backPill)
     }
 

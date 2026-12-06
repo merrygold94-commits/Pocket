@@ -6,13 +6,13 @@ import { showPocketSheet } from './ui.js'
 export function showWallpaperGallery(anchor: HTMLElement, wallpaper: PocketWallpaper, targetLabel: string, apply: (wallpaper: PocketWallpaper) => void): void {
   const content = el('div', 'lp-wallpaper-library')
   const preview = el('div', 'lp-wallpaper-library-preview')
-  preview.setAttribute('aria-label', 'Wallpaper preview')
+  preview.setAttribute('aria-label', '배경화면 미리보기')
   const clock = el('span', 'lp-wallpaper-library-clock', '9:41'); clock.setAttribute('aria-hidden', 'true')
   const caption = el('strong', 'lp-wallpaper-library-caption')
   preview.append(clock, caption)
   const filters = el('div', 'lp-tracker-filters')
   const grid = el('div', 'lp-wallpaper-library-grid')
-  const use = button(`Use for ${targetLabel}`)
+  const use = button(`${targetLabel}에 적용`)
   let selected = BUILTIN_WALLPAPERS.find(item => wallpaper.source?.kind === 'builtin' && item.id === wallpaper.source.wallpaperId) || BUILTIN_WALLPAPERS[0]
   const select = (item: typeof selected) => {
     selected = item
@@ -20,8 +20,9 @@ export function showWallpaperGallery(anchor: HTMLElement, wallpaper: PocketWallp
     caption.textContent = item.name
     for (const card of grid.querySelectorAll<HTMLElement>('[data-wallpaper-id]')) card.setAttribute('aria-pressed', String(card.dataset.wallpaperId === item.id))
   }
+  const collNames: Record<string, string> = { All: '전체', Patterns: '패턴', Gradients: '그라데이션', Scenes: '장면' };
   for (const collection of ['All', 'Patterns', 'Gradients', 'Scenes']) {
-    const filter = button(collection, 'lp-chip'); filter.setAttribute('aria-pressed', String(collection === 'All'))
+    const filter = button(collNames[collection] || collection, 'lp-chip'); filter.setAttribute('aria-pressed', String(collection === 'All'))
     filter.addEventListener('click', () => {
       for (const chip of filters.querySelectorAll('button')) chip.setAttribute('aria-pressed', String(chip === filter))
       for (const card of grid.querySelectorAll<HTMLElement>('[data-collection]')) card.hidden = collection !== 'All' && card.dataset.collection !== collection
@@ -40,5 +41,5 @@ export function showWallpaperGallery(anchor: HTMLElement, wallpaper: PocketWallp
   })
   content.append(preview, filters, grid, use)
   select(selected)
-  showPocketSheet(anchor, 'Pocket Wallpapers', content)
+  showPocketSheet(anchor, 'Pocket 배경화면', content)
 }

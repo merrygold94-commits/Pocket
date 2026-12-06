@@ -23,10 +23,10 @@ export function trackerDisplayValue(tracker: PhoneTracker): string {
 
 export function trackerUpdateDescription(mode: PhoneTracker['updateMode']): string {
   return {
-    manual: 'Only changes when you adjust it by hand.',
-    model: 'The story model can update it through Pocket tools or tags when something happens. No elapsed-time drift.',
-    automatic: 'Changes at a fixed rate as the selected clock advances. No model judgment is involved.',
-    jev: 'Tracker judge estimates it from recent story messages; uncertain answers keep the current value.',
+    manual: '직접 손으로 조정할 때만 변경됩니다.',
+    model: '스토리 모델이 사건 발생 시 Pocket 도구나 태그(tools or tags)를 통해 업데이트할 수 있습니다. 시간 경과에 따른 변화는 없습니다.',
+    automatic: '선택한 시계가 흐름에 따라 일정한 비율로 변경됩니다. 모델의 판단은 관여하지 않습니다(No model judgment).',
+    jev: '트래커 판정관이 최근 스토리 메시지를 바탕으로 추정하며, 불확실한 경우 현재 값을 유지합니다.',
   }[mode]
 }
 
@@ -113,13 +113,13 @@ function renderTrackerDisplay(current: PhoneTracker, state: PhoneState): HTMLDiv
   const heading = el('div', 'lp-tracker-heading')
   heading.append(el('span', 'lp-eyebrow', current.target.label || current.target.type), el('h3', 'lp-title', current.label))
   const top = el('div', 'lp-tracker-top')
-  const mode = el('span', 'lp-tracker-update', { manual: 'Manual', model: 'Story', automatic: 'Clock', jev: 'Tracker judge' }[current.updateMode])
+  const mode = el('span', 'lp-tracker-update', { manual: '수동', model: '스토리', automatic: '시계', jev: '판정관' }[current.updateMode])
   mode.title = trackerUpdateDescription(current.updateMode)
   const mark = el('span', 'lp-tracker-header-icon'); mark.append(trackerIcon(current))
   top.append(mark, heading, mode); card.append(top)
 
   const value = el('strong', 'lp-tracker-readout', trackerDisplayValue(current))
-  const status = current.clockPaused ? 'Paused' : current.pausedReason || (current.kind === 'timer' ? current.direction === 'down' && current.value <= current.min ? 'Finished' : current.updateMode === 'automatic' ? current.direction === 'down' ? 'Counting down' : 'Counting up' : 'Ready' : band?.label || '')
+  const status = current.clockPaused ? '일시 정지됨' : current.pausedReason || (current.kind === 'timer' ? current.direction === 'down' && current.value <= current.min ? '완료' : current.updateMode === 'automatic' ? current.direction === 'down' ? '카운트다운 중' : '카운트업 중' : '준비' : band?.label || '')
   const stage = () => el('span', 'lp-tracker-stage', status)
   const rail = () => {
     const meter = el('div', 'lp-tracker-rail')

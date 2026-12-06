@@ -100,7 +100,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
     }
     if (ui.widgetPicker && ui.draft) {
       const picker = el('section', 'lp-launcher-widget-picker'); picker.setAttribute('aria-label', 'Widgets')
-      picker.append(el('h2', 'lp-launcher-title', 'Widgets'), action('‹ Home', 'Close widget picker', () => { ui.widgetPicker = false; paint('Add widget') }))
+      picker.append(el('h2', 'lp-launcher-title', '위젯'), action('‹ Home', 'Close widget picker', () => { ui.widgetPicker = false; paint('Add widget') }))
       if (installed('weather') && !allItems().some(item => item.kind === 'weather')) {
         const add = action('Weather · Current story weather', 'Add Weather widget', () => {
           const item: LauncherItem = { id: requestId('weather'), kind: 'weather', size: 'compact', variant: 'stripe' }
@@ -116,7 +116,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
         })
         add.disabled ||= !canAdd; picker.append(add)
       }
-      picker.append(el('h3', 'lp-title', 'Trackers'))
+      picker.append(el('h3', 'lp-title', '트래커'))
       const pinned = new Set(allItems().flatMap(item => item.kind === 'tracker' ? [item.trackerId] : []))
       const available = host.state.trackers.filter(tracker => !pinned.has(tracker.id))
       for (const tracker of installed('trackers') ? available : []) {
@@ -131,11 +131,11 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
       root.append(picker)
     } else if (ui.drawer) {
       const drawer = el('section', 'lp-launcher-drawer'); drawer.setAttribute('aria-label', 'App drawer')
-      drawer.append(el('h2', 'lp-launcher-title', 'All apps'), el('p', 'lp-launcher-subtitle', ui.draft ? 'Choose an app to place on your phone.' : 'Everything on your phone.'))
+      drawer.append(el('h2', 'lp-launcher-title', '모든 앱'), el('p', 'lp-launcher-subtitle', ui.draft ? '휴대폰 화면에 배치할 앱을 선택하세요.' : '휴대폰에 설치된 모든 앱입니다.'))
       const label = el('label', 'lp-launcher-search'), search = el('input')
-      label.append(el('span', 'lp-sr-only', 'Search apps'), search)
-      search.type = 'search'; search.placeholder = 'Search apps'; search.value = ui.query || ''; search.dataset.launcherFocus = 'Search apps'
-      const grid = el('div', 'lp-app-grid'), empty = el('p', 'lp-launcher-subtitle', 'No matching apps.')
+      label.append(el('span', 'lp-sr-only', '앱 검색'), search)
+      search.type = 'search'; search.placeholder = '앱 검색'; search.value = ui.query || ''; search.dataset.launcherFocus = 'Search apps'
+      const grid = el('div', 'lp-app-grid'), empty = el('p', 'lp-launcher-subtitle', '일치하는 앱이 없습니다.')
       const apps = [...LAUNCHER_APPS].filter(entry => installed(entry.app)).sort((a, b) => a.label.localeCompare(b.label)).map(entry => {
         const control = appButton(entry.app); grid.append(control); return { control, label: entry.label.toLowerCase() }
       })
@@ -179,7 +179,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
       if (openFolder?.kind === 'folder') {
         grid.setAttribute('aria-label', `${openFolder.name} folder apps`)
         for (const app of openFolder.apps.filter(installed)) grid.append(appButton(app))
-        if (!openFolder.apps.some(installed)) grid.append(el('p', 'lp-launcher-empty', 'No installed apps in this folder. Find apps in App Store.'))
+        if (!openFolder.apps.some(installed)) grid.append(el('p', 'lp-launcher-empty', '이 폴더에 설치된 앱이 없습니다. App Store에서 앱을 찾아보세요.'))
       } else for (const item of page.items) {
         if (item.kind === 'app' && !installed(item.app) || item.kind === 'weather' && !installed('weather') || item.kind === 'tracker' && !installed('trackers')) continue
         if (item.kind === 'app') { grid.append(appButton(item.app)); continue }
@@ -227,13 +227,13 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
           if (tracker?.updateMode === 'automatic') liveWidgets.set(card, { trackerId: tracker.id, compact: item.size === 'compact' })
         }
       }
-      if (!openFolder && !page.items.length) grid.append(el('p', 'lp-launcher-empty', ui.draft ? 'Add apps, folders, or tracker widgets to this screen.' : 'A little room to breathe. Find your apps in All apps.'))
+      if (!openFolder && !page.items.length) grid.append(el('p', 'lp-launcher-empty', ui.draft ? '이 화면에 앱, 폴더, 트래커 위젯을 추가해 보세요.' : '여유로운 공간입니다. 모든 앱에서 설치된 앱을 확인하세요.'))
       body.append(grid)
       if (ui.draft) {
         const editor = el('section', 'lp-launcher-editor'); editor.setAttribute('aria-label', 'Arrange shortcut')
         const selected = ui.selected
         const heading = el('div', 'lp-launcher-editor-heading')
-        heading.append(el('strong', '', selectedLabel || 'Arrange your apps'))
+        heading.append(el('strong', '', selectedLabel || '앱 배치하기'))
         editor.append(heading)
         if (selected || selectedItem) {
           heading.append(action('Remove', `Remove ${selectedLabel}${selected ? ' shortcut' : ''}`, () => {

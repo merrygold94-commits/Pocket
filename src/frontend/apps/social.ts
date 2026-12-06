@@ -124,10 +124,10 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   page.addEventListener('keydown', event => { if (event.key === 'Escape' && navigateBack()) { event.preventDefault(); event.stopPropagation() } })
   const toolbar = el('div', 'lp-social-toolbar'), identity = el('div', 'lp-social-wordmark', app === 'twitter' ? '' : app === 'instagram' ? 'Instagram' : app === 'tumblr' ? 'tumblr' : 'Discord')
   if (app === 'twitter') { identity.append(socialIcon('bird')); identity.setAttribute('aria-label', 'Twitter') }
-  const refresh = actionButton('Refresh feed now', `Refresh ${SOCIAL_NAMES[app]}`, () => { ui.settingsOpen = false; host.request({ action: 'refresh', app, channelId: ui.channelId }) }, 'lp-social-button lp-social-settings-refresh')
+  const refresh = actionButton('피드 지금 새로고침', `${SOCIAL_NAMES[app]} 새로고침`, () => { ui.settingsOpen = false; host.request({ action: 'refresh', app, channelId: ui.channelId }) }, 'lp-social-button lp-social-settings-refresh')
   const settings = el('section', 'lp-social-settings lp-settings-section'); settings.id = requestId('social_settings'); settings.setAttribute('aria-label', `${SOCIAL_NAMES[app]} settings`); settings.hidden = !ui.settingsOpen
   const gear = iconAction('settings', `${SOCIAL_NAMES[app]} settings`, () => { ui.settingsOpen = !ui.settingsOpen; ui.scrollTop = 0; host.render() }); gear.setAttribute('aria-expanded', String(Boolean(ui.settingsOpen))); gear.setAttribute('aria-controls', settings.id)
-  const quickRefresh = iconAction('refresh', `Refresh ${SOCIAL_NAMES[app]}`, () => host.request({ action: 'refresh', app, channelId: ui.channelId }), 'lp-social-quick-refresh'); quickRefresh.title = 'Refresh feed'; quickRefresh.hidden = Boolean(ui.dmOpen || ui.serverOpen || ui.peopleOpen || ui.settingsOpen)
+  const quickRefresh = iconAction('refresh', `${SOCIAL_NAMES[app]} 새로고침`, () => host.request({ action: 'refresh', app, channelId: ui.channelId }), 'lp-social-quick-refresh'); quickRefresh.title = '피드 새로고침'; quickRefresh.hidden = Boolean(ui.dmOpen || ui.serverOpen || ui.peopleOpen || ui.settingsOpen)
   refresh.setAttribute('aria-label', 'Refresh feed now'); refresh.dataset.socialFocus = 'Refresh feed now'
   const inbox = app === 'instagram' ? iconAction('reply', 'Instagram messages', () => { saveDmDraft(); ui.dmOpen = true; ui.settingsOpen = false; ui.dmThreadId = undefined; ui.dmAccountId = undefined; ui.dmDraft = ''; ui.scrollTop = 0; host.render() }) : undefined
   const nav = page.querySelector<HTMLElement>('.lp-nav'), navTitle = nav?.querySelector<HTMLElement>('.lp-nav-title')
@@ -142,15 +142,15 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     }
     const actions = el('div', 'lp-social-header-actions'); actions.append(quickRefresh); if (inbox) actions.append(inbox); actions.append(gear); nav.append(actions)
   } else { toolbar.append(identity); const actions = el('div', 'lp-social-header-actions'); actions.append(quickRefresh); if (inbox) actions.append(inbox); actions.append(gear); toolbar.append(actions); content.append(toolbar) }
-  const operation = el('div', 'lp-social-operation'), status = el('p', 'lp-social-status', ui.status || (ui.refreshing ? 'Finding new posts in your world…' : '')); status.setAttribute('role', 'status')
+  const operation = el('div', 'lp-social-operation'), status = el('p', 'lp-social-status', ui.status || (ui.refreshing ? '세상에서 새로운 게시물을 찾는 중…' : '')); status.setAttribute('role', 'status')
   operation.hidden = ((app === 'instagram' || app === 'tumblr') && Boolean(ui.dmOpen && !ui.settingsOpen && !ui.refreshing)) || (app === 'tumblr' && Boolean(ui.tumblrView || ui.ownOnly) && !ui.refreshing)
-  const stop = button('Stop', 'lp-social-button lp-social-stop'); stop.setAttribute('aria-label', `Stop refreshing ${SOCIAL_NAMES[app]}`); stop.onclick = host.cancel; stop.hidden = !ui.refreshing; operation.append(status, stop); page.insertBefore(operation, content)
+  const stop = button('중지', 'lp-social-button lp-social-stop'); stop.setAttribute('aria-label', `${SOCIAL_NAMES[app]} 새로고침 중지`); stop.onclick = host.cancel; stop.hidden = !ui.refreshing; operation.append(status, stop); page.insertBefore(operation, content)
   if (ui.error) { const error = el('p', 'lp-social-error', ui.error); error.setAttribute('role', 'alert'); content.append(error) }
-  settings.append(el('h2', '', `${SOCIAL_NAMES[app]} settings`), refresh, el('p', 'lp-copy', 'Choose when your feed updates. Each app keeps its own schedule.'))
+  settings.append(el('h2', '', `${SOCIAL_NAMES[app]} 설정`), refresh, el('p', 'lp-copy', '피드가 업데이트되는 시점을 선택하세요. 앱마다 일정이 따로 유지됩니다.'))
   const savedSettings = socialAppSettings(world, owner, app)
-  const scheduleSection = sectionBlock('Feed updates', 'Choose when new posts arrive.'); const generationSection = sectionBlock('Generation', 'Photos and guest authors'); const peopleSection = sectionBlock(app === 'discord' ? 'Server participants' : 'People', app === 'discord' ? 'Each server keeps its own participant bank.' : 'Friends, characters, and portable casts'); settings.append(scheduleSection.section, generationSection.section, peopleSection.section)
+  const scheduleSection = sectionBlock('피드 업데이트', '새 게시물이 도착하는 시점을 선택하세요.'); const generationSection = sectionBlock('생성', '사진 및 게스트 작성자'); const peopleSection = sectionBlock(app === 'discord' ? '서버 참여자' : '인물', app === 'discord' ? '서버마다 고유한 참여자 목록이 유지됩니다.' : '친구, 캐릭터 및 휴대용 캐스트'); settings.append(scheduleSection.section, generationSection.section, peopleSection.section)
   const modeField = el('label', 'lp-field lp-social-field lp-social-setting-field'), mode = el('select', 'lp-select'); modeField.append(el('span', '', 'Feed refresh'), mode)
-  for (const [value, label] of [['manual', 'Manual'], ['turn', 'After each turn'], ['timer', 'Automatic']] as const) { const option = el('option', '', label); option.value = value; option.selected = savedSettings.refreshMode === value; mode.append(option) }
+  for (const [value, label] of [['manual', '수동'], ['turn', '매 턴마다'], ['timer', '자동']] as const) { const option = el('option', '', label); option.value = value; option.selected = savedSettings.refreshMode === value; mode.append(option) }
   mode.disabled = Boolean(ui.pending); mode.dataset.socialFocus = 'Feed refresh'; mode.onchange = () => { ui.settingsFocus = 'Feed refresh'; host.request({ action: 'settings', app, refreshMode: mode.value as 'manual' | 'turn' | 'timer' }) }; scheduleSection.body.append(modeField)
   if (savedSettings.refreshMode === 'timer') {
     const intervalField = el('label', 'lp-field lp-social-field lp-social-setting-field'), interval = el('input', 'lp-input'); intervalField.append(el('span', '', 'Refresh interval (minutes)'), interval); interval.type = 'number'; interval.min = '1'; interval.max = '120'; interval.step = '1'; interval.value = String(savedSettings.refreshIntervalMinutes); interval.disabled = Boolean(ui.pending); interval.dataset.socialFocus = 'Refresh interval (minutes)'; interval.onchange = () => { const value = Math.min(120, Math.max(1, Math.round(Number(interval.value) || 5))); ui.settingsFocus = 'Refresh interval (minutes)'; host.request({ action: 'settings', app, refreshIntervalMinutes: value }) }; scheduleSection.body.append(intervalField)
@@ -164,7 +164,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     label.append(el('span', '', 'Discord theme'), select)
     for (const [value, title] of [['gray', 'Discord gray'], ['amoled', 'AMOLED'], ['gradient', 'Custom gradient']] as const) { const option = el('option', '', title); option.value = value; option.selected = (world.preferences?.[owner]?.discordTheme || 'gray') === value; select.append(option) }
     select.disabled = Boolean(ui.pending); select.dataset.socialFocus = 'Discord theme'; select.onchange = () => { ui.settingsFocus = 'Discord theme'; host.request({ action: 'preferences', app, discordTheme: select.value as 'gray'|'amoled'|'gradient' }) }; appearance.body.append(label)
-    if (world.preferences?.[owner]?.discordTheme === 'gradient') { const customize = actionButton('Edit theme gradient', 'Edit Discord theme gradient', () => discordGradientEditor(customize, world.preferences?.[owner]?.discordGradient || ['#302659','#171d37'], colors => { ui.settingsFocus = 'Edit Discord theme gradient'; host.request({ action: 'preferences', app, discordTheme: 'gradient', gradient: colors }) }, 'Discord theme gradient')); appearance.body.append(customize) }
+    if (world.preferences?.[owner]?.discordTheme === 'gradient') { const customize = actionButton('테마 그라데이션 수정', 'Discord 테마 그라데이션 수정', () => discordGradientEditor(customize, world.preferences?.[owner]?.discordGradient || ['#302659','#171d37'], colors => { ui.settingsFocus = 'Edit Discord theme gradient'; host.request({ action: 'preferences', app, discordTheme: 'gradient', gradient: colors }) }, 'Discord 테마 그라데이션')); appearance.body.append(customize) }
     settings.insertBefore(appearance.section, scheduleSection.section)
   }
   const friends = el('div', 'lp-social-friend-picker')
@@ -190,7 +190,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     }
   }
   const bank = friendGroup('bank', 'NPC Bank', host.npcBank?.length || 0, (host.npcBank?.length || 0) <= 6)
-  if (!host.npcBank?.length) bank.append(el('p', 'lp-copy', 'Save people in NPC Bank to invite them into this app.'))
+  if (!host.npcBank?.length) bank.append(el('p', 'lp-copy', '이 앱에 초대하려면 먼저 NPC 뱅크에 인물을 저장하세요.'))
   for (const entry of host.npcBank || []) {
     const field = el('label', 'lp-social-friend-row'), input = el('input'); input.type = 'checkbox'; input.checked = savedSettings.friendEntryIds.includes(entry.id); input.disabled = Boolean(ui.pending); input.dataset.socialFocus = `Friend ${entry.id}`; input.setAttribute('aria-label', `Include ${entry.name} from NPC Bank`)
     input.onchange = () => { const selected = new Set(savedSettings.friendEntryIds); input.checked ? selected.add(entry.id) : selected.delete(entry.id); ui.settingsFocus = `Friend ${entry.id}`; host.request({ action: 'settings', app, friendEntryIds: [...selected] }) }

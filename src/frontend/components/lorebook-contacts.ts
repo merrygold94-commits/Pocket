@@ -16,25 +16,25 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
   const body = el('div', 'lp-lorebook'), stage = el('div', 'lp-lorebook-stage'), status = el('p', 'lp-lorebook-status')
   status.setAttribute('role', 'status'); body.append(stage, status)
   const bookSearch = el('input', 'lp-input'), query = el('input', 'lp-input'), people = el('input', 'lp-input')
-  bookSearch.type = query.type = 'search'; bookSearch.placeholder = 'Search your lorebooks'; query.placeholder = 'Search names, keywords, or text'
-  people.maxLength = 500; people.placeholder = 'Names or aliases, separated by commas'
+  bookSearch.type = query.type = 'search'; bookSearch.placeholder = '로어북 검색'; query.placeholder = '이름, 키워드 또는 본문 검색'
+  people.maxLength = 500; people.placeholder = '쉼표로 구분된 이름 또는 별칭'
   const library = el('aside', 'lp-lorebook-library'), bookRows = el('div', 'lp-lorebook-books'), scopes = el('div', 'lp-lorebook-scopes')
-  const attached = button('Attached', 'lp-lorebook-filter'), all = button('All lorebooks', 'lp-lorebook-filter')
+  const attached = button('연결됨', 'lp-lorebook-filter'), all = button('모든 로어북', 'lp-lorebook-filter')
   scopes.setAttribute('role', 'group'); scopes.setAttribute('aria-label', 'Lorebook library filter'); scopes.append(attached, all)
-  library.append(fieldBlock('Search lorebooks', bookSearch), scopes, bookRows)
-  const entriesPane = el('section', 'lp-lorebook-entries'), entryHeader = el('div', 'lp-lorebook-entry-header'), bookTitle = el('h3', '', 'Choose a lorebook'), entryTotal = el('span', 'lp-lorebook-meta')
+  library.append(fieldBlock('로어북 검색', bookSearch), scopes, bookRows)
+  const entriesPane = el('section', 'lp-lorebook-entries'), entryHeader = el('div', 'lp-lorebook-entry-header'), bookTitle = el('h3', '', '로어북 선택'), entryTotal = el('span', 'lp-lorebook-meta')
   entryHeader.append(bookTitle, entryTotal)
   const rows = el('div', 'lp-lorebook-rows'), count = el('p', 'lp-lorebook-selection')
   rows.setAttribute('role', 'group'); rows.setAttribute('aria-label', 'Source entries')
-  const selectVisible = button('Select visible entries', 'lp-lorebook-link'), clear = button('Clear selection', 'lp-lorebook-link')
+  const selectVisible = button('표시된 항목 선택', 'lp-lorebook-link'), clear = button('선택 해제', 'lp-lorebook-link')
   const entryTools = el('div', 'lp-lorebook-tools'); entryTools.append(selectVisible, clear)
-  entriesPane.append(entryHeader, fieldBlock('Find source entries', query), entryTools, rows)
-  const scan = button('Find NPCs', 'lp-button lp-button-primary'), selection = new Map<string, Source>()
+  entriesPane.append(entryHeader, fieldBlock('출처 항목 찾기', query), entryTools, rows)
+  const scan = button('NPC 찾기', 'lp-button lp-button-primary'), selection = new Map<string, Source>()
   let books: Book[] = [], activeBookId = '', scope: 'attached' | 'all' = 'all'
   let entries: Entry[] = [], revision = 0, closed = false, busy = false, progressTimer = 0
   bookSearch.disabled = query.disabled = true
   const surface = anchor.closest('.lumiphone-shell') || anchor.parentElement
-  const sheet = showPocketSheet(anchor, 'Import from lorebook', body, { closeLabel: 'Close', className: 'lp-lorebook-dialog', viewportWidth: 980, onDismiss: () => {
+  const sheet = showPocketSheet(anchor, '로어북에서 가져오기', body, { closeLabel: '닫기', className: 'lp-lorebook-dialog', viewportWidth: 980, onDismiss: () => {
     closed = true; revision++; window.clearInterval(progressTimer)
     if (!anchor.isConnected && document.activeElement === document.body) surface?.querySelector<HTMLElement>('[data-lorebook-import]')?.focus({ preventScroll: true })
   } })
@@ -71,9 +71,9 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
   }
   const renderSources = () => {
     const layout = el('div', 'lp-lorebook-source-layout'), footer = el('footer', 'lp-lorebook-footer')
-    const target = el('details', 'lp-lorebook-target'); target.append(el('summary', '', 'Looking for specific people?'), fieldBlock('People to find (optional)', people))
+    const target = el('details', 'lp-lorebook-target'); target.append(el('summary', '', '특정 인물을 찾고 계신가요?'), fieldBlock('찾을 인물 (선택)', people))
     layout.append(library, entriesPane); footer.append(count, target, scan)
-    stage.replaceChildren(el('p', 'lp-lorebook-intro', 'Gather the sources. We’ll find the people, then you choose who to add.'), layout, footer)
+    stage.replaceChildren(el('p', 'lp-lorebook-intro', '출처를 모아보세요. 인물을 찾은 후 추가할 사람을 선택할 수 있습니다.'), layout, footer)
     updateCount()
   }
   query.oninput = renderEntries

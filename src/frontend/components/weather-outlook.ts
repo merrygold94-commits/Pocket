@@ -37,16 +37,16 @@ export function weatherGlyph(condition: string): HTMLElement {
 
 export function weatherOutlook(weather: RoleplayWeather, now: string, offset = 0): HTMLElement {
   const panel = el('section', 'lp-weather-week')
-  panel.setAttribute('aria-label', 'Seven-day story forecast')
+  panel.setAttribute('aria-label', '스토리 7일 예보')
   const head = el('header', 'lp-weather-week-head')
   const heading = el('div', 'lp-weather-week-heading')
-  heading.append(el('span', 'lp-eyebrow', 'Story forecast'), el('h3', 'lp-title', 'The week ahead'))
-  head.append(heading, el('span', 'lp-weather-week-badge', `7 days · °${weather.unit}`))
+  heading.append(el('span', 'lp-eyebrow', '스토리 일기예보'), el('h3', 'lp-title', '앞으로 한 주간의 날씨'))
+  head.append(heading, el('span', 'lp-weather-week-badge', `7일간 · °${weather.unit}`))
   panel.append(head)
   const outlook = usableWeatherOutlook(weather, now, offset)
   if (!outlook) {
     const empty = el('div', 'lp-weather-empty')
-    empty.append(weatherGlyph(weather.condition), el('span', '', weather.outlook ? 'The story date, location or unit changed. Refresh the outlook for this scene.' : 'Build a seven-day outlook from this scene’s weather.'))
+    empty.append(weatherGlyph(weather.condition), el('span', '', weather.outlook ? '스토리 날짜, 장소 또는 단위가 변경되었습니다. 이 장면의 일기예보를 새로고침하세요.' : '이 장면의 날씨 정보를 바탕으로 7일간의 예보를 생성합니다.'))
     panel.append(empty)
     return panel
   }
@@ -56,11 +56,11 @@ export function weatherOutlook(weather: RoleplayWeather, now: string, offset = 0
     row.dataset.condition = weatherConditionKind(day.condition)
     if (i === 0) row.dataset.today = 'true'
     const date = new Date(day.date + 'T12:00:00Z')
-    const dayName = el('strong', 'lp-weather-day-name', i === 0 ? 'Today' : date.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }))
+    const dayName = el('strong', 'lp-weather-day-name', i === 0 ? '오늘' : date.toLocaleDateString('ko-KR', { weekday: 'short', timeZone: 'UTC' }))
     const body = el('div', 'lp-weather-day-copy')
     body.append(el('strong', 'lp-weather-day-condition', day.condition), el('small', 'lp-copy', day.details))
     const range = el('div', 'lp-weather-day-range'), rail = el('span', 'lp-weather-range-rail'), fill = el('span')
-    range.setAttribute('aria-label', `Low ${day.low} degrees, high ${day.high} degrees`)
+    range.setAttribute('aria-label', `최저 ${day.low}도, 최고 ${day.high}도`)
     fill.style.left = `${(day.low - min) / span * 100}%`
     fill.style.width = `${Math.max(3, (day.high - day.low) / span * 100)}%`
     rail.append(fill)

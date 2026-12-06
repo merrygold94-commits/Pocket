@@ -57,15 +57,15 @@ export function recentContactTimes(host: Pick<ContactsViewHost,'state'>): Map<st
   return result
 }
 export function renderContactDirectory(host: ContactsViewHost): HTMLDivElement {
-  const ui=session(host), {page,content}=host.page('Contacts',`${host.state.contacts.length} people`,{label:'Add',callback:()=>host.select('','import')})
+  const ui=session(host), {page,content}=host.page('연락처',`${host.state.contacts.length}명`,{label:'추가',callback:()=>host.select('','import')})
   page.classList.add('lp-directory')
-  const top=el('div','lp-directory-sticky'), search=searchBox('Search contacts',ui.query||''), filters=el('div','lp-directory-pills')
-  filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter contacts')
+  const top=el('div','lp-directory-sticky'), search=searchBox('연락처 검색',ui.query||''), filters=el('div','lp-directory-pills')
+  filters.setAttribute('role','group');filters.setAttribute('aria-label','연락처 필터')
   const group=el('select','lp-select');group.setAttribute('aria-label','Contact group')
-  group.append(new Option('All groups',''))
+  group.append(new Option('모든 그룹',''))
   for(const item of host.state.contactGroups||[])group.append(new Option(item.name,item.id))
   group.value=ui.groupId||''; group.hidden=ui.filter!=='groups'
-  const list=el('div','lp-directory-list'), index=el('nav','lp-directory-index'); index.setAttribute('aria-label','Contacts alphabet')
+  const list=el('div','lp-directory-list'), index=el('nav','lp-directory-index'); index.setAttribute('aria-label','연락처 색인')
   const body=el('div','lp-directory-body');body.append(list,index)
   const recent=recentContactTimes(host)
   const render=()=>{
@@ -81,32 +81,32 @@ export function renderContactDirectory(host: ContactsViewHost): HTMLDivElement {
       const letter=normalized(entry.name).charAt(0).toUpperCase().replace(/[^A-Z]/,'#')||'#'
       if(ui.filter!=='recent' && letter!==lastLetter){const heading=el('h2','lp-directory-letter',letter);list.append(heading);letters.set(letter,heading);lastLetter=letter}
       const row=button('','lp-directory-row');row.append(face(entry.name,contactAvatar(entry),contactAccent(entry)),identity(entry.name,entry.role))
-      if(entry.presence.inScene)row.append(el('span','lp-directory-here','Here'))
+      if(entry.presence.inScene)row.append(el('span','lp-directory-here','현재 장면'))
       row.onclick=()=>host.select(entry.id,'detail'); list.append(row)
     }
     if(contacts.length>18 && ui.filter!=='recent')for(const [letter,node] of letters){
       const jump=button(letter,'lp-directory-jump');jump.setAttribute('aria-label',`Jump to ${letter} contacts`)
       jump.onclick=()=>node.scrollIntoView({block:'start'});index.append(jump)
     }
-    if(!contacts.length)list.append(host.empty('No matching contacts',ui.filter==='recent'?'Your recent conversations will appear here.':'Try another search or add someone new.'))
+    if(!contacts.length)list.append(host.empty('일치하는 연락처가 없습니다',ui.filter==='recent'?'최근 대화 상대가 여기에 표시됩니다.':'다른 검색어를 입력하거나 새 연락처를 추가해 보세요.'))
     index.hidden=!index.childElementCount
   }
-  for(const [key,label] of [['all','All'],['recent','Recent'],['here','Here'],['groups','Groups']] as const){
+  for(const [key,label] of [['all','전체'],['recent','최근'],['here','현재 장면'],['groups','그룹']] as const){
     const chip=button(label,'lp-directory-pill');chip.setAttribute('aria-pressed',String((ui.filter||'all')===key))
     chip.onclick=()=>{ui.filter=key;ui.scroll=0;content.scrollTop=0;for(const control of filters.querySelectorAll('button'))control.setAttribute('aria-pressed',String(control===chip));render()};filters.append(chip)
   }
   search.oninput=()=>{ui.query=search.value;ui.scroll=0;render()};group.onchange=()=>{ui.groupId=group.value;render()}
   const library=el('div','lp-directory-library')
   const bank=button('NPC Bank','lp-directory-link');bank.onclick=()=>host.selectGroup('','bank')
-  const groups=button('Manage groups','lp-directory-link');groups.onclick=()=>host.selectGroup('','groups');library.append(bank,groups)
+  const groups=button('그룹 관리','lp-directory-link');groups.onclick=()=>host.selectGroup('','groups');library.append(bank,groups)
   top.append(search,filters,group,library);content.append(top)
-  if(host.npcDraft){const draft=host.npcDraft,resume=button('','lp-directory-resume');resume.setAttribute('aria-label',`Continue ${draft.name} profile`);resume.append(face(draft.name,draft.avatarUrl),identity(draft.name,'Unsaved profile · continue'));resume.onclick=()=>host.select('','quick-gen');content.append(resume)}
-  const sync=button('Sync current scene','lp-button lp-button-quiet')
+  if(host.npcDraft){const draft=host.npcDraft,resume=button('','lp-directory-resume');resume.setAttribute('aria-label',`Continue ${draft.name} profile`);resume.append(face(draft.name,draft.avatarUrl),identity(draft.name,'저장되지 않은 프로필 · 계속하기'));resume.onclick=()=>host.select('','quick-gen');content.append(resume)}
+  const sync=button('현재 장면 동기화','lp-button lp-button-quiet')
   const operation=[...host.operations.values()].find(entry=>entry.task==='scene-sync'&&!['complete','error'].includes(entry.phase))
   sync.disabled=!host.capabilities?.generation||!host.capabilities?.sceneSync||Boolean(operation)
   sync.onclick=()=>host.send('lumiphone:sync_scene_contacts')
   const snapshot=host.state.sceneSnapshot
-  const scene=disclosure('Scene presence',el('p','lp-copy',operation?.message||(!snapshot?'Sync to update who is here.':`${snapshot.stale?'Snapshot needs a refresh':'Snapshot up to date'} · ${snapshot.actors.length} people`)),sync)
+  const scene=disclosure('장면 참여 여부',el('p','lp-copy',operation?.message||(!snapshot?'동기화하여 현재 장면에 있는 사람을 업데이트하세요.':`${snapshot.stale?'스냅샷 새로고침 필요':'최신 스냅샷'} · ${snapshot.actors.length}명`)),sync)
   scene.classList.add('lp-directory-scene');content.append(scene,body);render();rememberScroll(content,ui,'scroll')
   return page
 }
@@ -119,12 +119,12 @@ function sourceRow(host: ContactsViewHost, entry: PocketContactSourceOption|Pock
   row.append(add);return row
 }
 export function renderContactImport(host: ContactsViewHost): HTMLDivElement {
-  const ui=session(host), labels:Record<Source,string>={casts:'Portable casts',bank:'NPC Bank',character:'Characters',council:'Council',search:'Search all sources'}
-  const source=ui.source, {page,content}=host.page(source?labels[source]:'Add Contact',source?'Choose someone for this chat':'Someone new, or a familiar face')
+  const ui=session(host), labels:Record<Source,string>={casts:'휴대용 캐스트',bank:'NPC 뱅크',character:'캐릭터',council:'카운실',search:'모든 출처 검색'}
+  const source=ui.source, {page,content}=host.page(source?labels[source]:'연락처 추가',source?'이 채팅에 참여할 사람을 선택하세요':'새로운 인물이거나 낯익은 얼굴')
   page.classList.add('lp-directory','lp-contact-import-browser')
   if(source){
-    localBack(page,'Back to contact sources',()=>{const previous=ui.source;ui.source=undefined;rerenderImport(host);requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-contact-source="${previous}"]`)?.focus({preventScroll:true}))})
-    const top=el('div','lp-directory-sticky'), search=searchBox(source==='search'?'Search all sources':`Search ${labels[source].toLowerCase()}`,source==='search'?ui.importQuery||'':ui.sourceQuery||'')
+    localBack(page,'연락처 출처로 돌아가기',()=>{const previous=ui.source;ui.source=undefined;rerenderImport(host);requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-contact-source="${previous}"]`)?.focus({preventScroll:true}))})
+    const top=el('div','lp-directory-sticky'), search=searchBox(source==='search'?'모든 출처 검색':`${labels[source]} 검색`,source==='search'?ui.importQuery||'':ui.sourceQuery||'')
     const list=el('div','lp-directory-list'), letters=el('div','lp-directory-alphabet'), count=el('p','lp-directory-count'), pages=el('div','lp-directory-pagination')
     const render=()=>{
       list.replaceChildren();pages.replaceChildren();letters.replaceChildren()
@@ -142,9 +142,9 @@ export function renderContactImport(host: ContactsViewHost): HTMLDivElement {
       }
       const found=entries.filter(entry=>matches(entry.name+' '+entry.role+' '+entry.terms,query)).sort(byName)
       const max=Math.max(0,Math.ceil(found.length/36)-1); ui.sourcePage=Math.min(ui.sourcePage||0,max)
-      count.textContent=`${found.length} ${found.length===1?'result':'results'}`
+      count.textContent=`결과 ${found.length}개`
       for(const entry of found.slice(ui.sourcePage*36,(ui.sourcePage+1)*36))list.append(entry.render())
-      if(!found.length)list.append(host.empty('No matches','Try a name, role, tag, or cast member.'))
+      if(!found.length)list.append(host.empty('일치하는 결과가 없습니다','이름, 역할, 태그 또는 캐스트 멤버로 검색해 보세요.'))
       if(found.length>36){
         for(const letter of [...new Set(found.map(item=>normalized(item.name)[0]?.toUpperCase()||'#'))]){
           const jump=button(letter,'lp-directory-jump');jump.setAttribute('aria-label',`Browse ${letter} names`);jump.onclick=()=>{ui.sourcePage=Math.floor(found.findIndex(item=>(normalized(item.name)[0]?.toUpperCase()||'#')===letter)/36);render();content.scrollTop=0};letters.append(jump)

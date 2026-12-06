@@ -14,28 +14,28 @@ interface AppStoreHost {
   onCleanup?(cleanup: () => void): void
 }
 const POCKET_APP_DESCRIPTIONS: Record<Exclude<LauncherApp, 'appstore'>, [string, string]> = {
-  bank:['For life’s little expenses','A fictional wallet with currencies, transactions, loans and bills.'],
-  birthdays:['A little reason to celebrate','Keep birthdays, find dates in saved contact briefs, and add celebrations to Timeline.'],
-  browser:['A window into your world','Fictional pages, tabs, bookmarks and playful quizzes generated for your scene.'],
-  maps:['Somewhere new to go','Discover fictional places, save favourites and make plans.'],
-  twitch:['Your corner of the internet','Watch fictional streams or go live, chat and send gifts from your Pocket wallet.'],
-  stickers:['Say it with a little sticker','Upload, generate and collect stickers to send in Pocket conversations.'],
-  dating:['Find a little chemistry','Discover people, build profiles and connections, and make plans in your fictional world.'],
-  spotify:['Send a song','Share your current Spotify track and selected lyrics through SpotifyControls.'],
-  sharing:['Show a little context','Preview and share selected Pocket excerpts and photo descriptions with a conversation.'],
-  twitter: ['A little bird told you', 'Quick posts, replies, quotes, and voices from across your world.'],
-  discord: ['Find your people', 'Your own servers, channels, and conversations with the community.'],
-  instagram: ['Little moments, shared', 'Photos, captions, and comments from your cast and beyond.'],
-  tumblr: ['Your very own corner', 'Text posts, tags, art, and reblog trails. Make a little noise.'],
-  messages: ['Stay in touch', 'Direct messages, group chats, and voice messages.'],
-  contacts: ['Your people', 'Keep your cast and their details close.'],
-  camera: ['Capture the moment', 'Turn a moment in your story into a picture.'],
-  gallery: ['Little memories', 'Your photos, character images, and wallpapers.'],
-  notes: ['Keep a little note', 'A private journal, or memories to share with the story.'],
-  weather: ['A world outside', 'The weather where your story takes place.'],
-  calendar: ['Make some plans', 'Story time, invitations, and what happens next.'],
-  trackers: ['Watch things change', 'Health, relationships, countdowns, and your own trackers.'],
-  settings: ['Make it yours', 'Themes, wallpapers, connections, and Pocket preferences.'],
+  bank:['소소한 일상 지출을 위해','통화, 거래 내역, 대출, 청구서 기능이 있는 가상 지갑입니다.'],
+  birthdays:['축하할 작은 이유','생일을 기록하고 연락처 소개글에서 날짜를 찾아 타임라인에 축하 일정을 추가하세요.'],
+  browser:['세상을 보는 창','장면에 맞게 생성된 가상 웹페이지, 탭, 북마크, 재미있는 퀴즈를 즐겨보세요.'],
+  maps:['새롭게 떠나는 곳','가상의 장소를 발견하고 즐겨찾기에 저장하며 방문 계획을 세워보세요.'],
+  twitch:['인터넷 속 나만의 공간','가상 스트리밍을 시청하거나 직접 방송을 켜고, 채팅과 포켓 지갑 선물도 보낼 수 있습니다.'],
+  stickers:['스티커로 전하는 마음','스티커를 업로드, 생성, 수집하여 포켓 대화에서 전송해 보세요.'],
+  dating:['작은 설렘을 찾아서','새로운 인연을 찾고, 프로필과 관계를 쌓으며 가상 세상 속 약속을 잡아보세요.'],
+  spotify:['노래 선물하기','SpotifyControls를 통해 현재 재생 중인 곡과 가사를 공유하세요.'],
+  sharing:['이야기의 맥락 보여주기','선택한 포켓 발췌문과 사진 설명을 대화창에 미리 보고 공유하세요.'],
+  twitter: ['세상의 작은 소식들', '세상 곳곳의 빠른 게시물, 답글, 인용, 다양한 목소리를 만나보세요.'],
+  discord: ['내 사람들을 찾아서', '나만의 서버, 채널, 그리고 커뮤니티와의 대화를 나눠보세요.'],
+  instagram: ['공유되는 작은 순간들', '캐릭터들과 주변 사람들의 사진, 캡션, 댓글을 확인하세요.'],
+  tumblr: ['오롯이 나만의 공간', '글, 태그, 예술, 리블로그 릴레이까지. 마음껏 표현해 보세요.'],
+  messages: ['언제나 가까이', '1:1 메시지, 그룹 채팅, 음성 메시지를 주고받으세요.'],
+  contacts: ['소중한 인연들', '인물들의 연락처와 상세 정보를 가까이 두고 확인하세요.'],
+  camera: ['순간을 포착하다', '스토리 속 한 장면을 사진으로 남겨보세요.'],
+  gallery: ['작은 추억들', '사진, 캐릭터 이미지, 배경화면을 모아보세요.'],
+  notes: ['작은 메모 남기기', '비밀 일기나 이야기와 나눌 소중한 기억들을 적어두세요.'],
+  weather: ['창밖의 세상', '이야기가 펼쳐지는 곳의 현재 날씨를 확인하세요.'],
+  calendar: ['일정 계획하기', '스토리 속 시간, 초대장, 앞으로 일어날 일들을 확인하세요.'],
+  trackers: ['변화를 지켜보다', '체력, 관계, 카운트다운, 나만의 맞춤 트래커를 확인하세요.'],
+  settings: ['나답게 꾸미기', '테마, 배경화면, 연결, 포켓 환경설정을 조정하세요.'],
 }
 
 const storeViewUpdates = new WeakMap<HTMLDivElement, (layout: LauncherLayout) => void>()
@@ -54,14 +54,14 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
   const searchLabel = el('label', 'lp-store-search'), search = el('input', 'lp-input')
   const searchIcon = el('span', 'lp-store-search-icon'); searchIcon.setAttribute('aria-hidden', 'true')
   searchIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'
-  searchLabel.append(el('span', 'lp-sr-only', 'Search Pocket apps'), searchIcon, search)
-  search.type = 'search'; search.placeholder = 'Search Pocket apps'; search.value = ui.query || ''; search.dataset.storeFocus = 'search'; search.disabled = Boolean(ui.pending)
+  searchLabel.append(el('span', 'lp-sr-only', 'Pocket 앱 검색'), searchIcon, search)
+  search.type = 'search'; search.placeholder = 'Pocket 앱 검색'; search.value = ui.query || ''; search.dataset.storeFocus = 'search'; search.disabled = Boolean(ui.pending)
   content.append(searchLabel)
   const error = el('p', 'lp-store-error'); error.setAttribute('role', 'alert'); error.hidden = !ui.error; content.append(error)
-  const filters = el('div', 'lp-store-filters'); filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Filter Pocket apps')
+  const filters = el('div', 'lp-store-filters'); filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Pocket 앱 필터')
   content.append(filters)
   const discovery = el('div', 'lp-store-discovery')
-  const intro = el('header', 'lp-store-intro'); intro.append(el('span', 'lp-store-eyebrow', 'DISCOVER'), el('h2', '', 'Made for your pocket.'))
+  const intro = el('header', 'lp-store-intro'); intro.append(el('span', 'lp-store-eyebrow', '발견'), el('h2', '', '당신의 주머니를 위해 만들어졌어요.'))
   discovery.append(intro)
   const rails: Array<{ node: HTMLDivElement; key: string; update(): void }> = []
   let scrollRestored = false
@@ -102,15 +102,15 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     action.onclick = () => { rememberScroll(); if (pocketAppInstalled(layout, app)) host.open(app); else { if (ui.filter && ui.filter !== 'all') ui.retainedApps = [...new Set([...(ui.retainedApps || []), app])]; host.install(app, true, focusKey) } }
     return action
   }
-  const spotlight = collection('Spotlight', 'spotlight')
-  for (const [app, kicker, title] of [['camera', 'MAKE A MEMORY', 'Stories, in focus.'], ['weather', 'OUTSIDE YOUR WINDOW', 'A world with weather.'], ['trackers', 'FOLLOW THE STORY', 'Every little change.']] as const) {
+  const spotlight = collection('추천 앱', 'spotlight')
+  for (const [app, kicker, title] of [['camera', '추억 만들기', '초점이 맞춰진 이야기.'], ['weather', '창문 밖 세상', '날씨가 살아있는 세계.'], ['trackers', '이야기 따라가기', '모든 작은 변화들.']] as const) {
     const card = el('article', 'lp-store-feature'), art = storeBanner(app), headline = el('div', 'lp-store-feature-headline')
     art.dataset.bannerApp = app; headline.append(el('span', 'lp-store-eyebrow', kicker), el('h3', '', title)); art.append(headline)
     const caption = el('div', 'lp-store-feature-caption'), icon = el('span', `lp-store-app-icon lp-icon-${app}`), copy = el('div')
     icon.append(launcherIcon(app)); copy.append(el('h3', '', LAUNCHER_APPS.find(meta => meta.app === app)!.label), el('span', '', POCKET_APP_DESCRIPTIONS[app][0]))
     caption.append(icon, copy, primaryAction(app, 'Spotlight', `spotlight:${app}`)); card.append(art, caption); spotlight.append(card)
   }
-  const everyday = collection('Everyday favorites', 'everyday')
+  const everyday = collection('매일 쓰는 인기 앱', 'everyday')
   for (const app of ['messages', 'notes', 'gallery'] as const) {
     const meta = LAUNCHER_APPS.find(meta => meta.app === app)!
     const tile = button('', 'lp-store-tile'), art = el('span', `lp-store-app-icon lp-icon-${meta.icon}`)
@@ -121,8 +121,8 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     tile.onclick = () => { rememberScroll(); if (pocketAppInstalled(layout, app)) host.open(app); else host.install(app, true, `everyday:${app}`) }; everyday.append(tile)
   }
   content.append(discovery)
-  const list = el('div', 'lp-store-list'), empty = el('p', 'lp-copy', 'No matching apps.')
-  const catalogHeading = el('h2', 'lp-store-catalog-title', 'All Pocket apps')
+  const list = el('div', 'lp-store-list'), empty = el('p', 'lp-copy', '일치하는 앱이 없습니다.')
+  const catalogHeading = el('h2', 'lp-store-catalog-title', '모든 Pocket 앱')
   const filterButtons: Array<[string, HTMLButtonElement]> = []
   const entries = LAUNCHER_APPS.filter(meta => meta.app !== 'appstore').map(meta => {
     const system = POCKET_SYSTEM_APPS.includes(meta.app)
@@ -132,9 +132,9 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     copy.append(el('h3', '', meta.label), el('span', 'lp-store-tagline', tagline), el('p', '', description))
     const actions = el('div', 'lp-store-actions'), primary = primaryAction(meta.app)
     actions.append(primary)
-    if (system) actions.append(el('span', 'lp-store-system', 'System app'))
+    if (system) actions.append(el('span', 'lp-store-system', '기본 시스템 앱'))
     else {
-      const remove = button('Remove', 'lp-store-remove'); remove.setAttribute('aria-label', `Remove ${meta.label} from this phone`); remove.disabled = Boolean(ui.pending)
+      const remove = button('삭제', 'lp-store-remove'); remove.setAttribute('aria-label', `이 휴대폰에서 ${meta.label} 삭제`); remove.disabled = Boolean(ui.pending)
       remove.onclick = () => { rememberScroll(); if (ui.filter && ui.filter !== 'all') ui.retainedApps = [...new Set([...(ui.retainedApps || []), meta.app])]; host.install(meta.app, false) }; actions.append(remove)
       installControls.push(() => { const installed = pocketAppInstalled(layout, meta.app); remove.style.visibility = installed ? '' : 'hidden'; remove.disabled = Boolean(ui.pending) || !installed })
     }
@@ -149,22 +149,22 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     empty.hidden = entries.some(entry => !entry.card.hidden)
     discovery.hidden = Boolean(ui.query?.trim() || (ui.filter && ui.filter !== 'all'))
     soon.hidden = discovery.hidden
-    catalogHeading.textContent = ui.query?.trim() ? 'Search results' : ui.filter === 'installed' ? 'On your phone' : ui.filter === 'available' ? 'Available apps' : 'All Pocket apps'
+    catalogHeading.textContent = ui.query?.trim() ? '검색 결과' : ui.filter === 'installed' ? '설치된 앱' : ui.filter === 'available' ? '설치 가능한 앱' : '모든 Pocket 앱'
   }
-  for (const [value, name] of [['all', 'All apps'], ['installed', 'On your phone'], ['available', 'Available']] as const) {
+  for (const [value, name] of [['all', '모든 앱'], ['installed', '설치된 앱'], ['available', '설치 가능']] as const) {
     const filter = button(name, 'lp-store-filter'); filter.dataset.storeFocus = `filter:${value}`; filter.disabled = Boolean(ui.pending); filter.onclick = () => { ui.filter = value; ui.retainedApps = []; applyFilter(); page.scrollTop = 0 }; filters.append(filter); filterButtons.push([value, filter])
   }
   search.oninput = () => { ui.query = search.value; ui.retainedApps = []; applyFilter(); page.scrollTop = 0 }
   content.append(catalogHeading, list, empty)
-  const soon = el('section', 'lp-store-soon'); soon.setAttribute('aria-label', 'Socials for your pocket')
-  soon.append(storeBanner('social'), el('span', 'lp-store-eyebrow', 'A LITTLE MORE WORLD'), el('strong', '', 'Socials are here.'), el('p', '', 'Your cast, your communities, and people you haven’t met yet.'))
+  const soon = el('section', 'lp-store-soon'); soon.setAttribute('aria-label', '주머니 속 소셜 미디어')
+  soon.append(storeBanner('social'), el('span', 'lp-store-eyebrow', '조금 더 넓어진 세상'), el('strong', '', '소셜 앱이 찾아왔어요.'), el('p', '', '나의 인물들, 커뮤니티, 그리고 아직 만나지 못한 사람들까지.'))
   for (const app of ['twitter', 'discord', 'instagram', 'tumblr'] as const) {
     const row = el('div', 'lp-store-feature-caption'), art = el('span', `lp-store-app-icon lp-icon-${app}`), copy = el('div')
     art.append(launcherIcon(app)); copy.append(el('h3', '', LAUNCHER_APPS.find(meta => meta.app === app)!.label), el('span', '', POCKET_APP_DESCRIPTIONS[app][0]))
     row.append(art, copy, primaryAction(app, 'Socials', `socials:${app}`)); soon.append(row)
   }
   discovery.insertBefore(soon, everyday.parentElement)
-  const note = el('p', 'lp-store-note', 'Removing an app hides it from this phone. Your saved data and layout stay safe.')
+  const note = el('p', 'lp-store-note', '앱을 삭제하면 이 폰 화면에서만 숨겨집니다. 저장된 데이터와 레이아웃은 안전하게 유지됩니다.')
   content.append(note)
   const update = (next: LauncherLayout) => {
     const top = page.scrollTop

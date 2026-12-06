@@ -209,26 +209,27 @@ function avatarColor(identity) {
 // src/frontend/components/lumistry-user-photo.ts
 function personaPhotoSheet(options) {
   const box = el("div", "lp-stack");
-  box.append(el("p", "lp-copy", "Send a described photo, or choose an image. Your match reads the visible description you write."));
+  box.append(el("p", "lp-copy", "설명된 사진을 보내거나 이미지를 선택하세요. 매칭 상대는 작성하신 보이는 사진 설명을 읽게 됩니다."));
   const description = el("textarea", "lp-textarea");
   description.rows = 4;
   description.maxLength = 1500;
-  description.placeholder = "What does the photo show?";
-  description.setAttribute("aria-label", "Photo description");
+  description.placeholder = "사진에 무엇이 보이나요?";
+  description.setAttribute("aria-label", "사진 설명");
   const comment = el("textarea", "lp-textarea");
   comment.rows = 2;
   comment.maxLength = 12000;
-  comment.placeholder = "Optional message";
-  comment.setAttribute("aria-label", "Photo message");
+  comment.placeholder = "메시지 입력 (선택)";
+  comment.setAttribute("aria-label", "사진 메시지");
   const includesSelf = el("input");
   includesSelf.type = "checkbox";
   includesSelf.checked = true;
   const selfLabel = el("label", "lp-row");
-  selfLabel.append(includesSelf, el("span", "", "This photo shows me"));
+  selfLabel.append(includesSelf, el("span", "", "이 사진에 내가 나옵니다"));
   const aspect = el("select", "lp-select");
-  aspect.setAttribute("aria-label", "Photo aspect");
+  const aspectNames = { portrait: "세로형", landscape: "가로형", square: "정사각형" };
+  aspect.setAttribute("aria-label", "사진 비율");
   for (const value of ["portrait", "landscape", "square"]) {
-    const o = el("option", "", value);
+    const o = el("option", "", aspectNames[value] || value);
     o.value = value;
     aspect.append(o);
   }
@@ -248,7 +249,7 @@ function personaPhotoSheet(options) {
     if (choice.url) {
       const image = el("img");
       image.src = choice.url;
-      image.alt = "Selected photo";
+      image.alt = "선택된 사진";
       image.style.cssText = "max-width:100%;max-height:240px;object-fit:contain;border-radius:12px";
       preview.append(image);
     }
@@ -256,7 +257,7 @@ function personaPhotoSheet(options) {
   if (options.selected)
     use(options.selected);
   const choices = el("div", "lp-stack");
-  const gallery = button("Choose from Gallery", "lp-button");
+  const gallery = button("갤러리에서 선택", "lp-button");
   gallery.disabled = options.galleryAvailable === false;
   gallery.addEventListener("click", () => {
     if (!pending)
@@ -266,7 +267,7 @@ function personaPhotoSheet(options) {
   options.profile?.photoPlan.forEach((plan, index) => {
     if (!plan.description)
       return;
-    const b = button(`My profile photo ${index + 1}`, "lp-button lp-button-quiet");
+    const b = button(`내 프로필 사진 ${index + 1}`, "lp-button lp-button-quiet");
     b.addEventListener("click", () => {
       if (pending)
         return;
@@ -276,7 +277,7 @@ function personaPhotoSheet(options) {
     });
     choices.append(b);
   });
-  const clear = button("Description only", "lp-button lp-button-quiet");
+  const clear = button("설명만 남기기", "lp-button lp-button-quiet");
   clear.addEventListener("click", () => {
     if (!pending) {
       imageId = undefined;
@@ -285,21 +286,21 @@ function personaPhotoSheet(options) {
     }
   });
   choices.append(clear);
-  const send = button("Send photo", "lp-button lp-button-primary");
+  const send = button("사진 보내기", "lp-button lp-button-primary");
   send.type = "button";
   send.addEventListener("click", () => {
     if (pending)
       return;
     const text = description.value.trim();
     if (!text) {
-      status.textContent = "Describe what is visible in the photo.";
+      status.textContent = "사진에 무엇이 보이는지 설명해 주세요.";
       description.focus();
       return;
     }
     pending = true;
     send.disabled = true;
     description.disabled = comment.disabled = includesSelf.disabled = aspect.disabled = true;
-    status.textContent = "Sending…";
+    status.textContent = "전송 중…";
     const finish = (error) => {
       if (error) {
         pending = false;
@@ -315,7 +316,7 @@ function personaPhotoSheet(options) {
       finish(error instanceof Error ? error.message : "Unable to send photo.");
     }
   });
-  box.append(choices, preview, fieldBlock("Visible photo description", description), selfLabel, fieldBlock("Framing", aspect), fieldBlock("Message (optional)", comment), status, send);
+  box.append(choices, preview, fieldBlock("보이는 사진 설명", description), selfLabel, fieldBlock("구도", aspect), fieldBlock("메시지 (선택)", comment), status, send);
   return box;
 }
 
@@ -18206,21 +18207,21 @@ function allPreferenceChanges(d) {
 
 // src/frontend/apps/lumistry-interests.ts
 var STEP = 12;
-var STATE_NAME = (id, name) => id === "private_not_shared" ? "Private in character" : name;
+var STATE_NAME = (id, name) => id === "private_not_shared" ? "캐릭터 내 비공개" : name;
 function renderMyInterests(d, world, guide, save, discard, busy = false, advanced) {
   const root = el("section", "lp-stack lumistry-wl lumistry-interests");
   root.dataset.preferenceLibrary = "interests";
-  root.append(el("h2", "lp-title", "My interests"), el("p", "lp-copy", "Your Persona’s private tastes and boundaries, not requirements for every match. Leave anything unspecified. These selections do not become public card text or Discover filters. Interest is not consent."));
+  root.append(el("h2", "lp-title", "내 관심사"), el("p", "lp-copy", "페르소나의 비공개 취향과 경계이며, 모든 매칭에 요구되는 조건이 아닙니다. 정하지 않은 항목은 그대로 두세요. 이 선택은 공개 카드 문구나 탐색 필터가 되지 않습니다. 관심은 동의가 아닙니다."));
   const privacy = el("details", "lumistry-wl-item");
-  privacy.append(el("summary", "", "What does saving change?"), el("p", "lp-copy", "Saving changes only this Persona’s private interests in this chat, not filters, world facts, other people or history. Relevant items may enter model/provider context. “Private in character” means do not disclose it in character; it is still sent to the provider."));
+  privacy.append(el("summary", "", "저장하면 무엇이 바뀌나요?"), el("p", "lp-copy", "저장하면 이 채팅에서 이 페르소나의 비공개 관심사만 바뀌며, 필터, 세계관 사실, 다른 사람, 기록은 바뀌지 않습니다. 관련 항목은 모델/제공자 컨텍스트에 포함될 수 있습니다. “캐릭터 내 비공개”는 캐릭터 안에서 밝히지 말라는 뜻이며, 제공자에게는 여전히 전송됩니다."));
   root.append(privacy);
-  const bar = el("div", "lumistry-save-bar"), status = el("span", "lp-copy"), saveButton = button("Save", "lp-button lp-button-primary"), discardButton = button("Discard changes", "lp-button");
+  const bar = el("div", "lumistry-save-bar"), status = el("span", "lp-copy"), saveButton = button("저장", "lp-button lp-button-primary"), discardButton = button("변경 사항 취소", "lp-button");
   status.setAttribute("role", "status");
   saveButton.type = "button";
   discardButton.type = "button";
   saveButton.addEventListener("click", () => save());
   discardButton.addEventListener("click", () => discard());
-  const undo = button("Undo last change", "lp-button");
+  const undo = button("마지막 변경 취소", "lp-button");
   undo.type = "button";
   undo.addEventListener("click", () => {
     const previous = d.undo.pop();
@@ -18235,7 +18236,7 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
   const onChange = () => {
     const n = allPreferenceChanges(d).length, dirty = preferenceDraftDirty(d);
     bar.hidden = !dirty;
-    status.textContent = dirty ? `${n} unsaved change${n === 1 ? "" : "s"}` : "";
+    status.textContent = dirty ? `저장되지 않은 변경 ${n}건` : "";
     saveButton.disabled = busy || !dirty;
     discardButton.disabled = busy;
     undo.disabled = busy || !d.undo.length;
@@ -18255,20 +18256,20 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
     };
     if (kind === "terms")
       for (const t of ADULT_PREFERENCES)
-        add(t.id, t.label, ADULT_PREFERENCE_CATEGORIES[t.category]?.name || t.category, preferenceEligible(t, world) ? "" : "needs a world capability", t.description);
+        add(t.id, t.label, ADULT_PREFERENCE_CATEGORIES[t.category]?.name || t.category, preferenceEligible(t, world) ? "" : "세계관 요소 필요", t.description);
     else {
       for (const s of SPECIES_CATALOG) {
         const required = speciesRequirements(s.id), compatible = !required.length || required.some((set) => set.every((c) => world.capabilities.includes(c)));
-        add(s.id, s.label, s.group || s.family, enabled.has(s.id) ? "" : compatible ? "not in your reviewed population" : "needs a world capability", s.appearance);
+        add(s.id, s.label, s.group || s.family, enabled.has(s.id) ? "" : compatible ? "검토된 인구에 없음" : "세계관 요소 필요", s.appearance);
       }
       for (const s of guide?.species || [])
         if (!known.has(s.id))
-          add(s.id, s.label, "Custom / lore species", "", s.appearance);
+          add(s.id, s.label, "사용자 지정 / 설정 종족", "", s.appearance);
       rows.sort((a, b) => Number(!enabled.has(a.id)) - Number(!enabled.has(b.id)));
     }
     for (const id of Object.keys(d.value[kind]))
       if (!known.has(id))
-        add(id, ADULT_PREFERENCE_BY_ID.get(id)?.label || id, "Saved reference", "saved reference, kept as it is");
+        add(id, ADULT_PREFERENCE_BY_ID.get(id)?.label || id, "저장된 참조", "저장된 참조, 그대로 유지됨");
     return rows;
   };
   const section = (kind, title, hint) => {
@@ -18276,8 +18277,8 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
     box.dataset.interestKind = kind;
     const picks = el("div", "lumistry-wl-picked"), search = el("input", "lp-input"), results = el("div", "lumistry-wl-chips"), browseBox = el("div", "lp-stack");
     search.type = "search";
-    search.placeholder = kind === "terms" ? "Search adult interests" : "Search species";
-    search.setAttribute("aria-label", "Search " + title);
+    search.placeholder = kind === "terms" ? "성인 관심사 검색" : "종족 검색";
+    search.setAttribute("aria-label", title + " 검색");
     d.views ||= {};
     const view = d.views[kind] ||= { search: "", shown: 0, category: "" };
     search.value = view.search;
@@ -18292,14 +18293,14 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
       picks.replaceChildren();
       const q = search.value.trim().toLowerCase(), ids = Object.keys(d.value[kind]).filter((id) => !q || (byId.get(id)?.search || id).includes(q)).sort((a, b) => (byId.get(a)?.label || a).localeCompare(byId.get(b)?.label || b));
       if (!ids.length)
-        picks.append(el("p", "lp-copy", "Nothing added yet."));
+        picks.append(el("p", "lp-copy", "아직 추가된 항목이 없습니다."));
       for (const id of ids.slice(0, view.picked || STEP)) {
         const e = byId.get(id), label = e?.label || id, row = el("div", "lumistry-wl-picked-row");
         row.append(el("strong", "", label));
         if (e?.note)
           row.append(el("small", "lp-muted", e.note));
         const select = el("select", "lp-select");
-        select.setAttribute("aria-label", label + " state");
+        select.setAttribute("aria-label", label + " 상태");
         for (const [v, name] of ADULT_PREFERENCE_STATES) {
           const o = el("option", "", STATE_NAME(v, name));
           o.value = v;
@@ -18310,9 +18311,9 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
           setPreference(d, kind, id, select.value);
           onChange();
         });
-        const remove = button("Remove", "lp-button");
+        const remove = button("삭제", "lp-button");
         remove.type = "button";
-        remove.setAttribute("aria-label", "Remove " + label);
+        remove.setAttribute("aria-label", label + " 삭제");
         remove.addEventListener("click", () => {
           setPreference(d, kind, id, "");
           paint();
@@ -18322,7 +18323,7 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
         picks.append(row);
       }
       if (ids.length > (view.picked || STEP))
-        picks.append(chip("Show 12 more saved choices", () => {
+        picks.append(chip("저장된 항목 12개 더 보기", () => {
           view.picked = (view.picked || STEP) + STEP;
           drawPicks();
         }));
@@ -18339,14 +18340,14 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
           search.focus();
         }));
       if (!found.length)
-        results.append(el("span", "lp-copy", "No matches."));
+        results.append(el("span", "lp-copy", "일치하는 항목이 없습니다."));
       if (rows.filter((r) => !t.has(r.id) && r.search.includes(q)).length > STEP)
-        results.append(el("p", "lp-copy", "Showing the first 12 results. Refine your search or browse the full library for more."));
+        results.append(el("p", "lp-copy", "처음 12개 결과만 표시합니다. 검색어를 좁히거나 전체 라이브러리에서 더 찾아보세요."));
     };
     const drawBrowse = () => {
       browseBox.replaceChildren();
       if (!shown) {
-        const open = button("Browse suggestions", "lp-button");
+        const open = button("추천 둘러보기", "lp-button");
         open.type = "button";
         open.addEventListener("click", () => {
           shown = view.shown = STEP;
@@ -18356,9 +18357,9 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
         return;
       }
       if (kind === "terms") {
-        const select = el("select", "lp-select"), label = el("label", "lp-label", "Category");
-        select.setAttribute("aria-label", "Category");
-        for (const [v, name] of [["", "All categories"], ...[...new Set(rows.map((r) => r.group))].map((g) => [g, g])]) {
+        const select = el("select", "lp-select"), label = el("label", "lp-label", "카테고리");
+        select.setAttribute("aria-label", "카테고리");
+        for (const [v, name] of [["", "모든 카테고리"], ...[...new Set(rows.map((r) => r.group))].map((g) => [g, g])]) {
           const o = el("option", "", name);
           o.value = v;
           select.append(o);
@@ -18377,7 +18378,7 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
         list.append(chip("+ " + r.label, () => pick(r.id)));
       browseBox.append(list);
       if (pool.length > shown) {
-        const more = button("Show 12 more", "lp-button");
+        const more = button("12개 더 보기", "lp-button");
         more.type = "button";
         more.addEventListener("click", () => {
           shown += STEP;
@@ -18403,12 +18404,12 @@ function renderMyInterests(d, world, guide, save, discard, busy = false, advance
     box.append(el("h3", "", title), el("p", "lp-copy", hint), picks, search, results, browseBox);
     if (advanced) {
       const tools = el("details");
-      tools.append(el("summary", "", "More tools"), chip("Open full library & bulk tools", () => advanced(kind)));
+      tools.append(el("summary", "", "도구 더 보기"), chip("전체 라이브러리 및 일괄 도구 열기", () => advanced(kind)));
       box.append(tools);
     }
     return box;
   };
-  root.append(section("terms", "Adult interests", "Add only what matters. Each entry can be an interest, a boundary or a private fact; you do not need to complete this list."), section("species", "Species", "Which species your character is drawn to. This is separate from who Discover shows you."), bar);
+  root.append(section("terms", "성인 관심사", "중요한 것만 추가하세요. 각 항목은 관심사, 경계, 비공개 사실이 될 수 있으며 이 목록을 모두 채울 필요는 없습니다."), section("species", "종족", "캐릭터가 끌리는 종족입니다. 탐색에서 보여 주는 상대와는 별개입니다."), bar);
   onChange();
   if (busy)
     for (const control of root.querySelectorAll("input,select,button"))
@@ -22491,14 +22492,14 @@ function loveConnection(state, profileId, readOnly = false) {
 }
 
 // src/frontend/components/lumistry-love.ts
-var names = { affection: "Affection", trust: "Trust", chemistry: "Chemistry", closeness: "Closeness" };
+var names = { affection: "애정", trust: "신뢰", chemistry: "케미", closeness: "친밀감" };
 var seen = new Map;
 function lovePreferenceControls(value, change) {
   const box = el("section", "lp-stack lumistry-love-controls");
-  box.append(el("strong", "", "Love-O-Meter"), el("p", "lp-copy", "Player insight into fictional feelings. Pace affects future assessments; it never rewrites history."));
-  const label = el("label", "lp-label", "Emotional pace"), pace = el("select", "lp-select");
-  pace.setAttribute("aria-label", "Emotional pace");
-  for (const [v, title] of [["slow", "Slow burn"], ["responsive", "Responsive"], ["dramatic", "Dramatic"]]) {
+  box.append(el("strong", "", "러브미터"), el("p", "lp-copy", "가상 감정에 대한 플레이어의 통찰입니다. 속도는 향후 평가에 영향을 주며 기존 기록을 바꾸지 않습니다."));
+  const label = el("label", "lp-label", "감정 전개 속도"), pace = el("select", "lp-select");
+  pace.setAttribute("aria-label", "감정 전개 속도");
+  for (const [v, title] of [["slow", "느린 진행(Slow burn)"], ["responsive", "반응형"], ["dramatic", "드라마틱"]]) {
     const o = el("option", "", title);
     o.value = v;
     pace.append(o);
@@ -22510,7 +22511,7 @@ function lovePreferenceControls(value, change) {
   });
   label.append(pace);
   box.append(label);
-  for (const [key, title] of [["dating", "Dating chat"], ["direct", "Established ordinary DMs"], ["scene", "Verified in-person interactions"]]) {
+  for (const [key, title] of [["dating", "데이트 채팅"], ["direct", "진행된 일반 DM"], ["scene", "확인된 직접 만남"]]) {
     const l = el("label", "lp-label"), input = el("input");
     input.type = "checkbox";
     input.checked = key === "scene" ? false : value.sources[key];
@@ -22541,7 +22542,7 @@ function renderLoveMeter(state, profileId, action, busy = false, visible = true)
     seen.delete(seen.keys().next().value);
   const rowChanged = !!i?.last && (i.last.baseline || JSON.stringify(i.last.before) !== JSON.stringify(i.last.after) || JSON.stringify(i.last.agreementBefore) !== JSON.stringify(i.last.agreementAfter));
   const fresh = visible && previous !== undefined && revision > previous && !i?.stale && rowChanged;
-  box.append(el("strong", "", "Love-O-Meter"), el("small", "lp-copy", "Player insight · fictional feelings, not Persona knowledge"));
+  box.append(el("strong", "", "러브미터"), el("small", "lp-copy", "플레이어 인사이트 · 가상 감정이며 페르소나의 지식이 아님"));
   const bar = (dim) => {
     const n = i?.scores[dim] ?? null, l = el("div", "lumistry-love-dimension"), label = el("span", "", names[dim] + (n === null ? " · Unknown" : ` · ${n}/100`)), track = el("div", "lumistry-love-track");
     track.setAttribute("role", "meter");
@@ -22551,7 +22552,7 @@ function renderLoveMeter(state, profileId, action, busy = false, visible = true)
     if (n !== null)
       track.setAttribute("aria-valuenow", String(n));
     else
-      track.setAttribute("aria-valuetext", "Unknown; not yet assessed");
+      track.setAttribute("aria-valuetext", "미상; 아직 평가되지 않음");
     const fill = el("span");
     fill.style.width = n === null ? "0%" : n + "%";
     if (n === null)
@@ -22574,7 +22575,7 @@ function renderLoveMeter(state, profileId, action, busy = false, visible = true)
   }
   const more = el("details");
   more.dataset.lumistryDetail = "love:" + profileId;
-  more.append(el("summary", "", "Feelings, agreements & history"));
+  more.append(el("summary", "", "감정, 관계 합의 및 기록"));
   for (const k of LOVE_DIMENSIONS.slice(1))
     more.append(bar(k));
   more.append(el("p", "lp-copy", "Game values, not scientific measurements. Independent dimensions. High feelings never establish consent, love, exclusivity, a date or physical access."), el("p", "", a.label ? (a.ended ? "Ended: " : "Agreed label: ") + a.label : "No agreed relationship label."), el("p", "", `Exclusivity: ${a.exclusivity === "exclusive" ? "mutually exclusive" : a.exclusivity === "nonexclusive" ? "mutually non-exclusive" : a.exclusivity === "withdrawn" ? "withdrawn" : "unspecified"}.`));
@@ -22600,7 +22601,7 @@ function renderLoveMeter(state, profileId, action, busy = false, visible = true)
   for (const event of r.events.filter((e) => !e.needsReview && e.profileId === profileId && (e.status === "confirmed" || e.status === "completed")).slice(-6))
     more.append(el("p", "lp-copy", `${event.status === "completed" ? "Verified milestone" : "Agreed plan"}: ${event.title}. A plan does not establish attendance.`));
   if (loveConnection(state, profileId) && action) {
-    const assess = button("Assess this connection · one model request", "lp-button");
+    const assess = button("이 관계 평가 · 모델 요청 1회", "lp-button");
     assess.disabled = busy;
     assess.addEventListener("click", () => action("relationship_assess", { profileId }));
     more.append(assess);
@@ -22608,7 +22609,7 @@ function renderLoveMeter(state, profileId, action, busy = false, visible = true)
     more.append(lovePreferenceControls(prefs, () => {
       save.disabled = busy;
     }));
-    const save = button("Save emotional tracking", "lp-button");
+    const save = button("감정 추적 저장", "lp-button");
     save.disabled = busy;
     save.addEventListener("click", () => action("love_preferences", { value: prefs, baseline: JSON.stringify(lovePreferences(r.preferences)) }));
     more.append(save);
@@ -22661,7 +22662,7 @@ function acknowledgeFilterSave(ui, saved, scope, completed = false) {
 function filterChips(filters, remove) {
   const box = el("div", "lumistry-filter-chips");
   box.setAttribute("aria-label", "Active filters");
-  const items = [["age", `Ages ${filters.minAge}–${filters.maxAge}`], ["distance", filters.distanceMode === "setting" ? "Anywhere in this setting" : `Within ${filters.maxKm} km`], ...Object.entries(filters.excludedValues || {}).filter(([, v]) => v.length).map(([key, values]) => [key, `Exclude ${fieldLabel(key)}: ${values.join(", ")}`, true]), ...Object.entries(filters.traits?.choices || {}).filter(([, v]) => Object.keys(v).length).map(([key, v]) => [key, `${wishlistLabel(key)}: ${Object.entries(v).slice(0, 3).map(([value, feeling]) => ({ prefer: "Prefer ", open: "Open to ", avoid: "Avoid " })[feeling] + value).join("; ")}${Object.keys(v).length > 3 ? "…" : ""}`]), ...Object.entries(filters.connection || {}).filter(([k, v]) => k !== "version" && !!v).map(([key, value]) => ["connection:" + key, `${key === "sugarRole" ? "My sugar role" : fieldLabel(key)}: ${Array.isArray(value) ? value.join(", ") : typeof value === "object" ? "Selected partner exclusions" : value}`]), ...Object.entries(filters.fields).filter(([, f]) => f.mode !== "any" && f.value.trim()).map(([k, f]) => [k, `${fieldLabel(k)}: ${f.value}${f.mode === "required" ? " · Must have" : " · Preferred"}`])];
+  const items = [["age", `${filters.minAge}–${filters.maxAge}세`], ["distance", filters.distanceMode === "setting" ? "이 세계관 내 전체" : `${filters.maxKm}km 이내`], ...Object.entries(filters.excludedValues || {}).filter(([, v]) => v.length).map(([key, values]) => [key, `Exclude ${fieldLabel(key)}: ${values.join(", ")}`, true]), ...Object.entries(filters.traits?.choices || {}).filter(([, v]) => Object.keys(v).length).map(([key, v]) => [key, `${wishlistLabel(key)}: ${Object.entries(v).slice(0, 3).map(([value, feeling]) => ({ prefer: "Prefer ", open: "Open to ", avoid: "Avoid " })[feeling] + value).join("; ")}${Object.keys(v).length > 3 ? "…" : ""}`]), ...Object.entries(filters.connection || {}).filter(([k, v]) => k !== "version" && !!v).map(([key, value]) => ["connection:" + key, `${key === "sugarRole" ? "My sugar role" : fieldLabel(key)}: ${Array.isArray(value) ? value.join(", ") : typeof value === "object" ? "Selected partner exclusions" : value}`]), ...Object.entries(filters.fields).filter(([, f]) => f.mode !== "any" && f.value.trim()).map(([k, f]) => [k, `${fieldLabel(k)}: ${f.value}${f.mode === "required" ? " · Must have" : " · Preferred"}`])];
   for (const [key, label, excluded] of items) {
     const chip = remove ? button(label + (!excluded && ["age", "distance"].includes(key) ? " ↺" : " ×"), "lp-button lumistry-filter-chip") : el("span", "lumistry-filter-chip", label);
     if (remove) {
@@ -22672,7 +22673,7 @@ function filterChips(filters, remove) {
   }
   return box;
 }
-var names2 = { sexualRole: "Sexual role", sexualInterests: "Sexual interests", bodyType: "Body type", relationshipStatus: "Relationship status", libido: "Libido", gender: "Gender", intentions: "Exact intentions" };
+var names2 = { sexualRole: "성적 역할", sexualInterests: "성적 관심사", bodyType: "체형", relationshipStatus: "연애 상태", libido: "성욕/리비도", gender: "성별", intentions: "만남 목적" };
 var fieldLabel = (key) => (Object.hasOwn(names2, key) ? names2[key] : undefined) || key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (s) => s.toUpperCase());
 function emptyFilterExplanation(d, f = d.filters) {
   const preview = filterPreview(d, f);
@@ -22743,7 +22744,7 @@ function renderSimpleFilters(h, d, controls) {
     const sugarRole = f.connection?.sugarRole || ownSugarRole(d.self);
     const story = el("section", "lumistry-wishlist-story");
     story.setAttribute("aria-label", "My ideal match");
-    story.append(el("small", "", "MY IDEAL MATCH"));
+    story.append(el("small", "", "내가 찾는 이상형"));
     const sentence = el("p");
     const phrase = (key, text) => {
       const b = act(text, () => navigate(key));
@@ -22814,10 +22815,10 @@ function renderSimpleFilters(h, d, controls) {
     }));
   const edit = el("section", "lumistry-wishlist-editor");
   if (session.review) {
-    edit.append(el("h3", "", "Review your wishlist"), el("p", "", "Essential positive choices must be established publicly. Missing answers are unverified and stay out of those results. Essential exclusions hide known disclosed values; unknowns may remain. Soft preferences change ordering."), el("p", "lp-copy", "Saving keeps your people and conversations. Find more starts new generation explicitly."));
+    edit.append(el("h3", "", "위시리스트 검토"), el("p", "", "필수 긍정 선택은 프로필에 공개적으로 명시되어 있어야 합니다. 누락된 항목은 검증되지 않아 결과에서 제외됩니다. 필수 제외 항목은 공개된 해당 값을 숨기지만, 불명확한 경우는 남아 있을 수 있습니다. 일반 선호도는 추천 순서에 반영됩니다."), el("p", "lp-copy", "저장해도 기존 인물과 대화는 유지됩니다. ‘더 찾기’를 눌러야 새 생성이 시작됩니다."));
   } else if (session.picker) {
     const picker = session.picker, key = picker.key === "genderDetails" ? "gender" : picker.key === "intentionsDetails" ? "intentions" : picker.key;
-    edit.append(act("Back to wishlist", () => {
+    edit.append(act("위시리스트로 돌아가기", () => {
       session.picker = undefined;
       refresh();
     }), el("h3", "", wishlistLabel(key)));
@@ -22852,7 +22853,7 @@ function renderSimpleFilters(h, d, controls) {
     const onlyLabel = el("label", "lp-row"), only = el("input");
     only.type = "checkbox";
     only.checked = picker.selected;
-    onlyLabel.append(only, document.createTextNode("Review selected"));
+    onlyLabel.append(only, document.createTextNode("선택 항목만 검토"));
     const pager = el("div", "lumistry-actions"), rows = el("div", "lumistry-wishlist-options"), count = el("p", "lp-copy"), focus = el("section", "lumistry-wishlist-choice");
     focus.setAttribute("aria-label", "Trait choice");
     const change = (value, feeling, essential = false) => {
@@ -22944,10 +22945,10 @@ function renderSimpleFilters(h, d, controls) {
           change(entry.value, selected.feeling, essential.checked);
       });
       label.append(essential, document.createTextNode(selected?.feeling === "avoid" ? "Exclude this trait · when publicly known" : "Must have · publicly established"));
-      focus.append(label, act("Clear this choice", () => change(entry.value, "unspecified")));
+      focus.append(label, act("이 선택 해제", () => change(entry.value, "unspecified")));
     }
     const bulk = el("details");
-    bulk.append(el("summary", "", "Bulk actions"));
+    bulk.append(el("summary", "", "일괄 작업"));
     const bulkFeeling = el("select", "lp-select");
     bulkFeeling.setAttribute("aria-label", "Bulk feeling");
     for (const [v, label] of [["open", "Open to"], ["prefer", "Prefer"], ["avoid", "Prefer to avoid"], ["unspecified", "Clear choices"]]) {
@@ -23163,19 +23164,19 @@ function renderSimpleFilters(h, d, controls) {
       }
       return edit;
     };
-    edit.append(el("h3", "", "The basics"));
+    edit.append(el("h3", "", "기본 조건"));
     for (const key of ["gender", "age", "distance", "intentions"])
       edit.append(coreEditor(key));
     if (wishlistChoices(f, "intentions").some((c) => c.value === "sugar relationship" && c.feeling === "prefer") || f.connection?.sugarRole)
       edit.append(coreEditor("role"));
     const requirements = el("details");
-    requirements.append(el("summary", "", "Partner requirements · optional"), coreEditor("requirements"));
+    requirements.append(el("summary", "", "상대방 필수 요건 · 선택"), coreEditor("requirements"));
     edit.append(requirements);
-    edit.append(el("h3", "", "Appearance, lifestyle and more"), el("p", "lp-copy", "Prefer, stay open, or prefer to avoid. Make a choice essential only when it truly matters. Leave everything else open."));
+    edit.append(el("h3", "", "외모, 라이프스타일 및 기타"), el("p", "lp-copy", "선호, 열린 마음, 기피 중 선택하세요. 정말 중요한 조건만 필수로 지정하고 나머지는 열어두세요."));
     const add = el("select", "lp-select");
     add.setAttribute("aria-label", "Add a preference");
     const groups = [["Appearance", ["skinTone", "bodyType", "hairTexture", "eyeColor", "height"]], ["People & life", ["species", "temperament", "preferences", "interests", "occupation", "drinking", "smoking", "parenthood", "childrenPlans", "relationshipStatus", "monogamy", "orientation", "religion"]], ["Adult compatibility", ["sexualRole", "sexualInterests", "libido", "kinks", "boundaries", "dealbreakers"]], ["World & saved choices", [...new Set([...d.worldFields.map((w) => w.key), ...wishlistKeys(f).filter((k) => !Object.hasOwn(DATING_OPTIONS, k) && !["species"].includes(k))])]]];
-    const placeholder = el("option", "", "Add a preference…");
+    const placeholder = el("option", "", "선호 조건 추가…");
     placeholder.value = "";
     add.append(placeholder);
     for (const [label, keys] of groups) {
@@ -23249,14 +23250,14 @@ function renderSimpleFilters(h, d, controls) {
   const bar = el("div", "lumistry-save-bar"), status = el("span", "lp-copy");
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
-  const save = act("Save wishlist", () => submit(), true), discard = act("Discard changes", () => {
+  const save = act("위시리스트 저장", () => submit(), true), discard = act("변경 사항 취소", () => {
     session.draft = migrateWishlist(session.baseline);
     h.ui.filterDraft = session.draft;
     session.review = false;
     session.pending = undefined;
     refresh();
   });
-  const review = act(session.review ? "Keep editing" : "Review changes", () => {
+  const review = act(session.review ? "계속 편집" : "변경 사항 검토", () => {
     session.review = !session.review;
     session.picker = undefined;
     refresh();
@@ -23597,7 +23598,7 @@ function polishLumistry(page, h) {
   const current = d.profiles.filter((p) => !d.decisions.some((x) => x.profileId === p.id));
   const stamp = d.tools?.published[page.dataset.lumistryCandidate || ""];
   if (stamp && current.every((p) => !d.tools?.published[p.id] || d.tools.published[p.id] <= stamp)) {
-    const ribbon = el("span", "lumistry-new-ribbon", "New to your pool");
+    const ribbon = el("span", "lumistry-new-ribbon", "새로 추천된 인연");
     page.querySelector(".lumistry-hero")?.append(ribbon);
   }
   const background = el("div", "lumistry-ambient");
@@ -23626,7 +23627,7 @@ function polishLumistry(page, h) {
       if (!page.isConnected || leave.closest("dialog"))
         return;
       const anchor = page.querySelector("button") || page;
-      const modal = showPocketSheet(anchor, leave.getAttribute("aria-label") || "Unsaved changes", leave, { closeLabel: "Keep editing", onDismiss: () => {
+      const modal = showPocketSheet(anchor, leave.getAttribute("aria-label") || "저장되지 않은 변경 사항", leave, { closeLabel: "계속 편집", onDismiss: () => {
         h.ui.editorLeave = undefined;
         h.ui.preferenceLeave = undefined;
         h.ui.filterLeave = undefined;
@@ -23646,8 +23647,8 @@ function polishLumistry(page, h) {
     page.querySelector(".lumistry-confirm-sheet")?.remove();
     const sheet = el("section", "lp-card lp-stack lumistry-confirm-sheet");
     sheet.setAttribute("aria-label", `Confirm ${label}`);
-    sheet.append(el("strong", "", label + "?"), el("p", "", b.dataset.confirmAction === "unmatch" ? "This match moves to Past connections and the chat is archived. Any reply being written stops." : "Review this action before continuing. Existing chats and published profiles follow the action’s normal preservation rules."));
-    const confirm = button("Confirm " + label, "lp-button lp-button-danger"), cancel = button("Keep it", "lp-button");
+    sheet.append(el("strong", "", label + "?"), el("p", "", b.dataset.confirmAction === "unmatch" ? "이 매칭은 지난 인연으로 이동하며 채팅은 보관됩니다. 작성 중인 답장은 중단됩니다." : "계속하기 전에 이 작업을 검토하세요. 기존 채팅과 공개된 프로필은 정상적인 보존 규칙을 따릅니다."));
+    const confirm = button(label + " 확인", "lp-button lp-button-danger"), cancel = button("유지", "lp-button");
     confirm.addEventListener("click", () => {
       if (!b.isConnected)
         return;
@@ -23656,7 +23657,7 @@ function polishLumistry(page, h) {
       b.click();
       delete b.dataset.confirmOnce;
     });
-    const modal = showPocketSheet(b, `Confirm ${label}`, sheet, { closeLabel: "Keep it" });
+    const modal = showPocketSheet(b, `${label} 확인`, sheet, { closeLabel: "유지" });
     sheet.append(confirm);
     const dialog = sheet.closest("dialog");
     dialog?.setAttribute("role", "alertdialog");
@@ -23747,53 +23748,53 @@ var act = (label, fn) => {
 };
 function browsingTools(h, d, available) {
   const box = el("details", "lumistry-browsing-tools");
-  box.append(el("summary", "", "More ways to browse"));
+  box.append(el("summary", "", "더 다양하게 둘러보기"));
   const last = d.decisions.at(-1);
   if (last?.status === "passed" && last.action === "pass")
-    box.append(act("Undo last Pass", () => h.action("tools_rewind", { profileId: last.profileId })));
-  box.append(act("Pick someone different", () => {
+    box.append(act("마지막 넘기기 취소", () => h.action("tools_rewind", { profileId: last.profileId })));
+  box.append(act("다른 사람 골라보기", () => {
     const current = available.find((p) => p.id === h.ui.discoverPick) || available[0];
     const others = available.filter((p) => p.id !== current?.id);
     const p = varietyProfile(others, h.state.roleplayNow || h.state.roleplayClockLabel || h.owner);
     h.ui.discoverPick = p?.id;
     h.ui.discoverCollection = "all";
     h.render();
-  }), act(d.tools?.presentation === "bio" ? "Show photos first" : "Show bio first", () => h.action("tools_presentation", { value: d.tools?.presentation === "bio" ? "photo" : "bio" })), act(d.experiencePreferences?.paused ? "Resume adult themes" : "Pause adult themes · text and photos", () => h.action("tools_pause", { paused: !d.experiencePreferences?.paused })));
-  const variety = [...box.querySelectorAll("button")].find((b) => b.textContent === "Pick someone different");
+  }), act(d.tools?.presentation === "bio" ? "사진 먼저 보기" : "소개 먼저 보기", () => h.action("tools_presentation", { value: d.tools?.presentation === "bio" ? "photo" : "bio" })), act(d.experiencePreferences?.paused ? "성인 주제 다시 켜기" : "성인 주제 일시 중지 · 글과 사진", () => h.action("tools_pause", { paused: !d.experiencePreferences?.paused })));
+  const variety = [...box.querySelectorAll("button")].find((b) => b.textContent === "다른 사람 골라보기");
   if (variety)
     variety.disabled = available.length < 2;
   const mood = el("details");
-  mood.append(el("summary", "", "Tone for new profiles"));
+  mood.append(el("summary", "", "새 프로필의 톤"));
   const baseline = JSON.stringify(settingsSectionState(d, "experience"));
   for (const tone of ["grounded", "balanced", "chaotic"])
-    mood.append(act(tone === "grounded" ? "Calm" : tone === "balanced" ? "Balanced" : "Playful", () => {
+    mood.append(act(tone === "grounded" ? "차분함" : tone === "balanced" ? "균형" : "장난스러움", () => {
       h.ui.moodReview = { tone, baseline };
       h.render();
     }));
   if (h.ui.moodReview) {
     const draft = h.ui.moodReview;
     const review = el("section", "lp-stack");
-    review.append(el("p", "", `Tone: ${d.generationSettings.experience?.tone || "balanced"} → ${draft.tone}. Applies to future profile writing. If your saved scope is conversations only, this review also changes it to profiles and conversations. Filters, identity, adult levels and existing people stay saved. Find more remains explicit.`), act("Apply reviewed tone", () => h.action("setup_direct", { group: "experience", baseline: draft.baseline, value: { experience: { ...normalizeExperience(d.generationSettings.experience), tone: draft.tone, scope: normalizeExperience(d.generationSettings.experience).scope === "B" ? "C" : normalizeExperience(d.generationSettings.experience).scope, ...EXPERIENCE_PRESETS[draft.tone] } } })), act("Apply temporarily until I restore", () => h.action("tools_tone", { tone: draft.tone, baseline: JSON.stringify(normalizeExperience(d.generationSettings.experience)) })), act("Cancel tone change", () => {
+    review.append(el("p", "", `톤: ${d.generationSettings.experience?.tone || "balanced"} → ${draft.tone}. 앞으로 작성되는 프로필에 적용됩니다. 저장된 범위가 대화 전용이면 이 검토에서 프로필과 대화로 함께 바뀝니다. 필터, 신원, 성인 수위, 기존 인물은 그대로 저장됩니다. ‘더 찾기’는 계속 직접 눌러야 시작됩니다.`), act("검토한 톤 적용", () => h.action("setup_direct", { group: "experience", baseline: draft.baseline, value: { experience: { ...normalizeExperience(d.generationSettings.experience), tone: draft.tone, scope: normalizeExperience(d.generationSettings.experience).scope === "B" ? "C" : normalizeExperience(d.generationSettings.experience).scope, ...EXPERIENCE_PRESETS[draft.tone] } } })), act("복원할 때까지 임시 적용", () => h.action("tools_tone", { tone: draft.tone, baseline: JSON.stringify(normalizeExperience(d.generationSettings.experience)) })), act("톤 변경 취소", () => {
       h.ui.moodReview = undefined;
       h.render();
     }));
     mood.append(review);
   }
   if (d.tools?.temporaryTone)
-    mood.append(act("Restore my previous tone", () => h.action("tools_restore_tone")));
+    mood.append(act("이전 톤으로 복원", () => h.action("tools_restore_tone")));
   box.append(mood);
   const work = el("details"), estimate = discoveryEstimate(d);
-  work.append(el("summary", "", "What Find more will do"), el("p", "", `${estimate.ready} ${estimate.ready === 1 ? "profile is" : "profiles are"} ready; Find more aims for ${estimate.target}. ${estimate.deficit ? `Adding ${estimate.deficit} more usually takes about ${estimate.typicalCalls.join("–")} requests per new profile to your model.` : "You already have enough ready, so Find more will not add anyone new."} ${estimate.note}`));
+  work.append(el("summary", "", "‘더 찾기’가 하는 일"), el("p", "", `준비된 프로필 ${estimate.ready}개, ‘더 찾기’의 목표는 ${estimate.target}개입니다. ${estimate.deficit ? `${estimate.deficit}개를 더 추가하려면 새 프로필마다 보통 모델에 약 ${estimate.typicalCalls.join("–")}회 요청합니다.` : "이미 충분히 준비되어 있어 ‘더 찾기’로 새로 추가되는 사람은 없습니다."} ${estimate.note}`));
   box.append(work);
   const activity = el("details");
-  activity.append(el("summary", "", "Activity summary"), el("p", "", `${d.profiles.length} saved people · ${d.decisions.filter((x) => x.status === "matched").length} matches · ${d.discoveryJob?.slots.filter((s) => s.status === "failed").length || 0} saved drafts needing attention. Counts describe retained app records, not online presence.`));
+  activity.append(el("summary", "", "활동 요약"), el("p", "", `저장된 사람 ${d.profiles.length}명 · 매치 ${d.decisions.filter((x) => x.status === "matched").length}건 · 확인이 필요한 저장 초안 ${d.discoveryJob?.slots.filter((s) => s.status === "failed").length || 0}개. 이 수치는 앱에 보관된 기록이며 온라인 접속 상태가 아닙니다.`));
   box.append(activity);
   const blocked = d.profiles.filter((p) => d.tools?.blocked.includes(p.id));
   if (blocked.length) {
     const restore = el("details");
-    restore.append(el("summary", "", `Blocked dating profiles · ${blocked.length}`), el("p", "", "Unblocking does not restore a match or ordinary access."));
+    restore.append(el("summary", "", `차단한 데이팅 프로필 · ${blocked.length}`), el("p", "", "차단을 해제해도 매치나 일반 접근 권한은 복구되지 않습니다."));
     for (const p of blocked)
-      restore.append(act("Unblock " + p.alias, () => h.action("tools_unblock", { profileId: p.id })));
+      restore.append(act(p.alias + " 차단 해제", () => h.action("tools_unblock", { profileId: p.id })));
     box.append(restore);
   }
   return box;
@@ -23938,7 +23939,7 @@ function settingsPayload(h, d, group, saved = false) {
 function attachSettingsSaveBar(h, box, d, group, label, discard) {
   const saved = JSON.stringify(settingsPayload(h, d, group, true)), baseline = h.ui.settingsBaselines?.[group] || JSON.stringify(settingsSectionState(d, group));
   const conflict = baseline !== JSON.stringify(settingsSectionState(d, group));
-  const bar = el("div", "lumistry-save-bar"), status = el("span", "lp-copy"), save = button(label, "lp-button lp-button-primary"), reset = button("Discard changes", "lp-button");
+  const bar = el("div", "lumistry-save-bar"), status = el("span", "lp-copy"), save = button(label, "lp-button lp-button-primary"), reset = button("변경 사항 취소", "lp-button");
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
   save.type = reset.type = "button";
@@ -23953,7 +23954,7 @@ function attachSettingsSaveBar(h, box, d, group, label, discard) {
   const sync = () => {
     const dirty = JSON.stringify(settingsPayload(h, d, group)) !== saved;
     bar.hidden = !dirty && !conflict;
-    status.textContent = conflict ? "Saved values changed elsewhere. Your draft is kept; discard to reload." : h.ui.busy ? "Saving…" : dirty ? "Unsaved changes" : "";
+    status.textContent = conflict ? "저장된 값이 다른 곳에서 변경되었습니다. 작성 중인 내용은 유지되며, 취소하면 다시 불러옵니다." : h.ui.busy ? "저장 중…" : dirty ? "저장되지 않은 변경 사항" : "";
     save.disabled = !!h.ui.busy || !dirty || conflict;
     reset.disabled = !!h.ui.busy;
   };
@@ -24034,23 +24035,23 @@ function renderSimplePlay(h, d) {
   const changed = () => {
     h.ui.contentEdited = true;
   };
-  box.append(el("h2", "lp-title", "How I want to play"), el("p", "lp-copy", "Choose the feel of new writing. Your Persona’s interests and other people’s choices stay separate."), select("Tone", generation.experience.tone, [["grounded", "Grounded"], ["balanced", "Balanced"], ["chaotic", "Chaotic"]], (value) => {
+  box.append(el("h2", "lp-title", "내가 원하는 플레이 방식"), el("p", "lp-copy", "새로 쓰이는 글의 분위기를 고르세요. 페르소나의 관심사와 다른 사람들의 선택은 별개로 유지됩니다."), select("톤", generation.experience.tone, [["grounded", "현실적"], ["balanced", "균형"], ["chaotic", "혼돈"]], (value) => {
     const tone = value;
     generation.experience = { ...normalizeExperience(generation.experience), tone, ...EXPERIENCE_PRESETS[tone] };
-  }), select("Writing level", p.text, [["inherit", "Keep my current setting"], ["nonsexual", "Nonsexual"], ["suggestive", "Flirting and suggestive"], ["explicit", "Explicit when appropriate"]], (v) => {
+  }), select("글쓰기 수위", p.text, [["inherit", "현재 설정 유지"], ["nonsexual", "비성적"], ["suggestive", "플러팅 및 암시적"], ["explicit", "적절할 때 노골적"]], (v) => {
     p.text = v;
     changed();
-  }), select("Adult themes", String(p.frequency ?? ""), [["", "Keep my current setting"], ["0", "Only when I ask"], ["20", "Occasionally"], ["50", "Often, when appropriate"]], (v) => {
+  }), select("성인 주제", String(p.frequency ?? ""), [["", "현재 설정 유지"], ["0", "내가 요청할 때만"], ["20", "가끔"], ["50", "적절할 때 자주"]], (v) => {
     if (v)
       p.frequency = Number(v);
     else
       delete p.frequency;
     changed();
   }));
-  const boundary = el("label", "lp-label", "Anything to avoid?"), input = el("textarea", "lp-textarea");
+  const boundary = el("label", "lp-label", "피하고 싶은 것이 있나요?"), input = el("textarea", "lp-textarea");
   input.value = p.boundaries;
   input.rows = 3;
-  input.placeholder = "Optional boundaries, in your own words";
+  input.placeholder = "선택 사항입니다. 원하는 경계를 직접 적어 주세요";
   input.addEventListener("input", () => {
     p.boundaries = input.value;
     changed();
@@ -24059,26 +24060,26 @@ function renderSimplePlay(h, d) {
   box.append(boundary);
   const photos = el("details");
   photos.dataset.lumistryDetail = "simple-photo-settings";
-  photos.append(el("summary", "", "Photo choices · optional"), el("p", "lp-copy", "Writing choices never enable explicit photos."), select("Photo content", p.photos.level, [["inherit", "Keep my current photo setting"], ["ordinary", "Ordinary photos"], ["suggestive", "Suggestive when appropriate"], ["explicit", "Explicit when appropriate"]], (v) => {
+  photos.append(el("summary", "", "사진 설정 · 선택"), el("p", "lp-copy", "글쓰기 설정이 노골적인 사진을 허용하지는 않습니다."), select("사진 내용", p.photos.level, [["inherit", "현재 사진 설정 유지"], ["ordinary", "일반 사진"], ["suggestive", "적절할 때 암시적"], ["explicit", "적절할 때 노골적"]], (v) => {
     p.photos.level = v;
     changed();
   }));
   box.append(photos);
   box.append(lovePreferenceControls(h.ui.loveDraft, () => {}));
-  attachSettingsSaveBar(h, box, d, "experience", "Save play preferences", () => {
+  attachSettingsSaveBar(h, box, d, "experience", "플레이 설정 저장", () => {
     acknowledgeSetupSettings(h.ui, d, ["experience"], true);
     h.render();
   });
   const more = el("details");
   more.dataset.lumistryDetail = "simple-play-details";
-  more.append(el("summary", "", "More control · optional"), el("p", "lp-copy", `${p.themes === "selected" ? p.groups.length + " permitted theme groups" : "Compatible theme variety"} · ${p.avoid.length} avoided groups. Existing detailed choices stay saved.`), act2("Theme groups and conversation details", () => {
+  more.append(el("summary", "", "세부 설정 · 선택"), el("p", "lp-copy", `${p.themes === "selected" ? "허용된 주제 그룹 " + p.groups.length + "개" : "호환되는 주제 다양성"} · 기피 그룹 ${p.avoid.length}개. 기존 상세 선택은 그대로 저장됩니다.`), act2("주제 그룹 및 대화 상세", () => {
     h.ui.tab = "settings";
     h.ui.settingsPage = "experience";
     h.render();
-  }), act2("My personal interests", () => {
+  }), act2("나의 개인 관심사", () => {
     h.ui.selfPage = "interests";
     h.render();
-  }), act2("Use saved play preferences", () => {
+  }), act2("저장된 플레이 설정 사용", () => {
     h.ui.loveDraft = undefined;
     h.ui.contentDraft = undefined;
     h.ui.contentEdited = undefined;
@@ -24123,8 +24124,8 @@ var performanceNow = () => globalThis.performance?.now() ?? Date.now();
 
 // src/frontend/apps/lumistry-preference-library.ts
 var LIBRARY_PAGE_SIZE = 24;
-var names3 = new Map(ADULT_PREFERENCE_STATES.map(([id, label]) => [id, id === "private_not_shared" ? "In-character secret · do not disclose" : label]));
-var stateName = (state) => names3.get(state) || "Not recorded";
+var names3 = new Map(ADULT_PREFERENCE_STATES.map(([id, label]) => [id, id === "private_not_shared" ? "캐릭터 내 비밀 · 밝히지 않음" : label]));
+var stateName = (state) => names3.get(state) || "기록 안 함";
 function click(label, fn) {
   const b = button(label, "lp-button");
   b.addEventListener("click", fn);
@@ -24144,11 +24145,11 @@ function select2(label, options, value, change) {
   return box;
 }
 function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, onViewChange = () => {}) {
-  const started = performanceNow(), root = el("section", "lp-stack lumistry-library"), terms = d.kind === "terms", heading = terms ? "Adult Preferences" : "Species Attraction";
+  const started = performanceNow(), root = el("section", "lp-stack lumistry-library"), terms = d.kind === "terms", heading = terms ? "성인 취향" : "종족 끌림";
   root.dataset.preferenceLibrary = d.kind;
-  root.append(el("h2", "lp-title", heading), el("p", "lp-copy", terms ? "Your private interests and boundaries. Interest is not consent and never assigns an interest to another person." : "Who your character is interested in. These records are separate from discovery requirements, your own species and the world population."));
+  root.append(el("h2", "lp-title", heading), el("p", "lp-copy", terms ? "나의 비공개 관심사와 경계입니다. 관심은 동의가 아니며 다른 사람에게 관심사를 부여하지 않습니다." : "캐릭터가 관심을 가지는 대상입니다. 이 기록은 탐색 조건, 나의 종족, 세계관 인구와는 별개입니다."));
   const impact = el("div", "lp-card lp-stack");
-  impact.append(el("strong", "", "What will this change?"), el("p", "lp-copy", "Saving changes only this Persona’s preference library in this chat. It does not change filters, world facts, other people or existing history. Relevant records may enter model/provider context. In-character secret means do not disclose in-character; it does not mean never transmitted to the provider."));
+  impact.append(el("strong", "", "무엇이 바뀌나요?"), el("p", "lp-copy", "저장하면 이 채팅에서 이 페르소나의 취향 라이브러리만 바뀝니다. 필터, 세계관 사실, 다른 사람, 기존 기록은 바뀌지 않습니다. 관련 기록은 모델/제공자 컨텍스트에 포함될 수 있습니다. 캐릭터 내 비밀은 캐릭터 안에서 밝히지 말라는 뜻이며, 제공자에게 전송되지 않는다는 뜻은 아닙니다."));
   root.append(impact);
   const known = new Set, rows = [], enabled = new Set(guide?.species.map((s) => s.id) || []);
   const add = (id, label, group, description, status) => {
@@ -24157,76 +24158,76 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
   };
   if (terms)
     for (const t of ADULT_PREFERENCES)
-      add(t.id, t.label, ADULT_PREFERENCE_CATEGORIES[t.category]?.name || t.category, t.description, preferenceEligible(t, world) ? "Compatible vocabulary" : "Needs world capability");
+      add(t.id, t.label, ADULT_PREFERENCE_CATEGORIES[t.category]?.name || t.category, t.description, preferenceEligible(t, world) ? "호환되는 용어" : "세계관 요소 필요");
   else {
     for (const s of SPECIES_CATALOG) {
       const required = speciesRequirements(s.id);
       const compatible = !required.length || required.some((set) => set.every((c) => world.capabilities.includes(c)));
-      add(s.id, s.label, s.group || s.family, s.appearance, enabled.has(s.id) ? "In reviewed population" : compatible ? "Not in reviewed population; lore review needed" : "Needs world capability");
+      add(s.id, s.label, s.group || s.family, s.appearance, enabled.has(s.id) ? "검토된 인구에 포함" : compatible ? "검토된 인구에 없음, 설정 검토 필요" : "세계관 요소 필요");
     }
     for (const s of guide?.species || [])
       if (!known.has(s.id))
-        add(s.id, s.label, "Custom / lore species", s.appearance, "In reviewed population");
+        add(s.id, s.label, "사용자 지정 / 설정 종족", s.appearance, "검토된 인구에 포함");
   }
   for (const id of Object.keys(d.value[d.kind]))
     if (!known.has(id))
-      add(id, ADULT_PREFERENCE_BY_ID.get(id)?.label || id, "Retained saved references", "An existing custom or legacy preference. Its exact saved ID and state are preserved.", "Saved reference");
+      add(id, ADULT_PREFERENCE_BY_ID.get(id)?.label || id, "유지된 저장 참조", "기존의 사용자 지정 또는 이전 버전 취향입니다. 저장된 ID와 상태가 그대로 보존됩니다.", "저장된 참조");
   const summary = el("p", "lp-copy"), status = el("p", "lp-copy");
   status.tabIndex = -1;
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
   const updateSummary = () => {
     const map = d.value[d.kind];
-    summary.textContent = `${rows.length} choices · ${Object.keys(map).length} recorded · ${preferenceChanges(d).length} unsaved changes · ${d.selected.length} selected`;
+    summary.textContent = `선택지 ${rows.length}개 · 기록됨 ${Object.keys(map).length}개 · 저장 안 된 변경 ${preferenceChanges(d).length}건 · 선택됨 ${d.selected.length}개`;
   };
   const controls = el("div", "lp-stack"), search = el("input", "lp-input");
   search.type = "search";
-  search.placeholder = "Search names, descriptions and categories";
-  search.setAttribute("aria-label", "Search " + heading);
+  search.placeholder = "이름, 설명, 카테고리 검색";
+  search.setAttribute("aria-label", heading + " 검색");
   search.value = d.search;
-  controls.append(search, select2("Category", [["", "All categories"], ...[...new Set(rows.map((r) => r.group))].map((g) => [g, g])], d.category, (v) => {
+  controls.append(search, select2("카테고리", [["", "모든 카테고리"], ...[...new Set(rows.map((r) => r.group))].map((g) => [g, g])], d.category, (v) => {
     d.category = v;
     d.page = 0;
     onViewChange();
     paint();
-  }), select2("Recorded state", [["", "All choices"], ["recorded", "Recorded only"], ["unrecorded", "Not recorded"], ...ADULT_PREFERENCE_STATES.map((x) => [...x])], d.state, (v) => {
+  }), select2("기록 상태", [["", "모든 선택지"], ["recorded", "기록된 것만"], ["unrecorded", "기록 안 함"], ...ADULT_PREFERENCE_STATES.map((x) => [...x])], d.state, (v) => {
     d.state = v;
     d.page = 0;
     paint();
-  }), select2("World status", [["", "Any world status"], ...[...new Set(rows.map((r) => r.status))].map((s) => [s, s])], d.world, (v) => {
+  }), select2("세계관 상태", [["", "모든 세계관 상태"], ...[...new Set(rows.map((r) => r.status))].map((s) => [s, s])], d.world, (v) => {
     d.world = v;
     d.page = 0;
     paint();
   }));
   const matches = () => rows.filter((r) => (!d.search || r.search.includes(d.search.toLowerCase().trim())) && (!d.category || r.group === d.category) && (!d.world || r.status === d.world) && (!d.state || (d.state === "recorded" ? !!d.value[d.kind][r.id] : d.state === "unrecorded" ? !d.value[d.kind][r.id] : d.value[d.kind][r.id] === d.state)));
   const bulk = el("div", "lp-card lp-stack"), selection = el("div", "lumistry-library-actions");
-  const selectCategory = click("Select category", () => {
+  const selectCategory = click("카테고리 선택", () => {
     d.selected = rows.filter((r) => r.group === d.category).map((r) => r.id);
     paint();
   });
-  const selectMode = click("Select multiple", () => {
+  const selectMode = click("여러 개 선택", () => {
     d.selecting = !d.selecting;
     paint();
   });
-  selection.append(click("Select all " + rows.length, () => {
+  selection.append(click("전체 선택 " + rows.length, () => {
     d.selected = rows.map((r) => r.id);
     paint();
-  }), click("Select filtered", () => {
+  }), click("필터 결과 선택", () => {
     d.selected = matches().map((r) => r.id);
     paint();
-  }), selectCategory, click("Clear selection", () => {
+  }), selectCategory, click("선택 해제", () => {
     d.selected = [];
     paint();
   }));
   let assignment = "opt_in";
-  const assign = click("Apply to selected", () => {
+  const assign = click("선택 항목에 적용", () => {
     assignPreferences(d, d.selected, assignment);
     paint();
   });
-  bulk.append(el("strong", "", "Bulk editing"), el("p", "lp-copy", "Checkboxes select rows for an operation. They do not express interest."), selection, select2("Set selected to", [...ADULT_PREFERENCE_STATES.map((x) => [...x]), ["", "Remove recorded state"]], assignment, (v) => {
+  bulk.append(el("strong", "", "일괄 편집"), el("p", "lp-copy", "체크박스는 작업 대상 행을 고르는 용도이며 관심을 나타내지 않습니다."), selection, select2("선택 항목 상태 설정", [...ADULT_PREFERENCE_STATES.map((x) => [...x]), ["", "기록된 상태 삭제"]], assignment, (v) => {
     assignment = v;
   }), assign);
-  const undo = click("Undo last change", () => {
+  const undo = click("마지막 변경 취소", () => {
     const prior = d.undo.pop();
     if (prior)
       d.value = prior;
@@ -24237,29 +24238,29 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
   tools.append(selectMode, undo);
   const list = el("ul", "lumistry-library-list"), info = el("div", "lp-card lp-stack");
   info.hidden = true;
-  const pages = el("div", "lumistry-library-actions"), previous = click("Previous page", () => {
+  const pages = el("div", "lumistry-library-actions"), previous = click("이전 페이지", () => {
     d.page--;
     paint();
     status.focus();
-  }), next = click("Next page", () => {
+  }), next = click("다음 페이지", () => {
     d.page++;
     paint();
     status.focus();
   });
   pages.append(previous, next);
   const review = el("div", "lp-card lp-stack"), footer = el("div", "lumistry-library-actions");
-  const reviewButton = click("Review changes", () => {
+  const reviewButton = click("변경 사항 검토", () => {
     d.review = true;
     d.page = 0;
     paint();
-  }), saveButton = click("Save preferences", save), cancelButton = click("Cancel editing", cancel);
+  }), saveButton = click("취향 저장", save), cancelButton = click("편집 취소", cancel);
   footer.append(reviewButton, saveButton, cancelButton);
   root.append(summary, controls, tools, bulk, status, list, info, pages, review, footer);
   const paint = () => {
     const start = performanceNow(), filtered = matches(), changes = preferenceChanges(d), count = d.review ? changes.length : filtered.length;
     d.page = Math.max(0, Math.min(d.page, Math.max(0, Math.ceil(count / LIBRARY_PAGE_SIZE) - 1)));
     updateSummary();
-    status.textContent = `${d.review ? "Reviewing " + changes.length + " changes" : filtered.length + " matching choices"} · page ${d.page + 1} of ${Math.max(1, Math.ceil(count / LIBRARY_PAGE_SIZE))}.`;
+    status.textContent = `${d.review ? "변경 " + changes.length + "건 검토 중" : "일치하는 선택지 " + filtered.length + "개"} · ${Math.max(1, Math.ceil(count / LIBRARY_PAGE_SIZE))}페이지 중 ${d.page + 1}페이지.`;
     assign.disabled = busy || !d.selected.length;
     undo.disabled = busy || !d.undo.length;
     reviewButton.disabled = busy || !preferenceDraftDirty(d);
@@ -24269,7 +24270,7 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
     controls.hidden = d.review;
     bulk.hidden = d.review || !d.selecting;
     tools.hidden = d.review;
-    selectMode.textContent = d.selecting ? "Finish selecting" : "Select multiple";
+    selectMode.textContent = d.selecting ? "선택 완료" : "여러 개 선택";
     selectMode.setAttribute("aria-pressed", String(!!d.selecting));
     selectCategory.disabled = !d.category;
     list.hidden = d.review;
@@ -24280,7 +24281,7 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
     list.replaceChildren();
     review.replaceChildren();
     if (d.review) {
-      review.append(el("h3", "lp-title", "Review before saving"), el("p", "lp-copy", "Only the changes below will be applied. Existing filters, images and world selections stay saved."), click("Continue editing", () => {
+      review.append(el("h3", "lp-title", "저장 전 검토"), el("p", "lp-copy", "아래 변경 사항만 적용됩니다. 기존 필터, 이미지, 세계관 선택은 그대로 저장됩니다."), click("계속 편집", () => {
         d.review = false;
         d.page = 0;
         paint();
@@ -24293,7 +24294,7 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
         check.type = "checkbox";
         check.hidden = !d.selecting;
         check.checked = d.selected.includes(row.id);
-        check.setAttribute("aria-label", "Select " + row.label);
+        check.setAttribute("aria-label", row.label + " 선택");
         check.addEventListener("change", () => {
           d.selected = d.selected.filter((id) => id !== row.id);
           if (check.checked)
@@ -24303,7 +24304,7 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
         });
         label.append(check, el("strong", "", row.label));
         item.append(label, el("span", "lp-muted", row.group + " · " + row.status));
-        const stateControl = select2(row.label + " preference", [["", "Not recorded"], ...ADULT_PREFERENCE_STATES.map((x) => [...x])], d.value[d.kind][row.id] || "", (value) => {
+        const stateControl = select2(row.label + " 취향", [["", "기록 안 함"], ...ADULT_PREFERENCE_STATES.map((x) => [...x])], d.value[d.kind][row.id] || "", (value) => {
           assignPreferences(d, [row.id], value);
           updateSummary();
           undo.disabled = false;
@@ -24313,8 +24314,8 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
             status.focus();
           }
         });
-        const about = click("About " + row.label, () => {
-          info.replaceChildren(el("h3", "lp-title", row.label), el("p", "lp-copy", row.description), el("p", "lp-copy", row.status), el("p", "lp-copy", "World availability does not establish anyone’s anatomy, interest or permission. Relevant individual traits require independent confirmation."), click("Close details", () => {
+        const about = click(row.label + " 정보", () => {
+          info.replaceChildren(el("h3", "lp-title", row.label), el("p", "lp-copy", row.description), el("p", "lp-copy", row.status), el("p", "lp-copy", "세계관에서 사용할 수 있다고 해서 누군가의 신체 특징, 관심, 허락이 정해지는 것은 아닙니다. 관련된 개별 특성은 별도로 확인해야 합니다."), click("상세 닫기", () => {
             info.hidden = true;
             about.focus({ preventScroll: true });
           }));
@@ -24326,7 +24327,7 @@ function renderPreferenceLibrary(d, world, guide, save, cancel, busy = false, on
         list.append(item);
       }
     if (!count && !d.review)
-      list.append(el("li", "lp-copy", "No choices match. Clear search or filters to browse the complete library."));
+      list.append(el("li", "lp-copy", "일치하는 선택지가 없습니다. 검색어나 필터를 지우고 전체 라이브러리를 둘러보세요."));
     frontendPerformance.record("ui", "library.patch", performanceNow() - start, list.childElementCount);
   };
   search.addEventListener("input", () => {
@@ -24365,19 +24366,19 @@ function connectionOverrideControls(h) {
   input.addEventListener("change", () => {
     persist(h, { overrideConnection: input.checked });
   });
-  label.append(input, el("span", "", "Override connection settings for the app"));
-  const open = button("Connection settings", "lp-button");
+  label.append(input, el("span", "", "앱 전용 연결 설정 사용"));
+  const open = button("연결 설정", "lp-button");
   open.addEventListener("click", () => {
     h.ui.settingsPage = "connection";
     h.ui.tab = "settings";
     h.render();
   });
-  box.append(label, el("p", "lp-copy", "Applies to Lumistry text generation and chats. Off follows Pocket’s connection and model; your app override stays saved. Image generation uses Pocket’s image settings. Changes save immediately."), open);
+  box.append(label, el("p", "lp-copy", "Lumistry의 텍스트 생성과 채팅에 적용됩니다. 끄면 Pocket의 연결과 모델을 따르며, 앱 전용 설정은 그대로 저장됩니다. 이미지 생성은 Pocket의 이미지 설정을 사용합니다. 변경 사항은 즉시 저장됩니다."), open);
   return box;
 }
 function renderLumistryConnection(h) {
   const box = el("section", "lp-stack");
-  box.append(el("h1", "lp-title", "Connection"));
+  box.append(el("h1", "lp-title", "연결"));
   const controls = connectionOverrideControls(h);
   controls.querySelector("button")?.remove();
   box.append(controls);
@@ -24387,28 +24388,28 @@ function renderLumistryConnection(h) {
     settings = normalizeAuthoringPolicy(h.connectionSettings);
   };
   const fields = el("fieldset", "lp-card lp-stack");
-  fields.append(el("legend", "", "App connection"));
+  fields.append(el("legend", "", "앱 연결"));
   fields.disabled = !settings.overrideConnection || !h.saveConnectionSettings;
   const connection = el("select", "lp-select");
-  connection.append(new Option("Choose a connection", ""));
+  connection.append(new Option("연결을 선택하세요", ""));
   for (const entry of h.connections || [])
     connection.append(new Option(`${entry.name} · ${entry.model || entry.provider}`, entry.id));
   if (settings.connectionId && !(h.connections || []).some((c) => c.id === settings.connectionId))
-    connection.append(new Option("Saved connection (unavailable)", settings.connectionId));
+    connection.append(new Option("저장된 연결 (사용할 수 없음)", settings.connectionId));
   connection.value = settings.connectionId;
-  const connectionLabel = el("label", "lp-label", "Connection profile");
+  const connectionLabel = el("label", "lp-label", "연결 프로필");
   connectionLabel.append(connection);
   const model = el("input", "lp-input");
   model.value = settings.model;
-  model.placeholder = "Use connection model";
-  const modelLabel = el("label", "lp-label", "Model override");
+  model.placeholder = "연결의 모델 사용";
+  const modelLabel = el("label", "lp-label", "모델 지정");
   modelLabel.append(model);
   connection.addEventListener("change", () => {
     model.value = "";
     save({ connectionId: connection.value, model: "" });
   });
   model.addEventListener("change", () => save({ model: model.value.trim() }));
-  fields.append(connectionLabel, modelLabel, el("p", "lp-copy", "Leave the model blank to use the selected connection’s model. An unavailable connection reports an error instead of switching providers."));
+  fields.append(connectionLabel, modelLabel, el("p", "lp-copy", "모델을 비워 두면 선택한 연결의 모델을 사용합니다. 사용할 수 없는 연결은 다른 제공자로 바꾸지 않고 오류를 표시합니다."));
   const toggle = controls.querySelector("input");
   toggle.addEventListener("change", () => {
     settings.overrideConnection = toggle.checked;
@@ -24416,10 +24417,10 @@ function renderLumistryConnection(h) {
   });
   box.append(fields);
   const authoring = el("section", "lp-card lp-stack");
-  authoring.append(el("h2", "lp-title", "Profile authoring"), el("p", "lp-copy", "These controls apply to profile writing and image inspection, independently of the connection toggle. Chats keep Pocket’s reasoning and output settings."));
+  authoring.append(el("h2", "lp-title", "프로필 작성"), el("p", "lp-copy", "이 설정은 연결 전환과 별개로 프로필 작성과 이미지 분석에 적용됩니다. 채팅은 Pocket의 추론 및 출력 설정을 그대로 사용합니다."));
   for (const [key, title, options] of [
-    ["reasoning", "Reasoning effort", [["inherit", "Follow connection"], ["off", "Off"], ["low", "Low"]]],
-    ["transport", "Response mode", [["response", "Complete response"], ["stream", "Stream response"]]]
+    ["reasoning", "추론 강도", [["inherit", "연결 설정 따르기"], ["off", "끔"], ["low", "낮음"]]],
+    ["transport", "응답 방식", [["response", "전체 응답"], ["stream", "스트리밍 응답"]]]
   ]) {
     const label = el("label", "lp-label", title), select = el("select", "lp-select");
     for (const [value, name] of options)
@@ -24430,7 +24431,7 @@ function renderLumistryConnection(h) {
     label.append(select);
     authoring.append(label);
   }
-  for (const [key, title, min, max] of [["outputTokens", "Output token limit (0 follows connection)", 0, 32768], ["timeoutSeconds", "Request timeout (seconds)", 15, 900]]) {
+  for (const [key, title, min, max] of [["outputTokens", "출력 토큰 제한 (0이면 연결 설정 따름)", 0, 32768], ["timeoutSeconds", "요청 제한 시간(초)", 15, 900]]) {
     const label = el("label", "lp-label", title), input = el("input", "lp-input");
     input.type = "number";
     input.min = String(min);
@@ -24488,12 +24489,12 @@ var groups = (label, values, change) => {
     row.append(input, el("span", "", g.label));
     box.append(row);
   }
-  box.append(act3("Choose all groups", () => {
+  box.append(act3("모든 그룹 선택", () => {
     change(THEME_GROUPS.map((g) => g.id));
     for (const input of box.querySelectorAll("input"))
       input.checked = true;
     values = THEME_GROUPS.map((g) => g.id);
-  }), act3("Clear groups", () => {
+  }), act3("그룹 선택 해제", () => {
     change([]);
     for (const input of box.querySelectorAll("input"))
       input.checked = false;
@@ -24503,20 +24504,20 @@ var groups = (label, values, change) => {
 };
 function experiencePreferencesEditor(p, change) {
   const box = el("section", "lp-stack lumistry-experience-editor"), update = () => change(structuredClone(p));
-  box.append(el("h2", "lp-title", "Themes you want to encounter"), el("p", "lp-copy", "Your experience choices. These do not record your Persona’s interests or make every character share them."), select3("Writing", p.text, [["inherit", "Keep current writing behaviour"], ["nonsexual", "Nonsexual"], ["suggestive", "Flirting / suggestive"], ["explicit", "Explicit when appropriate"]], (v) => {
+  box.append(el("h2", "lp-title", "만나고 싶은 주제"), el("p", "lp-copy", "나의 경험 선택입니다. 페르소나의 관심사를 기록하거나 모든 캐릭터가 같은 취향을 갖게 하지는 않습니다."), select3("글쓰기", p.text, [["inherit", "현재 글쓰기 방식 유지"], ["nonsexual", "비성적"], ["suggestive", "플러팅 / 암시적"], ["explicit", "적절할 때 노골적"]], (v) => {
     p.text = v;
     update();
-  }), select3("Theme variety", p.themes, [["compatible", "Compatible variety"], ["selected", "Only the groups I choose"]], (v) => {
+  }), select3("주제 다양성", p.themes, [["compatible", "호환되는 범위에서 다양하게"], ["selected", "내가 고른 그룹만"]], (v) => {
     p.themes = v;
     update();
-  }), select3("How often", String(p.frequency ?? ""), [["", "Keep current frequency"], ["0", "Only when I ask"], ["20", "Occasionally"], ["50", "Often when appropriate"]], (v) => {
+  }), select3("빈도", String(p.frequency ?? ""), [["", "현재 빈도 유지"], ["0", "내가 요청할 때만"], ["20", "가끔"], ["50", "적절할 때 자주"]], (v) => {
     if (v)
       p.frequency = Number(v);
     else
       delete p.frequency;
     update();
   }));
-  const allowed = groups("Permitted groups", p.groups, (v) => {
+  const allowed = groups("허용 그룹", p.groups, (v) => {
     p.groups = v;
     update();
   });
@@ -24525,29 +24526,29 @@ function experiencePreferencesEditor(p, change) {
   const visibility = () => allowed.hidden = p.themes !== "selected";
   mode.addEventListener("change", visibility);
   visibility();
-  box.append(groups("Avoid everywhere", p.avoid, (v) => {
+  box.append(groups("모든 곳에서 피하기", p.avoid, (v) => {
     p.avoid = v;
     update();
-  }), text6("Additional boundaries", p.boundaries, (v) => {
+  }), text6("추가 경계", p.boundaries, (v) => {
     p.boundaries = v;
     update();
   }, true));
-  const photoGroupsBox = groups("Separate photo groups", p.photos.groups, (v) => {
+  const photoGroupsBox = groups("사진 전용 그룹", p.photos.groups, (v) => {
     p.photos.groups = v;
     update();
   });
   const photos = el("details");
   photos.dataset.lumistryDetail = "experience-photos";
-  photos.append(el("summary", "", "Photo preferences · separate from writing"), select3("Photos", p.photos.level, [["inherit", "Keep current photo behaviour"], ["ordinary", "Ordinary nonsexual photos"], ["suggestive", "Suggestive when appropriate"], ["explicit", "Explicit when appropriate"]], (v) => {
+  photos.append(el("summary", "", "사진 취향 · 글쓰기와 별도"), select3("사진", p.photos.level, [["inherit", "현재 사진 방식 유지"], ["ordinary", "일반 비성적 사진"], ["suggestive", "적절할 때 암시적"], ["explicit", "적절할 때 노골적"]], (v) => {
     p.photos.level = v;
     update();
-  }), select3("Photo themes", p.photos.useTextGroups ? "text" : "separate", [["text", "Use permitted writing groups"], ["separate", "Choose separate groups"]], (v) => {
+  }), select3("사진 주제", p.photos.useTextGroups ? "text" : "separate", [["text", "허용된 글쓰기 그룹 사용"], ["separate", "별도 그룹 선택"]], (v) => {
     p.photos.useTextGroups = v === "text";
     update();
-  }), photoGroupsBox, text6("Photo-specific boundaries", p.photos.boundaries, (v) => {
+  }), photoGroupsBox, text6("사진 전용 경계", p.photos.boundaries, (v) => {
     p.photos.boundaries = v;
     update();
-  }, true), el("p", "lp-copy", "Global avoided themes still apply. Photo choices do not generate or send an image."));
+  }, true), el("p", "lp-copy", "전체 기피 주제는 그대로 적용됩니다. 사진 설정은 이미지를 생성하거나 전송하지 않습니다."));
   const photoMode = photos.querySelectorAll("select")[1];
   const photoVisibility = () => photoGroupsBox.hidden = p.photos.useTextGroups;
   photoMode.addEventListener("change", photoVisibility);
@@ -24557,7 +24558,7 @@ function experiencePreferencesEditor(p, change) {
 }
 function facts(h, d) {
   const box = el("aside", "lp-card lp-stack lumistry-setup-facts");
-  box.append(el("strong", "", "Facts for review"), el("p", "lp-copy", "Pocket Persona: " + (h.state.pocketPersona.displayName || "Unknown name")), el("p", "lp-copy", d.self ? "Saved Lumistry profile: age " + d.self.age + (d.self.pronouns ? " · " + d.self.pronouns : "") : "No saved dating profile. Unknown personal details stay unknown."), el("p", "lp-copy", "These facts do not answer questions about your tastes."), act3("Open My profile", () => {
+  box.append(el("strong", "", "검토용 사실"), el("p", "lp-copy", "Pocket 페르소나: " + (h.state.pocketPersona.displayName || "이름 모름")), el("p", "lp-copy", d.self ? "저장된 Lumistry 프로필: " + d.self.age + "세" + (d.self.pronouns ? " · " + d.self.pronouns : "") : "저장된 데이팅 프로필이 없습니다. 알 수 없는 개인 정보는 모르는 상태로 유지됩니다."), el("p", "lp-copy", "이 사실들은 취향에 관한 질문의 답이 되지 않습니다."), act3("내 프로필 열기", () => {
     h.ui.tab = "self";
     h.render();
   }));
@@ -24583,7 +24584,7 @@ function question(h, d, draft, q, number) {
   if (q.kind === "age") {
     const age = current;
     const row = el("div", "lumistry-setup-age");
-    for (const [key, label] of [["min", "Minimum age"], ["max", "Maximum age"]]) {
+    for (const [key, label] of [["min", "최소 나이"], ["max", "최대 나이"]]) {
       const l = text6(label, age ? String(age[key]) : "", (v) => set({ ...draft.answers.age || { min: d.filters.minAge, max: d.filters.maxAge }, [key]: Number(v) }));
       const input = l.querySelector("input");
       input.type = "number";
@@ -24593,7 +24594,7 @@ function question(h, d, draft, q, number) {
     }
     box.append(row);
   } else if (q.kind === "single")
-    box.append(select3("Choose an answer", typeof current === "string" ? current : "", [["", "Keep current / skip"], ...q.options], (v) => {
+    box.append(select3("답변 선택", typeof current === "string" ? current : "", [["", "현재 유지 / 건너뛰기"], ...q.options], (v) => {
       if (v)
         set(v);
       else
@@ -24629,38 +24630,38 @@ function question(h, d, draft, q, number) {
       box.append(row);
     }
     if (!options.length)
-      box.append(el("p", "lp-copy", "No additional configured preferences. Use detailed Filters whenever you need them."));
+      box.append(el("p", "lp-copy", "추가로 설정된 취향이 없습니다. 필요할 때 상세 필터를 사용하세요."));
   }
-  const skip = act3("Skip · keep current", () => {
+  const skip = act3("건너뛰기 · 현재 유지", () => {
     delete draft.answers[q.id];
     h.render();
   });
   box.append(skip);
   if (q.id === "world" || q.id === "speciesPack")
-    box.append(act3("Read world explicitly", () => {
+    box.append(act3("세계관 직접 읽기", () => {
       h.ui.settingsPage = "world";
       h.action("world", { extraEvidence: h.ui.worldEvidenceDraft });
-    }), act3("Open world editor", () => {
+    }), act3("세계관 편집기 열기", () => {
       h.ui.settingsPage = "world";
       h.render();
     }));
   if (q.id === "requirements")
-    box.append(act3("Open detailed filters", () => {
+    box.append(act3("상세 필터 열기", () => {
       h.ui.tab = "filters";
       h.render();
-    }), el("p", "lp-copy", "Filter saves are explicit and separate. Your setup stays available to resume."));
+    }), el("p", "lp-copy", "필터 저장은 별도로 직접 해야 합니다. 설정 중이던 내용은 이어서 계속할 수 있어요."));
   return box;
 }
-var friendly = (value) => ({ inherit: "Keep current", appearanceDiversity: "Physical variety", allTropes: "Profile idea variety", adultJobs: "Adult-industry occupations", populationWorld: "World", worldGuide: "World details", worldContext: "World summary", content: "Content & photo preferences", creation: "Generation workload", pipeline: "Development & continuity", bank: "Existing NPCs", A: "Profiles", B: "Conversations", C: "Both" })[value] || value.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ");
+var friendly = (value) => ({ inherit: "현재 유지", appearanceDiversity: "외형 다양성", allTropes: "프로필 아이디어 다양성", adultJobs: "성인 산업 직업", populationWorld: "세계관", worldGuide: "세계관 상세", worldContext: "세계관 요약", content: "콘텐츠 및 사진 취향", creation: "생성 작업량", pipeline: "전개 및 연속성", bank: "기존 NPC", A: "프로필", B: "대화", C: "둘 다" })[value] || value.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ");
 function concise(v) {
   if (v === undefined)
-    return "Not configured";
+    return "설정 안 됨";
   if (typeof v === "boolean")
-    return v ? "Yes" : "No";
+    return v ? "예" : "아니요";
   if (typeof v !== "object")
     return friendly(String(v));
   if (Array.isArray(v))
-    return v.length ? v.map((x) => typeof x === "object" ? x.label || concise(x) : THEME_GROUPS.find((g) => g.id === x)?.label || friendly(String(x))).join(", ") : "None";
+    return v.length ? v.map((x) => typeof x === "object" ? x.label || concise(x) : THEME_GROUPS.find((g) => g.id === x)?.label || friendly(String(x))).join(", ") : "없음";
   return Object.entries(v).filter(([k]) => k !== "version").map(([k, value]) => friendly(k) + ": " + concise(value)).join(" · ");
 }
 function differences(before, after) {
@@ -24669,19 +24670,19 @@ function differences(before, after) {
     if (JSON.stringify(before[k]) === JSON.stringify(after[k]))
       continue;
     const item = el("details");
-    item.append(el("summary", "", friendly(k)), el("p", "lp-copy", "Before: " + concise(before[k])), el("p", "lp-copy", "Recommended: " + concise(after[k])));
+    item.append(el("summary", "", friendly(k)), el("p", "lp-copy", "변경 전: " + concise(before[k])), el("p", "lp-copy", "추천: " + concise(after[k])));
     box.append(item);
   }
   return box;
 }
 function review(h, d, draft) {
   const box = el("section", "lp-stack lumistry-setup-review");
-  box.append(el("h1", "lp-title", "Review your experience"), el("p", "lp-copy", "Choose which groups to apply. Unselected groups and skipped settings stay as they are. Existing people and history remain intact."));
+  box.append(el("h1", "lp-title", "내 경험 검토"), el("p", "lp-copy", "적용할 그룹을 선택하세요. 선택하지 않은 그룹과 건너뛴 설정은 그대로 유지됩니다. 기존 인물과 기록도 그대로 남습니다."));
   let result;
   try {
     result = recommendSetup(d, h.ui.setupQuick ? { ...draft, answers: quickSetupAnswers(draft.answers) } : draft);
   } catch (error) {
-    box.append(el("p", "lumistry-error", String(error)), act3("Back to questions", () => {
+    box.append(el("p", "lumistry-error", String(error)), act3("질문으로 돌아가기", () => {
       draft.step = 0;
       h.render();
     }));
@@ -24701,27 +24702,27 @@ function review(h, d, draft) {
     for (const reason of r.reasons)
       card.append(el("p", "lp-copy", reason));
     if (!r.changed)
-      card.append(el("p", "lp-copy", "No changes recommended."));
+      card.append(el("p", "lp-copy", "추천하는 변경 사항이 없습니다."));
     if (draft.baseline[r.group] !== JSON.stringify(setupGroupState(d, r.group))) {
-      card.append(el("p", "lumistry-error", "Saved values changed since setup began. Refresh and review this group before applying."), differences(JSON.parse(draft.baseline[r.group]), setupGroupState(d, r.group)));
+      card.append(el("p", "lumistry-error", "설정을 시작한 이후 저장된 값이 바뀌었습니다. 적용하기 전에 새로고침하고 이 그룹을 다시 검토하세요."), differences(JSON.parse(draft.baseline[r.group]), setupGroupState(d, r.group)));
     }
     card.append(differences(r.before, r.after));
     box.append(card);
   }
   for (const conflict of result.conflicts)
     box.append(el("p", "lumistry-error", conflict));
-  const apply = act3("Apply selected recommendations", () => h.action("setup_apply", { draft, expectedRevision: draft.revision, groups: h.ui.setupGroups, ...h.ui.setupQuick ? { quick: true } : {} }), true);
+  const apply = act3("선택한 추천 적용", () => h.action("setup_apply", { draft, expectedRevision: draft.revision, groups: h.ui.setupGroups, ...h.ui.setupQuick ? { quick: true } : {} }), true);
   apply.disabled = h.ui.busy;
-  box.append(apply, act3("Refresh recommendations", () => h.action("setup_refresh", { draft, expectedRevision: draft.revision })), act3("Back to questions", () => {
+  box.append(apply, act3("추천 새로고침", () => h.action("setup_refresh", { draft, expectedRevision: draft.revision })), act3("질문으로 돌아가기", () => {
     draft.step = 0;
     h.ui.setupGroups = undefined;
     h.render();
-  }), text6("Name this reusable setup", h.ui.setupName || "", (v) => h.ui.setupName = v), act3("Save as reusable preset", () => h.action("setup_preset_save", { name: h.ui.setupName, answers: h.ui.setupQuick ? quickSetupAnswers(draft.answers) : draft.answers })), el("p", "lp-copy", "Saved presets carry your experience choices, not Persona identity, conversations or accepted world facts. Review world choices each time."));
+  }), text6("이 설정의 이름 (재사용용)", h.ui.setupName || "", (v) => h.ui.setupName = v), act3("재사용 프리셋으로 저장", () => h.action("setup_preset_save", { name: h.ui.setupName, answers: h.ui.setupQuick ? quickSetupAnswers(draft.answers) : draft.answers })), el("p", "lp-copy", "저장된 프리셋에는 경험 선택만 담기며 페르소나 신원, 대화, 승인된 세계관 사실은 포함되지 않습니다. 세계관 선택은 매번 검토하세요."));
   return box;
 }
 function renderGuidedSetup(h, d) {
   const draft = h.ui.setup ||= structuredClone(d.setupDraft || makeSetupDraft(d)), box = el("section", "lp-stack lumistry-guided-setup");
-  box.append(act3("Settings dashboard", () => {
+  box.append(act3("설정 대시보드", () => {
     h.action("setup_save", { draft, expectedRevision: draft.revision });
     h.ui.settingsPage = "home";
     h.render();
@@ -24735,14 +24736,14 @@ function renderGuidedSetup(h, d) {
     return box;
   }
   if (h.ui.setupQuick) {
-    box.append(el("h1", "lp-title", "Quick setup · eight optional choices"), facts(h, d), el("p", "", "Skip any choice to keep your current settings. Detailed controls remain available."));
+    box.append(el("h1", "lp-title", "빠른 설정 · 선택 항목 8개"), facts(h, d), el("p", "", "건너뛴 항목은 현재 설정이 유지됩니다. 상세 설정은 언제든 사용할 수 있어요."));
     for (const [i, q] of SETUP_QUESTIONS.filter((q) => QUICK_SETUP_IDS.includes(q.id)).entries())
       box.append(question(h, d, draft, q, i + 1));
-    box.append(act3("Review recommendations", () => {
+    box.append(act3("추천 검토", () => {
       draft.step = 6;
       h.action("setup_save", { draft, expectedRevision: draft.revision });
       h.render();
-    }), act3("Use full setup", () => {
+    }), act3("전체 설정 사용", () => {
       h.ui.setupQuick = false;
       delete draft.view;
       draft.step = 0;
@@ -24750,14 +24751,14 @@ function renderGuidedSetup(h, d) {
     }));
     return box;
   }
-  box.append(el("h1", "lp-title", `Step ${draft.step + 1} of 6 · ${SETUP_SECTIONS[draft.step]}`));
+  box.append(el("h1", "lp-title", `6단계 중 ${draft.step + 1}단계 · ${SETUP_SECTIONS[draft.step]}`));
   const progress = el("progress");
   progress.max = 6;
   progress.value = draft.step + 1;
-  progress.setAttribute("aria-label", "Setup progress");
+  progress.setAttribute("aria-label", "설정 진행률");
   box.append(progress);
   const nav = el("nav", "lumistry-setup-steps");
-  nav.setAttribute("aria-label", "Setup sections");
+  nav.setAttribute("aria-label", "설정 섹션");
   for (const [i, name] of SETUP_SECTIONS.entries()) {
     const b = act3(name, () => {
       draft.step = i;
@@ -24772,32 +24773,32 @@ function renderGuidedSetup(h, d) {
   for (const q of SETUP_QUESTIONS.filter((q) => q.section === draft.step))
     box.append(question(h, d, draft, q));
   if (draft.step === 3) {
-    box.append(text6("Additional boundaries (optional)", String(draft.answers.boundaries || ""), (v) => draft.answers.boundaries = v, true));
-    const photoGroupsBox = groups("Separate photo groups", Array.isArray(draft.answers.photoGroups) ? draft.answers.photoGroups : [], (v) => draft.answers.photoGroups = v);
+    box.append(text6("추가 경계 (선택)", String(draft.answers.boundaries || ""), (v) => draft.answers.boundaries = v, true));
+    const photoGroupsBox = groups("사진 전용 그룹", Array.isArray(draft.answers.photoGroups) ? draft.answers.photoGroups : [], (v) => draft.answers.photoGroups = v);
     photoGroupsBox.hidden = draft.answers.photoMode !== "separate";
     const photos = el("details");
-    photos.append(el("summary", "", "Photo preferences (optional)"), select3("Photo explicitness", String(draft.answers.photoLevel || ""), [["", "Keep existing photo settings"], ["ordinary", "Ordinary nonsexual photos"], ["suggestive", "Suggestive when appropriate"], ["explicit", "Explicit when appropriate"]], (v) => {
+    photos.append(el("summary", "", "사진 취향 (선택)"), select3("사진 노출 수위", String(draft.answers.photoLevel || ""), [["", "기존 사진 설정 유지"], ["ordinary", "일반 비성적 사진"], ["suggestive", "적절할 때 암시적"], ["explicit", "적절할 때 노골적"]], (v) => {
       if (v)
         draft.answers.photoLevel = v;
       else
         delete draft.answers.photoLevel;
-    }), select3("Photo themes", String(draft.answers.photoMode || ""), [["", "Keep current"], ["text", "Use permitted writing groups"], ["separate", "Choose separate groups"]], (v) => {
+    }), select3("사진 주제", String(draft.answers.photoMode || ""), [["", "현재 유지"], ["text", "허용된 글쓰기 그룹 사용"], ["separate", "별도 그룹 선택"]], (v) => {
       if (v)
         draft.answers.photoMode = v;
       else
         delete draft.answers.photoMode;
       photoGroupsBox.hidden = v !== "separate";
-    }), photoGroupsBox, text6("Photo-specific boundaries", String(draft.answers.photoBoundaries || ""), (v) => draft.answers.photoBoundaries = v, true));
-    box.append(photos, select3("World vocabulary availability", String(draft.answers.vocabulary || ""), [["", "Keep current"], ["automatic", "Automatically available when compatible"], ["custom", "Keep individual custom choices"]], (v) => {
+    }), photoGroupsBox, text6("사진 전용 경계", String(draft.answers.photoBoundaries || ""), (v) => draft.answers.photoBoundaries = v, true));
+    box.append(photos, select3("세계관 용어 사용 가능 범위", String(draft.answers.vocabulary || ""), [["", "현재 유지"], ["automatic", "호환되면 자동으로 사용"], ["custom", "개별 직접 선택 유지"]], (v) => {
       if (v)
         draft.answers.vocabulary = v;
       else
         delete draft.answers.vocabulary;
-    }), el("p", "lp-copy", "You do not need to select 451 terms. Availability does not assign personal interests."));
+    }), el("p", "lp-copy", "451개 용어를 일일이 고를 필요는 없습니다. 사용 가능 범위를 정해도 개인 관심사가 부여되지는 않습니다."));
   }
   const actions = el("div", "lumistry-actions");
   if (draft.step > 0)
-    actions.append(act3("Back", () => {
+    actions.append(act3("뒤로", () => {
       draft.step--;
       h.action("setup_save", { draft, expectedRevision: draft.revision });
       h.render();
@@ -24826,7 +24827,7 @@ function renderGuidedSetup(h, d) {
     h.action("setup_save", { draft, expectedRevision: draft.revision });
     h.render();
   };
-  actions.append(act3("Skip section", () => advance(true)), act3(draft.step === 5 ? "Review recommendations" : "Save & next", () => advance(), true));
+  actions.append(act3("섹션 건너뛰기", () => advance(true)), act3(draft.step === 5 ? "추천 검토" : "저장 후 다음", () => advance(), true));
   for (const b of actions.querySelectorAll("button"))
     b.disabled = h.ui.busy;
   box.append(actions);
@@ -24854,8 +24855,8 @@ function renderSettingsDashboard(h, d, parts) {
     h.render();
   };
   if (page === "home") {
-    box.append(el("h1", "lp-title", "Advanced settings"), el("p", "lp-copy", `${d.generationSettings.experience?.tone || "Balanced"} tone · ${d.populationWorld?.kind || "Current"} setting · ${d.worldGuide?.species.length || 0} reviewed species · ${d.generationSettings.creation?.readyTarget || 5} profiles ready target`), act3(d.setupApplied ? "Edit my setup" : d.setupDraft ? "Resume guided setup" : "Guided setup · optional", () => start(h, d, d.setupApplied ? 0 : undefined), true), el("p", "lp-copy", "Optional tools. Your everyday choices are in Me."));
-    const destinations = [["experience", "My experience", "Tone, conversation variety, adult themes and development"], ["world", "World & people", "Setting, species, appearance and occupations"], ["discovery", "Discovery & performance", "Filters, ready profiles, batching and concurrency"], ["app", "App & integrations", "Theme and optional NPC Bank participation"], ["connection", "Connection", "App connection override and authoring controls"]];
+    box.append(el("h1", "lp-title", "고급 설정"), el("p", "lp-copy", `${d.generationSettings.experience?.tone || "균형"} 톤 · ${d.populationWorld?.kind || "현재"} 배경 · 검토된 종족 ${d.worldGuide?.species.length || 0}개 · 준비할 프로필 목표 ${d.generationSettings.creation?.readyTarget || 5}개`), act3(d.setupApplied ? "내 설정 수정" : d.setupDraft ? "안내 설정 이어서 하기" : "안내 설정 · 선택", () => start(h, d, d.setupApplied ? 0 : undefined), true), el("p", "lp-copy", "선택 도구입니다. 평소에 쓰는 설정은 ‘나’에 있어요."));
+    const destinations = [["experience", "내 경험", "톤, 대화 다양성, 성인 주제, 전개"], ["world", "세계관 및 인물", "배경, 종족, 외형, 직업"], ["discovery", "탐색 및 성능", "필터, 준비된 프로필, 일괄 처리, 동시 실행"], ["app", "앱 및 연동", "테마와 선택적 NPC 뱅크 참여"], ["connection", "연결", "앱 연결 지정 및 작성 설정"]];
     const grid = el("div", "lumistry-settings-grid");
     for (const [id, title, description] of destinations) {
       const card = act3("", () => go(id));
@@ -24863,40 +24864,40 @@ function renderSettingsDashboard(h, d, parts) {
       card.append(el("strong", "", title), el("span", "lp-copy", description));
       grid.append(card);
     }
-    box.append(grid, act3("My interests", () => {
+    box.append(grid, act3("내 관심사", () => {
       h.ui.tab = "self";
       h.ui.selfPage = "interests";
       h.render();
-    }), act3("My profile", () => {
+    }), act3("내 프로필", () => {
       h.ui.tab = "self";
       h.render();
-    }), act3("Saved setups", () => {
+    }), act3("저장된 설정", () => {
       go("presets");
       h.action("setup_presets_list");
-    }), act3("Technical controls & archives", () => go("technical")));
+    }), act3("기술 설정 및 보관함", () => go("technical")));
     return box;
   }
-  box.append(act3("Settings dashboard", () => go("home")));
+  box.append(act3("설정 대시보드", () => go("home")));
   if (page === "presets") {
-    box.append(el("h1", "lp-title", "Saved setups"), el("p", "lp-copy", "Loading replaces the questionnaire draft for review, not active settings."), act3("Refresh saved setups", () => h.action("setup_presets_list")));
+    box.append(el("h1", "lp-title", "저장된 설정"), el("p", "lp-copy", "불러오면 현재 적용 중인 설정이 아니라 검토용 설문 초안이 교체됩니다."), act3("저장된 설정 새로고침", () => h.action("setup_presets_list")));
     for (const p of h.ui.setupPresets || []) {
       const card = el("section", "lp-card lp-stack");
-      card.append(el("h2", "lp-title", p.name), el("p", "lp-copy", p.updatedAt), act3("Load for review", () => h.action("setup_preset_load", { presetId: p.id, revision: p.revision })), act3("Update from current setup", () => h.action("setup_preset_save", { presetId: p.id, revision: p.revision, name: p.name, answers: (h.ui.setup || d.setupDraft || makeSetupDraft(d)).answers })));
+      card.append(el("h2", "lp-title", p.name), el("p", "lp-copy", p.updatedAt), act3("검토용으로 불러오기", () => h.action("setup_preset_load", { presetId: p.id, revision: p.revision })), act3("현재 설정으로 업데이트", () => h.action("setup_preset_save", { presetId: p.id, revision: p.revision, name: p.name, answers: (h.ui.setup || d.setupDraft || makeSetupDraft(d)).answers })));
       if (h.ui.setupDeleteId === p.id)
-        card.append(act3("Confirm delete setup", () => h.action("setup_preset_delete", { presetId: p.id, revision: p.revision })), act3("Keep setup", () => {
+        card.append(act3("설정 삭제 확인", () => h.action("setup_preset_delete", { presetId: p.id, revision: p.revision })), act3("설정 유지", () => {
           h.ui.setupDeleteId = undefined;
           h.render();
         }));
       else
-        card.append(act3("Delete setup", () => {
+        card.append(act3("설정 삭제", () => {
           h.ui.setupDeleteId = p.id;
           h.render();
         }));
       box.append(card);
     }
     if (!h.ui.setupPresets?.length)
-      box.append(el("p", "lp-copy", "No saved setups loaded. Save a named preset from the setup review."));
-    box.append(act3("Open setup review", () => start(h, d, 6)));
+      box.append(el("p", "lp-copy", "불러온 저장 설정이 없습니다. 설정 검토 화면에서 이름을 붙여 프리셋으로 저장하세요."));
+    box.append(act3("설정 검토 열기", () => start(h, d, 6)));
     return box;
   }
   if (page === "connection") {
@@ -24904,7 +24905,7 @@ function renderSettingsDashboard(h, d, parts) {
     return box;
   }
   if (page === "technical") {
-    box.append(el("h1", "lp-title", "Technical controls & archives"));
+    box.append(el("h1", "lp-title", "기술 설정 및 보관함"));
     if (parts.tools)
       box.append(unpack(parts.tools));
     return box;
@@ -24915,30 +24916,30 @@ function renderSettingsDashboard(h, d, parts) {
   h.ui.directBaseline = { group, signature: h.ui.settingsBaselines[group] };
   const generation = h.ui.generationDraft;
   if (page === "experience") {
-    box.append(el("h1", "lp-title", "My experience"), connectionOverrideControls(h), unpack(parts.personality));
+    box.append(el("h1", "lp-title", "내 경험"), connectionOverrideControls(h), unpack(parts.personality));
     h.ui.contentDraft ||= structuredClone(d.experiencePreferences || defaultExperiencePreferences());
     if (!d.experiencePreferences)
-      box.append(el("p", "lp-copy", "Adult-content preferences are not configured yet. Changing a control adopts these preferences; untouched controls keep the existing behaviour."));
+      box.append(el("p", "lp-copy", "성인 콘텐츠 취향이 아직 설정되지 않았습니다. 항목을 바꾸면 이 취향이 적용되며, 건드리지 않은 항목은 기존 동작을 유지합니다."));
     box.append(experiencePreferencesEditor(h.ui.contentDraft, (p) => {
       h.ui.contentDraft = p;
       h.ui.contentEdited = true;
-    }), unpack(parts.pipeline), act3("Adjust with guided setup", () => start(h, d, 3)));
+    }), unpack(parts.pipeline), act3("안내 설정으로 조정", () => start(h, d, 3)));
   } else if (page === "world") {
-    box.append(el("h1", "lp-title", "World & people"), parts.world, unpack(parts.people), act3("Adjust with guided setup", () => start(h, d, 1)));
+    box.append(el("h1", "lp-title", "세계관 및 인물"), parts.world, unpack(parts.people), act3("안내 설정으로 조정", () => start(h, d, 1)));
   } else if (page === "discovery") {
-    box.append(el("h1", "lp-title", "Discovery & performance"), act3("Edit discovery filters", () => {
+    box.append(el("h1", "lp-title", "탐색 및 성능"), act3("탐색 필터 수정", () => {
       h.ui.tab = "filters";
       h.render();
-    }), parts.discovery, act3("Adjust with guided setup", () => start(h, d, 0)));
+    }), parts.discovery, act3("안내 설정으로 조정", () => start(h, d, 0)));
   } else if (page === "app") {
-    box.append(el("h1", "lp-title", "App & integrations"), parts.appearance, unpack(parts.bank), act3("Adjust with guided setup", () => start(h, d, 5)));
+    box.append(el("h1", "lp-title", "앱 및 연동"), parts.appearance, unpack(parts.bank), act3("안내 설정으로 조정", () => start(h, d, 5)));
   }
-  attachSettingsSaveBar(h, box, d, group, { experience: "Save experience", world: "Save world & people", discovery: "Save discovery performance", app: "Save app & integrations" }[group], () => {
+  attachSettingsSaveBar(h, box, d, group, { experience: "경험 저장", world: "세계관 및 인물 저장", discovery: "탐색 성능 저장", app: "앱 및 연동 저장" }[group], () => {
     acknowledgeSetupSettings(h.ui, d, [group], true);
     h.render();
   });
   if (h.ui.setup)
-    box.append(act3("Back to my setup", () => {
+    box.append(act3("내 설정으로 돌아가기", () => {
       h.ui.settingsPage = "setup";
       h.render();
     }));
@@ -24947,14 +24948,14 @@ function renderSettingsDashboard(h, d, parts) {
 
 // src/frontend/apps/lumistry-adult-preferences.ts
 function browser(label, rows, selected, build) {
-  const box = el("div", "lp-stack lumistry-catalog-browser"), search = el("input", "lp-input"), category = el("select", "lp-select"), only = el("input"), results = el("div", "lp-stack"), count = el("p", "lp-copy"), more = button("Show more results", "lp-button"), browse = button("Browse all " + label, "lp-button");
+  const box = el("div", "lp-stack lumistry-catalog-browser"), search = el("input", "lp-input"), category = el("select", "lp-select"), only = el("input"), results = el("div", "lp-stack"), count = el("p", "lp-copy"), more = button("결과 더 보기", "lp-button"), browse = button(label + " 전체 둘러보기", "lp-button");
   let limit = 20;
   only.checked = true;
   search.type = "search";
-  search.placeholder = "Search " + label;
-  search.setAttribute("aria-label", "Search " + label);
-  category.setAttribute("aria-label", label + " category");
-  const all = el("option", "", "All categories");
+  search.placeholder = label + " 검색";
+  search.setAttribute("aria-label", label + " 검색");
+  category.setAttribute("aria-label", label + " 카테고리");
+  const all = el("option", "", "모든 카테고리");
   all.value = "";
   category.append(all);
   for (const g of [...new Set(rows.map((r) => r.group))]) {
@@ -24964,13 +24965,13 @@ function browser(label, rows, selected, build) {
   }
   only.type = "checkbox";
   const selectedLabel = el("label", "lp-row");
-  selectedLabel.append(only, el("span", "", "Show recorded selections only"));
+  selectedLabel.append(only, el("span", "", "기록된 선택만 보기"));
   const refresh = () => {
     const q = search.value.toLowerCase(), matches = rows.filter((r) => (!category.value || category.value === r.group) && (!only.checked || selected(r.id)) && [r.id, r.label, r.description].some((s) => s.toLowerCase().includes(q)));
-    count.textContent = `${matches.length} matching ${label} · ${rows.filter((r) => selected(r.id)).length} recorded`;
+    count.textContent = `${label} ${matches.length}개 일치 · ${rows.filter((r) => selected(r.id)).length}개 기록됨`;
     results.replaceChildren(...matches.slice(0, limit).map((row) => build(row, refresh)));
     if (!matches.length)
-      results.append(el("p", "lp-copy", only.checked ? "Nothing recorded here matches. Search or browse to add a choice." : "No choices match this search."));
+      results.append(el("p", "lp-copy", only.checked ? "일치하는 기록이 없습니다. 검색하거나 둘러보며 항목을 추가하세요." : "검색과 일치하는 항목이 없습니다."));
     more.hidden = matches.length <= limit;
     browse.hidden = !only.checked;
   };
@@ -25001,9 +25002,9 @@ var termRows = () => cachedTermRows ||= ADULT_PREFERENCES.map((t) => ({ id: t.id
 function worldPreferenceVocabulary(world, ids, change, availability) {
   const box = el("details");
   box.dataset.lumistryDetail = "world-adult-vocabulary";
-  box.append(el("summary", "", "Adult preference vocabulary"), el("p", "lp-copy", "Enabling vocabulary only makes it available in relevant private controls. It never assigns an interest, anatomy, consent or public disclosure. Universe/species examples are suggestions, not facts. Review trait-dependent or fictional-only themes individually."));
+  box.append(el("summary", "", "성인 취향 용어"), el("p", "lp-copy", "용어를 켜면 관련된 비공개 설정에서 선택할 수 있게 될 뿐이며, 관심사, 신체 특징, 동의, 공개 여부를 정해 주지는 않습니다. 세계관/종족 예시는 제안일 뿐 사실이 아닙니다. 특성에 따라 달라지거나 허구 전용인 주제는 하나씩 검토하세요."));
   const enabled = new Set(ids);
-  const picker = browser("preference terms", termRows(), (id) => enabled.has(id), (row, refresh) => {
+  const picker = browser("취향 용어", termRows(), (id) => enabled.has(id), (row, refresh) => {
     const term = ADULT_PREFERENCE_BY_ID.get(row.id), card = el("div", "lp-stack lumistry-catalog-record"), label = el("label", "lp-row"), check = el("input");
     check.type = "checkbox";
     check.checked = enabled.has(row.id);
@@ -25020,19 +25021,19 @@ function worldPreferenceVocabulary(world, ids, change, availability) {
     label.append(check, el("span", "", row.label));
     const info = el("details");
     info.dataset.lumistryDetail = "preference-info-" + row.id;
-    info.append(el("summary", "", "About this choice"), el("p", "lp-copy", row.description));
+    info.append(el("summary", "", "이 항목에 대해"), el("p", "lp-copy", row.description));
     card.append(label, info);
     if (!supported)
-      info.append(el("p", "lp-copy", "Needs reviewed support: " + term.requiredCapabilities.join(", ") + ". Existing selections are kept until you change them."));
+      info.append(el("p", "lp-copy", "검토된 지원이 필요합니다: " + term.requiredCapabilities.join(", ") + ". 기존 선택은 변경하기 전까지 유지됩니다."));
     if (term.traitConfirmation)
-      info.append(el("p", "lp-muted", "Relevant individual traits/lore must be independently established."));
+      info.append(el("p", "lp-muted", "관련된 개별 특성/설정이 별도로 확립되어 있어야 합니다."));
     if (term.fictionOnly)
-      info.append(el("p", "lp-muted", "Negotiated fictional theme only; actual refusal and boundaries prevail."));
+      info.append(el("p", "lp-muted", "합의된 허구 주제에 한하며, 실제 거절과 경계가 우선합니다."));
     return card;
   });
   const mode = el("select", "lp-select");
-  mode.setAttribute("aria-label", "World vocabulary availability");
-  for (const [value, label] of [["custom", "Custom choices"], ["automatic", "Automatically available when compatible"]]) {
+  mode.setAttribute("aria-label", "세계관 용어 사용 가능 범위");
+  for (const [value, label] of [["custom", "직접 선택"], ["automatic", "호환되면 자동으로 사용"]]) {
     const o = el("option", "", label);
     o.value = value;
     mode.append(o);
@@ -25043,13 +25044,13 @@ function worldPreferenceVocabulary(world, ids, change, availability) {
     availability?.change(mode.value);
     picker.hidden = mode.value === "automatic";
   });
-  const label = el("label", "lp-label", "World vocabulary availability");
+  const label = el("label", "lp-label", "세계관 용어 사용 가능 범위");
   label.append(mode);
-  box.append(label, el("p", "lp-copy", "Automatic availability requires no individual selection and grants no personal interest. Custom choices are retained when switching modes."));
+  box.append(label, el("p", "lp-copy", "자동으로 사용하면 개별 선택이 필요 없으며 개인 관심사가 부여되지도 않습니다. 모드를 바꿔도 직접 선택한 항목은 유지됩니다."));
   const packs = el("details");
-  packs.append(el("summary", "", "Add a broad group to custom choices"));
+  packs.append(el("summary", "", "넓은 그룹을 직접 선택에 추가"));
   for (const g of THEME_GROUPS) {
-    const b = button("Add " + g.label, "lp-button");
+    const b = button(g.label + " 추가", "lp-button");
     b.addEventListener("click", () => {
       for (const t of ADULT_PREFERENCES)
         if (termGroup(t) === g.id && preferenceEligible(t, world))
@@ -25067,10 +25068,10 @@ function worldPreferenceVocabulary(world, ids, change, availability) {
 }
 function adultPreferencesEditor(p, world) {
   const box = el("details");
-  box.append(el("summary", "", "Adult interests & species attraction · private"), el("p", "lp-copy", "Record individual preferences here, separately from public profile fields and discovery filters. Interested / for now / not interested / unknown / private are personal states, not consent to a scene. No interests or species attractions are selected automatically. Keeping something as an in-character secret does not imply interest. Relevant records may be sent to your model/provider as private context; withheld entries must not be disclosed in-character."));
+  box.append(el("summary", "", "성인 관심사 및 종족 끌림 · 비공개"), el("p", "lp-copy", "공개 프로필 항목이나 탐색 필터와 별도로 개인 취향을 여기에 기록하세요. 관심 있음 / 지금은 / 관심 없음 / 모름 / 비공개는 개인적인 상태일 뿐, 특정 장면에 대한 동의가 아닙니다. 관심사나 종족 끌림은 자동으로 선택되지 않습니다. 캐릭터 내 비밀로 두는 것은 관심이 있다는 뜻이 아닙니다. 관련 기록은 비공개 컨텍스트로 모델/제공자에게 전송될 수 있으며, 공개하지 않기로 한 항목은 캐릭터 내에서 밝혀서는 안 됩니다."));
   let prefs = p.adultPreferences ? structuredClone(p.adultPreferences) : { version: 1, terms: {}, species: {} };
   const build = (kind) => (row, refresh) => {
-    const card = el("div", "lp-stack lumistry-catalog-record"), label = el("label", "lp-label", row.label), select = el("select", "lp-select"), none = el("option", "", "Not recorded");
+    const card = el("div", "lp-stack lumistry-catalog-record"), label = el("label", "lp-label", row.label), select = el("select", "lp-select"), none = el("option", "", "기록 안 함");
     none.value = "";
     select.append(none);
     for (const [value, name] of ADULT_PREFERENCE_STATES) {
@@ -25079,7 +25080,7 @@ function adultPreferencesEditor(p, world) {
       select.append(o);
     }
     select.value = prefs[kind][row.id] || "";
-    select.setAttribute("aria-label", row.label + " private preference");
+    select.setAttribute("aria-label", row.label + " 비공개 취향");
     select.addEventListener("change", () => {
       if (select.value)
         prefs[kind][row.id] = select.value;
@@ -25095,9 +25096,9 @@ function adultPreferencesEditor(p, world) {
     card.append(label, info);
     const term = kind === "terms" ? ADULT_PREFERENCE_BY_ID.get(row.id) : undefined;
     if (term && !preferenceEligible(term, world))
-      info.append(el("p", "lp-copy", "The current world does not establish all required capabilities. This saved preference does not create them."));
+      info.append(el("p", "lp-copy", "현재 세계관에는 필요한 요소가 모두 갖춰져 있지 않습니다. 저장된 취향이 이를 만들어 주지는 않습니다."));
     if (term?.traitConfirmation)
-      info.append(el("p", "lp-muted", "Requires confirmation of the relevant participants’ actual traits/lore."));
+      info.append(el("p", "lp-muted", "관련 참여자의 실제 특성/설정을 확인해야 합니다."));
     return card;
   };
   let built = false;
@@ -25105,17 +25106,17 @@ function adultPreferencesEditor(p, world) {
     if (!box.open || built)
       return;
     built = true;
-    box.append(browser("private interests", termRows(), (id) => !!prefs.terms[id], build("terms")));
+    box.append(browser("비공개 관심사", termRows(), (id) => !!prefs.terms[id], build("terms")));
     const species = el("details");
-    species.append(el("summary", "", "Species attraction · 290 templates"), el("p", "lp-copy", "Attraction to a species is distinct from a kink, from their actual anatomy, and from that person’s attraction or willingness."));
-    species.append(browser("species attraction", SPECIES_CATALOG.map((s) => ({ id: s.id, label: s.label, group: s.group || s.family, description: "Individual attraction choice only; no preferences are inferred for members of this species." })), (id) => !!prefs.species[id], build("species")));
+    species.append(el("summary", "", "종족 끌림 · 템플릿 290개"), el("p", "lp-copy", "특정 종족에 대한 끌림은 취향(킹크)이나 실제 신체 특징, 그 사람의 끌림이나 의향과는 별개입니다."));
+    species.append(browser("종족 끌림", SPECIES_CATALOG.map((s) => ({ id: s.id, label: s.label, group: s.group || s.family, description: "개인의 끌림 선택일 뿐이며, 이 종족 구성원의 취향을 추정하지 않습니다." })), (id) => !!prefs.species[id], build("species")));
     box.append(species);
     const known = new Set(ADULT_PREFERENCES.map((t) => t.id)), knownSpecies = new Set(SPECIES_CATALOG.map((s) => s.id));
     for (const kind of ["terms", "species"])
       for (const id of Object.keys(prefs[kind]))
         if (!(kind === "terms" ? known : knownSpecies).has(id)) {
           const label = ADULT_PREFERENCE_BY_ID.get(id)?.label || id;
-          box.append(el("p", "lp-copy", "Retained saved reference: " + label + " · " + prefs[kind][id]));
+          box.append(el("p", "lp-copy", "유지된 저장 참조: " + label + " · " + prefs[kind][id]));
         }
   };
   box.addEventListener("toggle", materialize);
@@ -25148,11 +25149,11 @@ function worldGuideEditor(h, world) {
   const d = h.state.lumistry[h.state.pocketPersonaActorId], guide = h.ui.worldGuideDraft ||= normalizeWorldGuide(d.worldGuide) || emptyWorldGuide(), box = el("section", "lp-stack lumistry-world-guide");
   const summary = el("details");
   summary.dataset.lumistryDetail = "world-summary";
-  summary.append(el("summary", "", "World summary"), input("Accepted world summary", h.ui.worldContextDraft ?? d.worldContext, (v) => h.ui.worldContextDraft = v, true));
+  summary.append(el("summary", "", "세계관 요약"), input("승인된 세계관 요약", h.ui.worldContextDraft ?? d.worldContext, (v) => h.ui.worldContextDraft = v, true));
   box.append(summary);
   const select = el("select", "lp-select");
-  select.setAttribute("aria-label", "Setting preset");
-  select.append(el("option", "", "Choose a setting preset"));
+  select.setAttribute("aria-label", "배경 프리셋");
+  select.append(el("option", "", "배경 프리셋 선택"));
   for (const p of WORLD_PRESETS) {
     const option = el("option", "", p.label);
     option.value = p.id;
@@ -25160,20 +25161,20 @@ function worldGuideEditor(h, world) {
   }
   const presets = el("details");
   presets.dataset.lumistryDetail = "world-presets";
-  presets.append(el("summary", "", "Start from a setting preset"));
-  presets.append(select, action2("Apply preset to draft", () => {
+  presets.append(el("summary", "", "배경 프리셋으로 시작"));
+  presets.append(select, action2("프리셋을 초안에 적용", () => {
     const p = presetWorld(select.value);
     if (!p)
       return;
     h.ui.populationWorldDraft = p.world;
     h.ui.worldGuideDraft = p.guide;
-    h.ui.worldContextDraft ||= p.world.kind + " setting: " + WORLD_PRESETS.find((v) => v.id === select.value).label;
+    h.ui.worldContextDraft ||= p.world.kind + " 배경: " + WORLD_PRESETS.find((v) => v.id === select.value).label;
     h.render();
-  }), el("p", "lp-copy", "Presets are editable choices, not facts inferred from your story. They change this settings draft only. Save world & people to apply."));
+  }), el("p", "lp-copy", "프리셋은 수정할 수 있는 선택지일 뿐, 스토리에서 추론한 사실이 아닙니다. 이 설정 초안만 바뀌며, 적용하려면 ‘세계관 및 인물 저장’을 누르세요."));
   box.append(presets);
   const modes = el("select", "lp-select"), discovery = speciesDiscovery(guide);
-  modes.setAttribute("aria-label", "Species discovery mode");
-  for (const [value, label] of [["strict_reviewed", "Strict · reviewed palette only"], ["lore_adaptive", "Lore-adaptive · review source-backed additions"], ["creative_discovery_opt_in", "Creative discovery · invented candidates require approval"]]) {
+  modes.setAttribute("aria-label", "종족 탐색 모드");
+  for (const [value, label] of [["strict_reviewed", "엄격 · 검토된 목록만"], ["lore_adaptive", "설정 적응형 · 출처가 있는 추가분 검토"], ["creative_discovery_opt_in", "창의적 탐색 · 새로 만든 후보는 승인 필요"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = discovery.mode === value;
@@ -25185,18 +25186,18 @@ function worldGuideEditor(h, world) {
   });
   const species = el("details", "lumistry-species-palette");
   species.dataset.lumistryDetail = "species-palette";
-  species.append(el("summary", "", `Species palette · ${guide.species.length} selected`), el("p", "lp-copy", "Choose which adult sentient species live here. Anatomy and skin, fur or scales guide new characters and their photos. Saved people keep their identity."));
+  species.append(el("summary", "", `종족 목록 · ${guide.species.length}개 선택됨`), el("p", "lp-copy", "이곳에 사는 성인 지성 종족을 고르세요. 신체 구조와 피부, 털, 비늘 설정은 새 캐릭터와 사진의 기준이 됩니다. 저장된 인물의 정체성은 유지됩니다."));
   const generation = el("details");
   generation.dataset.lumistryDetail = "species-generation";
-  generation.append(el("summary", "", "How new species are chosen"), el("label", "lp-label", "Species discovery"), modes, el("p", "lp-copy", "Lore-adaptive uses reviewed story evidence. Strict uses the selected palette only. Creative discovery can propose an original species for your approval. Nothing starts until Find more."));
+  generation.append(el("summary", "", "새 종족을 고르는 방식"), el("label", "lp-label", "종족 탐색"), modes, el("p", "lp-copy", "설정 적응형은 검토된 스토리 근거를 사용합니다. 엄격 모드는 선택한 목록만 사용합니다. 창의적 탐색은 승인을 받아 새로운 종족을 제안할 수 있습니다. ‘더 찾기’를 누르기 전에는 아무것도 시작되지 않습니다."));
   if (discovery.mode === "creative_discovery_opt_in")
-    generation.append(input("Creative candidates (%)", String(discovery.creativePercent), (v) => guide.discovery = { ...speciesDiscovery(guide), creativePercent: Number(v) }), input("Creative species constraints for this world", discovery.constraints, (v) => guide.discovery = { ...speciesDiscovery(guide), constraints: v }, true));
+    generation.append(input("창의적 후보 비율(%)", String(discovery.creativePercent), (v) => guide.discovery = { ...speciesDiscovery(guide), creativePercent: Number(v) }), input("이 세계관의 창의적 종족 제약", discovery.constraints, (v) => guide.discovery = { ...speciesDiscovery(guide), constraints: v }, true));
   const library = el("div", "lp-stack"), search = el("input", "lp-input"), family = el("select", "lp-select"), selectedOnly = el("input");
   search.type = "search";
-  search.placeholder = "Search species";
-  search.setAttribute("aria-label", "Search species templates");
-  family.setAttribute("aria-label", "Species template group");
-  const allGroups = el("option", "", "All groups");
+  search.placeholder = "종족 검색";
+  search.setAttribute("aria-label", "종족 템플릿 검색");
+  family.setAttribute("aria-label", "종족 템플릿 그룹");
+  const allGroups = el("option", "", "모든 그룹");
   allGroups.value = "";
   family.append(allGroups);
   for (const name of [...new Set([...guide.species, ...SPECIES_CATALOG].map((s) => s.group || s.family))]) {
@@ -25207,11 +25208,11 @@ function worldGuideEditor(h, world) {
   selectedOnly.type = "checkbox";
   selectedOnly.checked = true;
   const selectedLabel = el("label", "lp-row");
-  selectedLabel.append(selectedOnly, el("span", "", "Show selected only"));
-  const count = el("p", "lp-copy"), results = el("div", "lp-stack lumistry-catalog-results"), more = action2("Show more species", () => {
+  selectedLabel.append(selectedOnly, el("span", "", "선택된 항목만 보기"));
+  const count = el("p", "lp-copy"), results = el("div", "lp-stack lumistry-catalog-results"), more = action2("종족 더 보기", () => {
     limit += 24;
     refresh();
-  }), browse = action2("Browse species library", () => {
+  }), browse = action2("종족 라이브러리 둘러보기", () => {
     selectedOnly.checked = false;
     search.value = "";
     family.value = "";
@@ -25223,9 +25224,9 @@ function worldGuideEditor(h, world) {
     results.replaceChildren();
     const entries = [...guide.species, ...SPECIES_CATALOG.filter((s) => !guide.species.some((v) => v.id === s.id))];
     const query = search.value.toLowerCase(), filtered = entries.filter((s) => (!family.value || (s.group || s.family) === family.value) && (!selectedOnly.checked || guide.species.some((v) => v.id === s.id)) && [s.label, s.id, s.appearance].some((v) => v.toLowerCase().includes(query)));
-    count.textContent = `${guide.species.length} enabled · ${filtered.length} matching templates. Up to 80 per world.`;
+    count.textContent = `${guide.species.length}개 사용 중 · 일치하는 템플릿 ${filtered.length}개. 세계관당 최대 80개.`;
     if (!filtered.length)
-      results.append(el("p", "lp-copy", selectedOnly.checked ? "No selected species match. Search or browse the library to add one." : "No species match this search."));
+      results.append(el("p", "lp-copy", selectedOnly.checked ? "일치하는 선택된 종족이 없습니다. 검색하거나 라이브러리를 둘러보며 추가하세요." : "검색과 일치하는 종족이 없습니다."));
     for (const s of filtered.slice(0, limit)) {
       const accepted = guide.species.find((v) => v.id === s.id), row = el("div", "lp-stack lumistry-catalog-record");
       row.append(toggle(s.label, !!accepted, (on) => {
@@ -25242,19 +25243,19 @@ function worldGuideEditor(h, world) {
       if (accepted) {
         const anatomy = el("details");
         anatomy.dataset.lumistryDetail = "species-anatomy-" + s.id;
-        anatomy.append(el("summary", "", "Edit anatomy · " + s.label));
-        anatomy.append(input(s.label + " anatomy", accepted.appearance, (v) => accepted.appearance = v, true), input(s.label + " minimum adult age (only from reviewed lore)", String(accepted.minAdultAge || 18), (v) => accepted.minAdultAge = Number(v)), input(s.label + " required capability keys (comma-separated; optional)", (accepted.requiredCapabilities || []).join(", "), (v) => {
+        anatomy.append(el("summary", "", "신체 구조 수정 · " + s.label));
+        anatomy.append(input(s.label + " 신체 구조", accepted.appearance, (v) => accepted.appearance = v, true), input(s.label + " 성인 최소 나이 (검토된 설정에서만)", String(accepted.minAdultAge || 18), (v) => accepted.minAdultAge = Number(v)), input(s.label + " 필요 요소 키 (쉼표로 구분, 선택)", (accepted.requiredCapabilities || []).join(", "), (v) => {
           accepted.requiredCapabilities = v.split(",").map((s) => s.trim()).filter(Boolean);
         }));
         row.append(anatomy);
         if (!speciesCompatible(accepted, world))
-          row.append(el("p", "lp-copy", s.label + " needs capabilities not enabled in this world."));
+          row.append(el("p", "lp-copy", s.label + "에 필요한 요소가 이 세계관에서 켜져 있지 않습니다."));
       }
       results.append(row);
     }
     more.hidden = filtered.length <= limit;
     browse.hidden = !selectedOnly.checked;
-    species.querySelector("summary").textContent = `Species palette · ${guide.species.length} selected`;
+    species.querySelector("summary").textContent = `종족 목록 · ${guide.species.length}개 선택됨`;
   };
   search.addEventListener("input", () => {
     limit = 24;
@@ -25285,9 +25286,9 @@ function worldGuideEditor(h, world) {
   species.addEventListener("lumistry:materialize", materializeSpecies);
   const custom = el("details");
   custom.dataset.lumistryDetail = "custom-species";
-  custom.append(el("summary", "", "Add a custom species"));
+  custom.append(el("summary", "", "사용자 지정 종족 추가"));
   let customName = "", customAnatomy = "";
-  custom.append(input("Custom species name", "", (v) => customName = v), input("Custom adult sentient anatomy", "", (v) => customAnatomy = v, true), action2("Add custom species", () => {
+  custom.append(input("사용자 지정 종족 이름", "", (v) => customName = v), input("사용자 지정 성인 지성 종족의 신체 구조", "", (v) => customAnatomy = v, true), action2("사용자 지정 종족 추가", () => {
     if (!customName.trim() || !customAnatomy.trim() || guide.species.length >= 80)
       return;
     let hash = 2166136261;
@@ -25302,24 +25303,25 @@ function worldGuideEditor(h, world) {
   for (const profile of d.profiles) {
     const c = profile.creationPlan?.creativeSpecies;
     if (c?.status === "accepted" && c.definition && !guide.species.some((s) => s.id === c.definition.id))
-      custom.append(action2("Add " + c.definition.label + " from " + profile.alias + " to this world draft", () => {
+      custom.append(action2(profile.alias + "의 " + c.definition.label + " 종족을 이 세계관 초안에 추가", () => {
         if (guide.species.length >= 80)
           return;
         guide.species.push(structuredClone(c.definition));
         refresh();
-      }), el("p", "lp-copy", "This separate choice permits future population selection only after Save world & people."));
+      }), el("p", "lp-copy", "이 별도 선택은 ‘세계관 및 인물 저장’ 후에야 이후 인구 선택에 반영됩니다."));
   }
   species.append(custom);
   box.append(species);
   const presentation = el("details");
-  presentation.append(el("summary", "", "Clothing, surroundings & image medium"));
+  presentation.append(el("summary", "", "복장, 주변 환경 및 이미지 매체"));
+  const presentationLabels = { attire: "복장", architecture: "건축", technology: "기술", magic: "마법", languages: "언어", medium: "이미지 매체" };
   for (const key of WORLD_PRESENTATION_KEYS)
-    presentation.append(input(key[0].toUpperCase() + key.slice(1), guide[key], (v) => guide[key] = v, true));
-  presentation.append(el("p", "lp-copy", "These accepted details guide new dossiers, photo descriptions and final rendering. Choose whether images are photos, portraits or magical likenesses; the app does not establish modern technology."));
+    presentation.append(input(presentationLabels[key] || key, guide[key], (v) => guide[key] = v, true));
+  presentation.append(el("p", "lp-copy", "승인된 이 세부 사항은 새 인물 자료, 사진 설명, 최종 렌더링의 기준이 됩니다. 이미지를 사진, 초상화, 마법 형상 중 무엇으로 할지 고르세요. 이 앱이 현대 기술을 전제하지는 않습니다."));
   box.append(presentation);
   const vocabulary = el("details");
   vocabulary.dataset.lumistryDetail = "world-vocabulary";
-  vocabulary.append(el("summary", "", "Compatible adult-theme vocabulary"));
+  vocabulary.append(el("summary", "", "호환되는 성인 주제 용어"));
   let vocabularyBuilt = false;
   const materializeVocabulary = () => {
     if (!vocabulary.open || vocabularyBuilt)
@@ -25331,15 +25333,15 @@ function worldGuideEditor(h, world) {
   vocabulary.addEventListener("lumistry:materialize", materializeVocabulary);
   box.append(vocabulary);
   const fields = el("details");
-  fields.append(el("summary", "", "Custom setting categories"));
+  fields.append(el("summary", "", "사용자 지정 배경 카테고리"));
   h.ui.worldFieldsDraft ||= structuredClone(d.worldFields);
   for (const field of h.ui.worldFieldsDraft) {
-    fields.append(input("Category key", field.key, (v) => field.key = v), input("Category label", field.label, (v) => field.label = v), input("Options (comma separated)", field.options.join(", "), (v) => field.options = v.split(",").map((v) => v.trim()).filter(Boolean)), action2("Remove category " + field.label, () => {
+    fields.append(input("카테고리 키", field.key, (v) => field.key = v), input("카테고리 이름", field.label, (v) => field.label = v), input("옵션 (쉼표로 구분)", field.options.join(", "), (v) => field.options = v.split(",").map((v) => v.trim()).filter(Boolean)), action2(field.label + " 카테고리 삭제", () => {
       h.ui.worldFieldsDraft = h.ui.worldFieldsDraft.filter((v) => v !== field);
       h.render();
     }));
   }
-  fields.append(action2("Add setting category", () => {
+  fields.append(action2("배경 카테고리 추가", () => {
     h.ui.worldFieldsDraft.push({ key: "", label: "", options: [] });
     h.render();
   }));
@@ -25348,29 +25350,29 @@ function worldGuideEditor(h, world) {
 }
 function worldReviewEditor(h, review) {
   const box = el("section", "lp-card lp-stack lumistry-world-review");
-  box.append(el("h2", "lp-title", "Review setting suggestions"), el("p", "lp-copy", "Supported suggestions start selected unless they conflict with accepted choices. Unsupported or uncertain suggestions require an explicit choice. Nothing applies until you accept."));
+  box.append(el("h2", "lp-title", "배경 제안 검토"), el("p", "lp-copy", "근거가 있는 제안은 승인된 선택과 충돌하지 않는 한 기본으로 선택됩니다. 근거가 없거나 불확실한 제안은 직접 선택해야 합니다. 수락하기 전에는 아무것도 적용되지 않습니다."));
   for (const warning of review.warnings)
     box.append(el("p", "lp-copy", warning));
   const coverage = el("details");
-  coverage.append(el("summary", "", "What was read"));
+  coverage.append(el("summary", "", "읽은 내용"));
   for (const s of review.coverage)
-    coverage.append(el("p", "lp-copy", s.label + " · " + s.includedCharacters + " / " + s.originalCharacters + " characters read" + (s.truncated ? " · truncated" : "")));
+    coverage.append(el("p", "lp-copy", s.label + " · " + s.includedCharacters + " / " + s.originalCharacters + "자 읽음" + (s.truncated ? " · 잘림" : "")));
   box.append(coverage);
   for (const p of review.proposals) {
     const card = el("details");
-    card.append(el("summary", "", `${p.supported ? "Supported" : "Uncertain / unsupported"} · ${p.kind} · ${p.label || p.key || p.value.slice(0, 90)}`), toggle("Use this suggestion", p.selected, (v) => p.selected = v));
+    card.append(el("summary", "", `${p.supported ? "근거 있음" : "불확실 / 근거 없음"} · ${p.kind} · ${p.label || p.key || p.value.slice(0, 90)}`), toggle("이 제안 사용", p.selected, (v) => p.selected = v));
     if (p.kind === "context" || p.kind === "presentation")
-      card.append(input("Suggested text", p.value, (v) => p.value = v, true));
+      card.append(input("제안 내용", p.value, (v) => p.value = v, true));
     else
-      card.append(el("p", "lp-copy", (p.value || p.options.join(", ")) + (p.minAdultAge ? " · Minimum adult age: " + p.minAdultAge : "")));
+      card.append(el("p", "lp-copy", (p.value || p.options.join(", ")) + (p.minAdultAge ? " · 성인 최소 나이: " + p.minAdultAge : "")));
     for (const e of p.evidence)
       card.append(el("blockquote", "lp-copy", (review.coverage.find((s) => s.id === e.sourceId)?.label || e.sourceId) + ": “" + e.quote + "”"));
     box.append(card);
   }
-  const accept = action2("Accept selected suggestions", () => {
+  const accept = action2("선택한 제안 수락", () => {
     try {
       if (!review.proposals.some((p) => p.selected)) {
-        h.ui.status = "No suggestions selected. Accepted settings were kept.";
+        h.ui.status = "선택된 제안이 없습니다. 승인된 설정은 그대로 유지되었습니다.";
         h.render();
         return;
       }
@@ -25382,7 +25384,7 @@ function worldReviewEditor(h, review) {
     }
   });
   accept.disabled = h.ui.busy || !!h.ui.profileBusy;
-  box.append(accept, action2("Reanalyse with model", () => h.action("world", { forceRefresh: true, extraEvidence: h.ui.worldEvidenceDraft })), action2("Discard suggestions", () => {
+  box.append(accept, action2("모델로 다시 분석", () => h.action("world", { forceRefresh: true, extraEvidence: h.ui.worldEvidenceDraft })), action2("제안 버리기", () => {
     h.ui.worldReview = undefined;
     h.ui.world = undefined;
     h.render();
@@ -26764,7 +26766,7 @@ function choices(label, value, options, change) {
     summary.textContent = label + (result ? ": " + result : "");
     change(result);
   };
-  const search = el("input", "lp-input"), more = act4("Show more choices", () => {
+  const search = el("input", "lp-input"), more = act4("선택지 더 보기", () => {
     limit += 20;
     refresh();
   });
@@ -26985,7 +26987,7 @@ function editor(h, p, self) {
   if (!self) {
     const key = reviewedSettingKey(datingFor(h.state, h.owner));
     if (key && profileSettingKey(p) !== key)
-      card.append(el("p", "lp-copy", "Setting membership is unconfirmed. Confirm only if this person belongs in your reviewed world."), act4("Confirm current setting", () => {
+      card.append(el("p", "lp-copy", "Setting membership is unconfirmed. Confirm only if this person belongs in your reviewed world."), act4("현재 배경 확정", () => {
         p.location = { mode: hasKnownDistance(p) ? "radius" : "setting", settingKey: key };
         h.render();
       }, false, "check"));
@@ -27245,7 +27247,7 @@ function profileCard(h, p, canManage = false) {
     menuLabel.setAttribute("aria-label", "Profile & photo options");
     tools.append(menuLabel);
     const actions = el("div", "lumistry-actions");
-    const generate = act4("Generate photo", () => {
+    const generate = act4("사진 생성", () => {
       h.ui.photoTarget = p.id;
       h.ui.photoBrief = "";
       h.render();
@@ -27264,22 +27266,22 @@ function profileCard(h, p, canManage = false) {
         develop.title = p.development.error || "Background develops after a mutual match; further portrayal follows contact exchange or an established meeting.";
       }
       if (datingFor(h.state, h.owner).generationSettings.experience?.voiceLab) {
-        const lab = act4("Practice talking · model request, not canon", () => h.action("voice_lab", { profileId: p.id }), false, "sparkle");
+        const lab = act4("대화 연습 · 모델 요청이며 공식 설정 아님", () => h.action("voice_lab", { profileId: p.id }), false, "sparkle");
         lab.disabled = h.ui.busy || !h.generation || !p.development || !datingFor(h.state, h.owner).decisions.some((x) => x.profileId === p.id && x.status === "matched");
         actions.append(lab);
       }
       if (!datingFor(h.state, h.owner).decisions.some((x) => x.profileId === p.id && x.status === "matched")) {
-        const force = act4("Force match", () => h.action("force_match", { profileId: p.id }), false, "doodle:heart");
+        const force = act4("강제 매칭", () => h.action("force_match", { profileId: p.id }), false, "doodle:heart");
         force.disabled = !!h.ui.busy || !datingFor(h.state, h.owner).self;
         actions.append(force);
       }
-      actions.append(develop, act4("Edit profile", () => {
+      actions.append(develop, act4("프로필 수정", () => {
         h.ui.draft = structuredClone(p);
         h.ui.editingNpc = true;
         h.render();
       }, false, "edit"));
       if (!datingFor(h.state, h.owner).decisions.some((x) => x.profileId === p.id && x.conversationId))
-        actions.append(act4("Remove profile", () => h.action("remove", { profileId: p.id }), false, "trash", true, "remove"));
+        actions.append(act4("프로필 삭제", () => h.action("remove", { profileId: p.id }), false, "trash", true, "remove"));
     }
     const rewriting = el("details", "lp-stack");
     rewriting.append(el("summary", "", "Rewrite one public item"));
@@ -27293,22 +27295,22 @@ function profileCard(h, p, canManage = false) {
     addItem("bio", "Bio");
     p.person?.prompts.forEach((_q, i) => addItem(`answer:${i}`, `Answer ${i + 1}`));
     p.photoPlan.forEach((_plan, i) => addItem(`caption:${i}`, `Caption ${i + 1}`));
-    const rewrite = act4("Create rewrite draft", () => {
+    const rewrite = act4("다시 쓰기 초안 작성", () => {
       const [target, index] = item.value.split(":");
       h.action("rewrite_item", { profileId: p.id, target, ...index !== undefined ? { index: Number(index) } : {} });
     }, false, "sparkle");
     rewrite.disabled = !h.generation || !!h.ui.profileBusy;
     rewriting.append(item, rewrite);
     actions.append(rewriting);
-    actions.append(generate, act4("Choose from Gallery", () => h.gallery(p.id), false, "image"));
+    actions.append(generate, act4("갤러리에서 선택", () => h.gallery(p.id), false, "image"));
     const currentPhoto = () => inventory[h.ui.photoIndex[p.id] || 0]?.photo;
     if (p.photos.length) {
-      const reroll = act4("Reroll this photo", () => {
+      const reroll = act4("이 사진 다시 생성", () => {
         const photo = currentPhoto();
         if (photo)
           h.action("photo", { profileId: p.id, index: p.photos.indexOf(photo) });
       }, false, "refresh");
-      const remove = act4("Remove this photo", () => {
+      const remove = act4("이 사진 삭제", () => {
         const photo = currentPhoto();
         if (photo)
           h.action("photo_remove", { profileId: p.id, index: p.photos.indexOf(photo) });
@@ -27320,7 +27322,7 @@ function profileCard(h, p, canManage = false) {
     }
     tools.append(actions);
     if (p.hasPrivateAuthoring)
-      tools.append(act4("Private authoring inspector", () => h.action("inspect_profile_authoring", { profileId: p.id }), h.ui.busy, "eye"));
+      tools.append(act4("비공개 작성 인스펙터", () => h.action("inspect_profile_authoring", { profileId: p.id }), h.ui.busy, "eye"));
     else if (p.authoring) {
       const inspector = el("details", "lp-stack");
       inspector.append(el("summary", "", "Private authoring inspector"), profileAuthoringSources(p.authoring, p.development?.voiceLab));
@@ -27358,12 +27360,12 @@ function profileCard(h, p, canManage = false) {
 function connectionActions(h, p, x) {
   const card = el("div", "lumistry-connection-actions lp-stack");
   if (x.status === "matched" && x.conversationId) {
-    card.append(act4("Open dating chat", () => h.openConversation(x.conversationId), true, "chat"));
+    card.append(act4("데이트 채팅 열기", () => h.openConversation(x.conversationId), true, "chat"));
     if (h.planDate)
       card.append(act4("Plan a date", () => h.planDate(x.conversationId)));
     card.append(renderAgreedDateSummaries(h.state, h.owner, x.conversationId, (id) => h.openTimeline?.(id)));
     if (p.privateFields.photoOpener && !h.state.conversations.find((c) => c.id === x.conversationId)?.messages.length) {
-      const opener = act4("Create incoming photo", () => h.action("photo", { profileId: p.id, incoming: true }), false, "camera");
+      const opener = act4("받는 사진 만들기", () => h.action("photo", { profileId: p.id, incoming: true }), false, "camera");
       opener.disabled = h.ui.busy || !h.images;
       card.append(opener);
     }
@@ -27384,12 +27386,12 @@ function connectionActions(h, p, x) {
     }, false, "chat");
     ordinary.disabled = !agreed || h.ui.busy;
     exchange.append(label, ordinary);
-    card.append(exchange, act4("Unmatch", () => h.action("unmatch", { profileId: p.id }), false, "x", true, "unmatch"));
+    card.append(exchange, act4("매칭 취소", () => h.action("unmatch", { profileId: p.id }), false, "x", true, "unmatch"));
   }
   if (x.status === "unmatched" && x.conversationId)
-    card.append(act4("Read archived chat", () => h.openConversation(x.conversationId), false, "chat"));
+    card.append(act4("보관된 채팅 읽기", () => h.openConversation(x.conversationId), false, "chat"));
   if (x.status === "evaluating")
-    card.append(act4("Recover interrupted evaluation", () => h.action("recover"), false, "refresh"));
+    card.append(act4("중단된 평가 복구", () => h.action("recover"), false, "refresh"));
   if (x.status === "error")
     card.append(act4("Remove failed like", () => h.action("clear_error", { profileId: p.id }), false, "trash", true, "remove"));
   return card;
@@ -27486,16 +27488,16 @@ function savedProfileControls(h) {
       const load = act4("Load for review", () => h.action("saved_profile_load", { profileId: entry.id, revision: entry.revision }), true);
       load.disabled = h.ui.busy || !!h.ui.profileBusy;
       box.append(load);
-      const remove = act4("Delete saved copy", () => {
+      const remove = act4("저장된 사본 삭제", () => {
         h.ui.savedProfileDeleteId = entry.id;
         h.render();
       }, false, undefined, true);
       remove.disabled = h.ui.busy;
       box.append(remove);
       if (h.ui.savedProfileDeleteId === entry.id) {
-        const confirm = act4("Confirm delete saved copy", () => h.action("saved_profile_delete", { profileId: entry.id, revision: entry.revision }), false, undefined, true);
+        const confirm = act4("저장된 사본 삭제 확인", () => h.action("saved_profile_delete", { profileId: entry.id, revision: entry.revision }), false, undefined, true);
         confirm.disabled = h.ui.busy;
-        box.append(el("p", "lp-copy", "Deletes only this reusable copy. Your active profile and chats stay saved."), confirm, act4("Keep saved copy", () => {
+        box.append(el("p", "lp-copy", "Deletes only this reusable copy. Your active profile and chats stay saved."), confirm, act4("저장된 사본 유지", () => {
           h.ui.savedProfileDeleteId = undefined;
           h.render();
         }));
@@ -27506,12 +27508,12 @@ function savedProfileControls(h) {
   if (current) {
     box.append(control("Saved copy name", h.ui.savedProfileName ?? current.alias, (v) => h.ui.savedProfileName = v));
     const payload = () => ({ name: h.ui.savedProfileName ?? current.alias, profile: current });
-    const save = act4("Save as new copy", () => h.action("saved_profile_save", payload()));
+    const save = act4("새 사본으로 저장", () => h.action("saved_profile_save", payload()));
     save.disabled = h.ui.busy || !!h.ui.profileBusy;
     box.append(save);
     const entry = entries?.find((e) => e.id === h.ui.savedProfileId);
     if (entry) {
-      const update = act4("Update selected copy", () => h.action("saved_profile_save", { ...payload(), profileId: entry.id, revision: entry.revision }));
+      const update = act4("선택한 사본 업데이트", () => h.action("saved_profile_save", { ...payload(), profileId: entry.id, revision: entry.revision }));
       update.disabled = save.disabled;
       box.append(update);
     }
@@ -27626,7 +27628,7 @@ function renderLumistryContent(h) {
         h.openConversation(n.conversationId);
       }));
     }
-    notice.append(act4("Dismiss", () => {
+    notice.append(act4("닫기", () => {
       h.dismissMatchNotices?.();
       h.render();
     }));
@@ -27676,9 +27678,9 @@ function renderLumistryContent(h) {
   const diagnostics = el("div", "lp-stack");
   if (settingsTools)
     settingsTools.append(el("summary", "", "Troubleshooting & archives"), diagnostics, qualityTools(d));
-  const exportDiagnostics = act4("Export all Lumistry diagnostics", () => h.action("export_diagnostics", { frontendPerformance: frontendPerformance.snapshot("ui") }), !!h.ui.busy, "download");
+  const exportDiagnostics = act4("모든 Lumistry 진단 내보내기", () => h.action("export_diagnostics", { frontendPerformance: frontendPerformance.snapshot("ui") }), !!h.ui.busy, "download");
   diagnostics.append(el("p", "lp-copy", "One private file with settings, measurements, failures and all retained repair evidence."));
-  diagnostics.append(act4("Preview redacted support export", () => h.action("export_diagnostics", { redacted: true }), false, "eye"));
+  diagnostics.append(act4("마스킹된 지원 내보내기 미리보기", () => h.action("export_diagnostics", { redacted: true }), false, "eye"));
   if (h.ui.supportExport) {
     const preview = el("details", "lp-card");
     preview.open = true;
@@ -27686,7 +27688,7 @@ function renderLumistryContent(h) {
     const text = JSON.stringify(h.ui.supportExport, null, 2), body = el("pre", "", text);
     body.style.maxHeight = "240px";
     body.style.overflow = "auto";
-    preview.append(body, act4("Download support file", () => {
+    preview.append(body, act4("지원 파일 다운로드", () => {
       const url = URL.createObjectURL(new Blob([text], { type: "application/json" })), a = document.createElement("a");
       a.href = url;
       a.download = "lumistry-support.json";
@@ -27705,7 +27707,7 @@ function renderLumistryContent(h) {
       h.ui.tab = "self";
       h.ui.selfPage = "interests";
       h.render();
-    }), act4("World and advanced settings", () => openPanel(h, "settings")));
+    }), act4("세계관 및 고급 설정", () => openPanel(h, "settings")));
     content.append(extras);
     return page;
   }
@@ -27725,7 +27727,7 @@ function renderLumistryContent(h) {
       const t = creationSummary(periodTelemetry), panel = el("details", "lumistry-progress");
       panel.append(el("summary", "", "Creation measurements"), el("p", "lp-copy", `${t.published} published · ${t.unfinished} unfinished · ${t.abandoned} abandoned candidates. ${t.usage.calls} calls; ${t.usage.reported}/${t.usage.calls} fully measured. ${t.usage.input.toLocaleString()} input + ${t.usage.output.toLocaleString()} output reported tokens, including ${t.usage.reasoning.toLocaleString()} reasoning tokens. Missing usage is excluded.`), el("p", "lp-copy", `${t.photoRecords} accepted photo records across ${t.photoCalls} photo calls; ${t.interrupted} interrupted requests. First-pass checkpoints ${t.firstPassAccepted}/${t.firstPass}; repairs ${t.repairsAccepted}/${t.repairs}, spending ${t.repairUsage.input.toLocaleString()} input + ${t.repairUsage.output.toLocaleString()} output reported tokens. Cached-input coverage ${t.cachedReported}/${t.usage.calls}, ${t.cachedInput.toLocaleString()} reported cached input tokens.${t.callsPerPublished === undefined ? "" : ` ${t.callsPerPublished.toFixed(2)} calls per published candidate, including its repairs.${t.tokensPerPublished === undefined ? "" : " " + Math.round(t.tokensPerPublished).toLocaleString() + " reported tokens per published candidate."}`} Overall totals also retain unfinished and abandoned work; monetary cost is unknown.`));
       panel.append(el("p", "lp-copy", `Error status recorded for ${t.validationReported}/${t.usage.calls} requests: ${t.validResponses} without errors, ${t.invalidResponses} with errors. Request-size sections recorded for ${t.sectionReported}/${t.usage.calls}; source bytes are not provider tokens.`));
-      panel.append(act4("Export creation measurements", () => {
+      panel.append(act4("생성 측정값 내보내기", () => {
         const payload = { version: 1, exportedAt: new Date().toISOString(), settings: d.generationSettings.creation, configuration: h.creationConfiguration, publishedPlans: d.profiles.flatMap((p) => p.creationPlan ? [{ planId: p.creationPlan.id, contract: p.creationPlan.creationContract, work: { roleId: p.creationPlan.work.roleId, family: p.creationPlan.work.family, domain: p.creationPlan.work.domain }, species: p.creationPlan.species ? { id: p.creationPlan.species.id, family: p.creationPlan.species.family } : undefined, speciesPolicy: p.creationPlan.speciesPolicyVersion, speciesCatalog: p.creationPlan.speciesCatalogVersion, creativeSpecies: p.creationPlan.creativeSpecies?.status, appearance: p.creationPlan.appearance, aesthetic: p.creationPlan.aesthetic, experience: p.creationPlan.experience, photoCount: p.creationPlan.photoCount, questionCount: p.creationPlan.questionCount }] : []), lifetime: d.discoveryAccounting, measurementStartedAt: d.measurementBaseline?.startedAt, cumulative: periodTelemetry, jobs: [d.discoveryJob, d.draftJob].filter(Boolean).map((j) => ({ id: j.id, contract: j.creationContract, scheduling: j.scheduling, invocation: j.invocation, spent: j.spent, metrics: j.metrics, plans: j.slots.map((s) => ({ slot: s.id, planId: s.plan?.id, policy: s.plan?.policyVersion, catalog: s.plan?.catalogVersion, species: s.plan?.species ? { id: s.plan.species.id, family: s.plan.species.family } : undefined, speciesPolicy: s.plan?.speciesPolicyVersion, speciesCatalog: s.plan?.speciesCatalogVersion, creativeSpecies: s.plan?.creativeSpecies?.status, appearance: s.plan?.appearance, aesthetic: s.plan?.aesthetic, status: s.status })) })), limits: "Reported token usage only; reasoning is included in output. Unknown monetary cost. Prompt documents provide current source instructions, not exact historical provider requests." };
         const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })), a = document.createElement("a");
         a.href = url;
@@ -27744,13 +27746,13 @@ function renderLumistryContent(h) {
         saved.append(el("p", "lp-copy", "No archived periods yet."));
       panel.append(saved);
       if (h.ui.authoringArchive?.kind === "measurements")
-        panel.append(el("pre", "lumistry-authoring-source", JSON.stringify(h.ui.authoringArchive, null, 2)), act4("Download archived measurements", () => {
+        panel.append(el("pre", "lumistry-authoring-source", JSON.stringify(h.ui.authoringArchive, null, 2)), act4("보관된 측정값 다운로드", () => {
           const url = URL.createObjectURL(new Blob([JSON.stringify(h.ui.authoringArchive, null, 2)], { type: "application/json" })), a = document.createElement("a");
           a.href = url;
           a.download = "lumistry-archived-measurements.json";
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }, false, "download"), act4("Close archive", () => {
+        }, false, "download"), act4("보관함 닫기", () => {
           h.ui.authoringArchive = undefined;
           h.render();
         }, false, "x"));
@@ -27769,13 +27771,13 @@ function renderLumistryContent(h) {
         for (const key of ["bodyPlan", "limbs", "surface", "face", "currentForm", "compatibility", "minAdultAge", "requires"])
           review.append(el("p", "lp-copy", key + ": " + (Array.isArray(proposal[key]) ? proposal[key].join(", ") : String(proposal[key]))));
         const payload = { slotId: slot.id, jobId: job.id, planRevision: slot.plan.revision, manual: label === "Manual draft", proposalSnapshot: JSON.stringify(proposal) };
-        review.append(act4("Accept species for this character", () => h.action("species_accept", payload), h.ui.profileBusy, "check"), act4("Reject provisional species", () => h.action("species_reject", payload), h.ui.profileBusy, "x"));
+        review.append(act4("이 캐릭터의 종족 수락", () => h.action("species_accept", payload), h.ui.profileBusy, "check"), act4("임시 종족 거절", () => h.action("species_reject", payload), h.ui.profileBusy, "x"));
         content.append(review);
       }
   if (h.ui.tab === "discover" && !h.ui.profileBusy && !h.ui.profileError && d.discoveryJob?.lastError && ["partial", "paused"].includes(d.discoveryJob.status)) {
     const attention = el("section", "lumistry-progress");
     attention.setAttribute("role", "alert");
-    attention.append(el("strong", "", "Saved discovery work needs attention"), el("p", "lp-copy", d.discoveryJob.lastError), act4("Review saved work", () => openPanel(h, "settings", "technical")));
+    attention.append(el("strong", "", "Saved discovery work needs attention"), el("p", "lp-copy", d.discoveryJob.lastError), act4("저장된 작업 검토", () => openPanel(h, "settings", "technical")));
     content.append(attention);
   }
   if (h.ui.tab === "settings" && h.ui.settingsPage === "technical" && authoringJobs.some(([, job]) => job?.slots.some((s) => s.progress || s.quarantinedProgress))) {
@@ -27785,15 +27787,15 @@ function renderLumistryContent(h) {
       for (const slot of job?.slots.filter((s) => s.progress || s.quarantinedProgress) || []) {
         const section = el("details");
         const draft = { jobId: job.id, slotId: slot.id, manual: label === "Manual draft" };
-        section.append(el("summary", "", `${label} · ${slot.id} · ${slot.progress?.task || "storage review"}`), act4("Inspect saved draft", () => h.action("inspect_draft_authoring", draft), h.ui.busy, "eye"));
+        section.append(el("summary", "", `${label} · ${slot.id} · ${slot.progress?.task || "storage review"}`), act4("저장된 초안 살펴보기", () => h.action("inspect_draft_authoring", draft), h.ui.busy, "eye"));
         if (slot.status === "failed")
           section.append(el("p", "lp-copy", slot.quarantineReason || slot.progress?.problems.slice(0, 2).join("; ") || (slot.progress?.lastAttempt?.outcome === "provider-failed" && slot.progress.lastAttempt.issues?.some((i) => i.code === "timeout") ? "The provider timed out before returning an accepted unit. Check authoring reasoning/output settings, then use Retry this draft and Find more. Saved identity and accepted work are kept." : "Provider request paused. Check authoring connection settings, then retry this draft.")));
         for (const issue of slot.progress?.issues || [])
           section.append(el("p", "lp-copy", `${issue.recordId || issue.labels.join(", ") || "Draft"} · ${issue.code}: ${issue.message}`));
-        section.append(act4("Export private repair evidence", () => h.action("export_repair_evidence", draft), h.ui.busy, "download"));
+        section.append(act4("비공개 복구 증거 내보내기", () => h.action("export_repair_evidence", draft), h.ui.busy, "download"));
         section.append(el("p", "lp-copy", "Private evidence includes this draft’s authoring and Lumistry request data, before native provider adaptation."));
         if (slot.status === "failed" && !slot.quarantinedProgress && slot.plan?.creativeSpecies?.status !== "rejected" && !slot.progress?.draft.speciesProposal)
-          section.append(act4("Retry this draft", () => h.action("retry_slot", { slotId: slot.id, manual: label === "Manual draft" }), h.ui.profileBusy, "refresh"));
+          section.append(act4("이 초안 다시 시도", () => h.action("retry_slot", { slotId: slot.id, manual: label === "Manual draft" }), h.ui.profileBusy, "refresh"));
         inspect.append(section);
       }
       if (job?.slots.some((s) => s.progress) && !h.ui.profileBusy)
@@ -27842,12 +27844,12 @@ function renderLumistryContent(h) {
     statusText.dataset.lumistryProfileStatus = "";
     status.append(statusText);
     if (h.ui.worldReview && h.ui.tab === "settings" && h.ui.settingsPage !== "world")
-      status.append(act4("Review world suggestions", () => {
+      status.append(act4("세계관 제안 검토", () => {
         h.ui.settingsPage = "world";
         h.render();
       }));
     if (h.ui.pendingProfile)
-      status.append(act4("Review generated profile", () => {
+      status.append(act4("생성된 프로필 검토", () => {
         if (h.ui.pendingProfileKind === "self_draft") {
           h.ui.editor = h.ui.pendingProfile;
           h.ui.draft = undefined;
@@ -27890,7 +27892,7 @@ function renderLumistryContent(h) {
   }
   if (h.ui.photoTarget) {
     const p = h.ui.photoTarget, box = el("div", "lp-card lp-stack");
-    box.append(control("Photo description", h.ui.photoBrief || "", (v) => h.ui.photoBrief = v, "textarea"), act4("Generate one photo", () => h.action("photo", { profileId: p, description: h.ui.photoBrief || "" }), true, "camera"), act4("Back", () => {
+    box.append(control("Photo description", h.ui.photoBrief || "", (v) => h.ui.photoBrief = v, "textarea"), act4("사진 1장 생성", () => h.action("photo", { profileId: p, description: h.ui.photoBrief || "" }), true, "camera"), act4("Back", () => {
       h.ui.photoTarget = undefined;
       h.render();
     }, false, "chevronLeft"));
@@ -28007,7 +28009,7 @@ function renderLumistryContent(h) {
       const worldStatus = el("p", "lp-copy", `${title(world.kind)} · ${palette.length ? palette.length + " selected species" : "No species palette selected"}`);
       worldStatus.setAttribute("role", "status");
       worldOverview.append(worldStatus, el("p", "lp-copy", "Read your story to suggest a setting, then review the suggestions. You can also edit the world yourself."));
-      const readWorld = act4("Read world & suggest filters", () => h.action("world", { extraEvidence: h.ui.worldEvidenceDraft, selectedSourceIds: h.ui.worldSourceIds }), false, "sparkle");
+      const readWorld = act4("세계관 분석 및 필터 추천", () => h.action("world", { extraEvidence: h.ui.worldEvidenceDraft, selectedSourceIds: h.ui.worldSourceIds }), false, "sparkle");
       readWorld.disabled = h.ui.busy || !!h.ui.profileBusy || !h.generation;
       worldOverview.append(readWorld);
       worldOverview.append(act4("Choose reading sources", () => h.action("world_sources"), false, "eye"));
@@ -28048,12 +28050,12 @@ function renderLumistryContent(h) {
               rows.append(el("small", "lp-copy", source.reason));
           }
           if (page)
-            pager.append(act4("Previous sources", () => {
+            pager.append(act4("이전 출처", () => {
               h.ui.worldSourcePage = page - 1;
               draw();
             }));
           if ((page + 1) * 24 < found.length)
-            pager.append(act4("Next sources", () => {
+            pager.append(act4("다음 출처", () => {
               h.ui.worldSourcePage = page + 1;
               draw();
             }));
@@ -28071,7 +28073,7 @@ function renderLumistryContent(h) {
       advanced.dataset.lumistryDetail = "world-manual";
       advanced.append(el("summary", "", "Edit world details"), worldBox);
       advanced.append(control("Additional world evidence (optional)", h.ui.worldEvidenceDraft || "", (v) => h.ui.worldEvidenceDraft = v, "textarea"), el("p", "lp-copy", "Add relevant lore that source coverage cannot read. This is evidence for the next explicit Read world action; it is not automatically accepted."));
-      const separate = act4("Start a separate setting", () => h.action("setting_new"), false, "plus");
+      const separate = act4("별도 배경 시작", () => h.action("setting_new"), false, "plus");
       separate.disabled = !reviewedSettingKey(d) || h.ui.busy;
       advanced.append(el("p", "lp-copy", "Refining a world summary keeps its setting identity. Use a separate setting when moving to another world; saved people and matches remain intact."), separate);
       if (d.worldContext) {
@@ -28086,7 +28088,7 @@ function renderLumistryContent(h) {
         preview.append(el("h2", "lp-title", "Review setting suggestions"), control("World context", h.ui.worldContext || "", (v) => h.ui.worldContext = v, "textarea"));
         for (const w of h.ui.world)
           preview.append(control("Category name", w.label, (v) => w.label = v), control(`${w.label} options`, w.options.join(", "), (v) => w.options = v.split(",").map((x) => x.trim()).filter(Boolean)));
-        preview.append(act4("Accept suggestions", () => h.action("world_accept", { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, "check"), act4("Discard", () => {
+        preview.append(act4("제안 수락", () => h.action("world_accept", { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, "check"), act4("Discard", () => {
           h.ui.world = undefined;
           h.render();
         }, false, "x"));
@@ -28185,9 +28187,9 @@ function renderLumistryContent(h) {
         settings.chance = Number(range.value);
         chance.textContent = `Profile assessment chance: ${settings.chance}%`;
       });
-      bank.append(label, chance, range, el("p", "lp-copy", "Chance per eligible Pocket background opportunity, not a forced signup or match. Off sends no NPC Bank dating evidence to generation. Pocket background activity must also be enabled. Saved assessments are not rerolled."), act4("Save NPC Bank settings", () => h.action("bank_settings", { settings }), true, "check"));
+      bank.append(label, chance, range, el("p", "lp-copy", "Chance per eligible Pocket background opportunity, not a forced signup or match. Off sends no NPC Bank dating evidence to generation. Pocket background activity must also be enabled. Saved assessments are not rerolled."), act4("NPC 뱅크 설정 저장", () => h.action("bank_settings", { settings }), true, "check"));
       if (!h.backgroundEnabled)
-        bank.append(act4("Turn on Pocket background activity (occasional)", () => h.action("enable_background"), false, "check"));
+        bank.append(act4("Pocket 백그라운드 활동 켜기 (간헐적)", () => h.action("enable_background"), false, "check"));
       const assessmentHistory = el("details");
       assessmentHistory.append(el("summary", "", "Past Bank decisions · " + d.bankDating.assessments.length));
       for (const a of d.bankDating.assessments) {
@@ -28195,7 +28197,7 @@ function renderLumistryContent(h) {
         assessmentHistory.append(el("p", "lp-copy", `${contact?.name || "Bank NPC"} · ${title(a.status)} · Fit estimate ${a.suitability}% · ${a.reason}`));
       }
       if (d.bankDating.assessments.some((a) => a.status !== "joined"))
-        bank.append(act4("Reconsider declined / unknown profiles", () => h.action("bank_reassess"), false, "refresh"));
+        bank.append(act4("거절됨 / 알 수 없는 프로필 다시 검토", () => h.action("bank_reassess"), false, "refresh"));
       if (d.bankDating.assessments.length)
         bank.append(assessmentHistory);
       bankSection.append(bank);
@@ -28208,16 +28210,16 @@ function renderLumistryContent(h) {
       const archives = el("details", "lp-stack");
       archives.append(el("summary", "", "Private archived authoring"));
       for (const archive of d.authoringArchives || []) {
-        archives.append(el("p", "lp-copy", `${archive.kind === "draftJob" ? "Manual draft" : archive.kind === "discoveryJob" ? "Discovery draft" : archive.kind === "profile" ? "Passed profile" : archive.kind === "conversation" ? "Conversation history" : "Measurement history"} · ${archive.createdAt}`), act4("Inspect archive", () => h.action("archive_read", { archiveId: archive.id }), false, "eye"));
+        archives.append(el("p", "lp-copy", `${archive.kind === "draftJob" ? "Manual draft" : archive.kind === "discoveryJob" ? "Discovery draft" : archive.kind === "profile" ? "Passed profile" : archive.kind === "conversation" ? "Conversation history" : "Measurement history"} · ${archive.createdAt}`), act4("보관함 살펴보기", () => h.action("archive_read", { archiveId: archive.id }), false, "eye"));
         if (["draftJob", "discoveryJob"].includes(archive.kind))
-          archives.append(act4("Delete archived draft", () => h.action("archive_delete", { archiveId: archive.id }), false, "trash", true, "delete_archive"));
+          archives.append(act4("보관된 초안 삭제", () => h.action("archive_delete", { archiveId: archive.id }), false, "trash", true, "delete_archive"));
       }
       if (!(d.authoringArchives || []).length)
         archives.append(el("p", "lp-copy", "No archived jobs."));
       if (h.ui.authoringArchive) {
         const archiveView = control("Editor-only archive; retained evidence, never model instructions", JSON.stringify(h.ui.authoringArchive, null, 2), () => {}, "textarea");
         archiveView.querySelector("textarea").readOnly = true;
-        archives.append(archiveView, act4("Close archive", () => {
+        archives.append(archiveView, act4("보관함 닫기", () => {
           h.ui.authoringArchive = undefined;
           h.render();
         }, false, "x"));
@@ -28240,7 +28242,7 @@ function renderLumistryContent(h) {
     };
     if (h.ui.selfPage === "interests") {
       if (!d.self) {
-        content.append(el("p", "lp-copy", "Save your character profile before editing private interests."), act4("Create my character", () => go("character"), true));
+        content.append(el("p", "lp-copy", "Save your character profile before editing private interests."), act4("내 캐릭터 만들기", () => go("character"), true));
         return page;
       }
       h.ui.preferenceDraft ||= makePreferenceDraft(preferenceScope, "terms", d.self.adultPreferences);
@@ -28266,7 +28268,7 @@ function renderLumistryContent(h) {
     }
     if (h.ui.selfPage === "terms" || h.ui.selfPage === "species") {
       if (!d.self) {
-        content.append(el("p", "lp-copy", "Create and save your character profile before editing personal preferences."), act4("Create my character", () => go("character"), true));
+        content.append(el("p", "lp-copy", "Create and save your character profile before editing personal preferences."), act4("내 캐릭터 만들기", () => go("character"), true));
         return page;
       }
       const kind = h.ui.selfPage === "terms" ? "terms" : "species";
@@ -28290,7 +28292,7 @@ function renderLumistryContent(h) {
           go("");
         }
         h.render();
-      }, false, "chevronLeft"), act4("Back to My interests", () => go("interests")), renderPreferenceLibrary(draft, d.populationWorld, d.worldGuide, () => h.action("self_preferences", { kind: "both", preferences: draft.value, baseline: draft.baseline }), () => {
+      }, false, "chevronLeft"), act4("내 관심사로 돌아가기", () => go("interests")), renderPreferenceLibrary(draft, d.populationWorld, d.worldGuide, () => h.action("self_preferences", { kind: "both", preferences: draft.value, baseline: draft.baseline }), () => {
         h.ui.preferenceDraft = undefined;
         go("");
       }, h.ui.busy, () => {
@@ -28303,7 +28305,7 @@ function renderLumistryContent(h) {
       return page;
     }
     if (h.ui.selfPage === "type") {
-      content.append(sectionHeading("My Type", "Personal attraction and discovery rules are separate choices."), act4("Back to Me", () => go(""), false, "chevronLeft"), act4("My interests", () => go("interests"), true), el("p", "lp-copy", "Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters."), act4("Discovery filters", () => openPanel(h, "filters")), el("p", "lp-copy", `${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter((f) => f.mode === "required" && f.value).length} strict requirements`));
+      content.append(sectionHeading("My Type", "Personal attraction and discovery rules are separate choices."), act4("Back to Me", () => go(""), false, "chevronLeft"), act4("My interests", () => go("interests"), true), el("p", "lp-copy", "Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters."), act4("탐색 필터", () => openPanel(h, "filters")), el("p", "lp-copy", `${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter((f) => f.mode === "required" && f.value).length} strict requirements`));
       return page;
     }
     if (h.ui.selfPage !== "profile") {
@@ -28317,11 +28319,11 @@ function renderLumistryContent(h) {
       };
       hub.append(destination("My profile", d.self ? d.self.alias + " · identity, appearance and dating card" : "Create your dating profile", () => go("character")), destination("Who I want", `${d.filters.minAge}–${d.filters.maxAge} · your dating preferences`, () => openPanel(h, "filters")), destination("How it feels", "Tone, adult content and boundaries", () => go("play")));
       const more = el("details", "lumistry-me-more");
-      more.append(el("summary", "", "More"), act4("My interests", () => go("interests")), act4("Quick setup · eight optional choices", () => {
+      more.append(el("summary", "", "More"), act4("My interests", () => go("interests")), act4("빠른 설정 · 8가지 선택 항목", () => {
         h.ui.setupQuick = true;
         h.ui.settingsPage = "setup";
         openPanel(h, "settings", "setup");
-      }), act4("Advanced settings", () => openPanel(h, "settings")));
+      }), act4("고급 설정", () => openPanel(h, "settings")));
       content.append(hub, more);
       return page;
     }
@@ -28339,7 +28341,7 @@ function renderLumistryContent(h) {
       content.append(savedProfileControls(h), act4("My interests", () => {
         h.ui.selfPage = "interests";
         h.render();
-      }), act4("Edit profile", () => {
+      }), act4("프로필 수정", () => {
         h.ui.selfEditing = true;
         h.ui.editor ||= structuredClone(d.self);
         h.ui.selfBaseline ??= profileEditSignature(d.self);
@@ -28370,13 +28372,13 @@ function renderLumistryContent(h) {
     const tools = el("details");
     tools.dataset.lumistryDetail = "profile-tools";
     tools.append(el("summary", "", "Use a Persona or saved profile · optional"), savedProfileControls(h));
-    const enhance = act4("Enhance from Persona", () => h.action("self_generate", { profile: h.ui.editor }), false, "sparkle");
+    const enhance = act4("페르소나에서 보강", () => h.action("self_generate", { profile: h.ui.editor }), false, "sparkle");
     enhance.disabled = h.ui.profileBusy || !h.generation;
     tools.append(enhance, el("p", "lp-copy", "Creates an editable draft. Review it before saving."));
     content.append(tools);
     content.append(editor(h, h.ui.editor, true));
     if (d.self)
-      content.append(act4("Preview dating card", () => {
+      content.append(act4("데이팅 카드 미리보기", () => {
         const preview = content.querySelector(".lumistry-editor-preview");
         if (preview) {
           preview.tabIndex = -1;
@@ -28411,9 +28413,9 @@ function renderLumistryContent(h) {
     const options = el("details", "lumistry-options");
     options.append(el("summary", "", "More"));
     const menu = el("div", "lumistry-options-menu");
-    menu.append(act4("Advanced settings", () => openPanel(h, "settings"), false, "sliders"), act4("Add a profile", () => {
+    menu.append(act4("고급 설정", () => openPanel(h, "settings"), false, "sliders"), act4("프로필 추가", () => {
       openPanel(h, "generate");
-    }, false, "plus"), act4("Restore passed profiles", () => h.action("reset_passes"), false, "refresh"));
+    }, false, "plus"), act4("넘긴 프로필 복원", () => h.action("reset_passes"), false, "refresh"));
     options.append(menu);
     actions.append(act4("Wishlist", () => {
       openPanel(h, "filters");
@@ -28534,7 +28536,7 @@ function renderLumistryContent(h) {
         if (person)
           side.append(matchTile(h, person, decision));
       }
-      detail.append(act4("Back to matches", () => {
+      detail.append(act4("매칭 목록으로 돌아가기", () => {
         h.ui.selectedProfileId = undefined;
         h.render();
       }, false, "chevronLeft"), el("p", "lumistry-detail-status", connectionStatus(x)), profileCard(h, p, true), h.owner === h.state.pocketPersonaActorId ? renderLoveMeter(h.state, p.id, (a, v) => h.action(a, v), h.ui.busy, h.visible !== false) : el("div"), connectionActions(h, p, x));
@@ -28579,9 +28581,9 @@ function renderLumistryContent(h) {
     const settings = el("details", "lumistry-chat-settings");
     settings.append(el("summary", "", "Replies and background matching"));
     if (!h.backgroundEnabled)
-      settings.append(el("p", "lp-copy", "Likes you send stay pending until Pocket’s background activity looks at them."), act4("Turn on Pocket background activity (occasional)", () => h.action("enable_background"), false, "check"));
+      settings.append(el("p", "lp-copy", "Likes you send stay pending until Pocket’s background activity looks at them."), act4("Pocket 백그라운드 활동 켜기 (간헐적)", () => h.action("enable_background"), false, "check"));
     if (!h.automaticReplies)
-      settings.append(el("p", "lp-copy", "Automatic replies are off. You can still request replies manually."), act4("Turn on automatic replies", () => h.action("enable_replies"), false, "check"));
+      settings.append(el("p", "lp-copy", "Automatic replies are off. You can still request replies manually."), act4("자동 답장 켜기", () => h.action("enable_replies"), false, "check"));
     content.append(settings);
   }
   return page;
@@ -28654,7 +28656,7 @@ function header(title, back, ...actions) {
   root.append(back, el("h1", "", title), ...actions);
   return root;
 }
-function subBack(h, panel = "", label = "Back") {
+function subBack(h, panel = "", label = "뒤로") {
   return tool(label, "back", () => go(h, panel));
 }
 function scroll(...nodes) {
@@ -28664,7 +28666,7 @@ function scroll(...nodes) {
 }
 function bottomNav(h, items, current) {
   const root = el("nav", "na-bottom-nav");
-  root.setAttribute("aria-label", `${h.app} navigation`);
+  root.setAttribute("aria-label", `${h.app} 내비게이션`);
   for (const [id, label, name] of items) {
     const b = tool(label, name, () => go(h, id), "na-nav-item");
     b.append(el("span", "", label));
@@ -30145,13 +30147,13 @@ function stickerCollection(options) {
   const root = el("div", "st-collection"), search = el("input", "st-collection-search"), rail = el("div", "st-pack-rail"), grid = el("div", "st-collection-grid"), items = libraryStickers(options.library), packs = libraryPacks(options.library);
   let active = packs.some((p) => p.id === options.pack) ? options.pack : "all";
   search.type = "search";
-  search.placeholder = options.verb === "Insert" ? "Find an emote" : "Find a sticker";
-  search.setAttribute("aria-label", options.verb === "Insert" ? "Find an emote" : "Find a sticker");
+  search.placeholder = options.verb === "Insert" ? "이모트 찾기" : "스티커 찾기";
+  search.setAttribute("aria-label", options.verb === "Insert" ? "이모트 찾기" : "스티커 찾기");
   search.value = options.query || "";
   rail.setAttribute("role", "group");
-  rail.setAttribute("aria-label", "Sticker packs");
+  rail.setAttribute("aria-label", "스티커 팩");
   grid.setAttribute("role", "group");
-  grid.setAttribute("aria-label", options.verb === "Insert" ? "Emotes" : "Stickers");
+  grid.setAttribute("aria-label", options.verb === "Insert" ? "이모트" : "스티커");
   const draw = () => {
     options.remember?.(active, search.value);
     grid.replaceChildren();
@@ -30172,7 +30174,7 @@ function stickerCollection(options) {
       grid.append(b);
     }
     if (!filtered.length)
-      grid.append(el("p", "st-collection-empty", search.value ? "No matches in this pack." : "This pack is waiting for stickers."));
+      grid.append(el("p", "st-collection-empty", search.value ? "이 팩에 일치하는 결과가 없습니다." : "이 팩에 스티커가 아직 없습니다."));
   };
   for (const pack of packs) {
     const b = button(pack.name, "st-pack-chip");
@@ -30256,7 +30258,7 @@ function form(h, title, fields, submitLabel, send) {
   return root;
 }
 function conversations(h, key = "recipient") {
-  return select4(h, key, "Send to", [["", "Choose a conversation"], ...h.state.conversations.filter((c) => !c.archived && conversationVisibleOnDevice(h.state, c, h.state.pocketPersonaActorId)).map((c) => [c.id, c.title])]);
+  return select4(h, key, "보낼 대화", [["", "대화를 선택하세요"], ...h.state.conversations.filter((c) => !c.archived && conversationVisibleOnDevice(h.state, c, h.state.pocketPersonaActorId)).map((c) => [c.id, c.title])]);
 }
 var refresh = (h, action, data = {}) => h.action(h.app, action, data);
 function webData(h) {
@@ -30267,7 +30269,7 @@ function webAction(h, action, data = {}) {
 }
 function shareWeb(h, root, id) {
   const recipient = conversations(h, "web-recipient");
-  root.append(recipient, act5("Share in conversation", () => webAction(h, "share", { id, conversationId: h.ui.drafts["web-recipient"] })));
+  root.append(recipient, act5("대화에서 공유", () => webAction(h, "share", { id, conversationId: h.ui.drafts["web-recipient"] })));
 }
 function quiz(h, root, value) {
   const result = quizResult(value), intro = card(value.title, value.summary);
@@ -30290,7 +30292,7 @@ function quiz(h, root, value) {
     });
     form.append(group);
   });
-  const finish = button("See my result", "lp-button lp-button-primary");
+  const finish = button("내 결과 보기", "lp-button lp-button-primary");
   finish.type = "submit";
   finish.disabled = h.busy;
   form.append(finish);
@@ -30305,18 +30307,18 @@ function quiz(h, root, value) {
     shareWeb(h, resultCard, value.id);
     root.append(resultCard);
   }
-  const contacts = select4(h, "quiz-contact", "Try it with a contact", [["", "Choose a contact"], ...h.state.contacts.filter((c) => !hiddenDatingContact(h.state, c.id)).map((c) => [c.id, c.name])]);
-  root.append(contacts, act5("Ask them to take the quiz", () => webAction(h, "quiz_partner", { id: value.id, contactId: h.ui.drafts["quiz-contact"] })));
+  const contacts = select4(h, "quiz-contact", "연락처와 함께 해보기", [["", "연락처를 선택하세요"], ...h.state.contacts.filter((c) => !hiddenDatingContact(h.state, c.id)).map((c) => [c.id, c.name])]);
+  root.append(contacts, act5("퀴즈 같이 해보자고 하기", () => webAction(h, "quiz_partner", { id: value.id, contactId: h.ui.drafts["quiz-contact"] })));
   if (value.partner) {
     const partnerResult = quizResult(value, value.partner.answers);
-    root.append(card(`${value.partner.name} · ${partnerResult?.title || "Result"}`, partnerResult?.text || ""));
+    root.append(card(`${value.partner.name} · ${partnerResult?.title || "결과"}`, partnerResult?.text || ""));
   }
 }
 
 // src/frontend/apps/sticker-library-app.ts
 function renderStickerLibrary(h, root, back) {
   const data = nativeFor(h.state), stickers = libraryStickers(data), panel = h.ui.panels.stickers || "library";
-  const packOptions = [["mine", "My stickers"], ...data.stickerPacks.map((p) => [p.id, p.name])];
+  const packOptions = [["mine", "내 스티커"], ...data.stickerPacks.map((p) => [p.id, p.name])];
   const drafts = h.ui.drafts;
   if (drafts["created-pack-name"]) {
     const created = data.stickerPacks.filter((p) => p.name === drafts["created-pack-name"]).at(-1);
@@ -30326,7 +30328,7 @@ function renderStickerLibrary(h, root, back) {
     delete drafts["created-pack-field"];
   }
   const packPicker = (key) => {
-    const row = el("div", "st-pack-destination"), add = textButton("New pack", () => {
+    const row = el("div", "st-pack-destination"), add = textButton("새 팩", () => {
       drafts["pack-return"] = panel;
       drafts["pack-target-field"] = key;
       drafts["pack-id"] = "";
@@ -30335,7 +30337,7 @@ function renderStickerLibrary(h, root, back) {
     }, "na-button");
     add.setAttribute("aria-label", "Create a sticker pack");
     add.disabled = h.busy;
-    row.append(select4(h, key, "Save to pack", packOptions), add);
+    row.append(select4(h, key, "팩에 저장", packOptions), add);
     return row;
   };
   if (panel === "review" && h.ui.stickerPreview) {
@@ -30345,11 +30347,11 @@ function renderStickerLibrary(h, root, back) {
     if (!packOptions.some(([id]) => id === drafts["review-sticker-pack"]))
       drafts["review-sticker-pack"] = "mine";
     root.classList.add("na-editor");
-    root.append(header("Review generated sticker", subBack(h, "create")));
-    const name = input2(h, "review-sticker-name", "Sticker name");
+    root.append(header("생성된 스티커 검토", subBack(h, "create")));
+    const name = input2(h, "review-sticker-name", "스티커 이름");
     name.querySelector("input").required = true;
     name.querySelector("input").maxLength = 70;
-    const details = form(h, "Make it yours", [name, textarea(h, "review-sticker-description", "Sticker description"), input2(h, "review-sticker-caption", "Short caption (optional)"), packPicker("review-sticker-pack")], "Accept sticker", (values) => h.action("stickers", "accept", { previewId: p.id, name: values["review-sticker-name"], description: values["review-sticker-description"], caption: values["review-sticker-caption"], packId: values["review-sticker-pack"] }, () => {
+    const details = form(h, "나만의 스티커로 꾸미기", [name, textarea(h, "review-sticker-description", "스티커 설명"), input2(h, "review-sticker-caption", "짧은 캡션 (선택)"), packPicker("review-sticker-pack")], "스티커 수락", (values) => h.action("stickers", "accept", { previewId: p.id, name: values["review-sticker-name"], description: values["review-sticker-description"], caption: values["review-sticker-caption"], packId: values["review-sticker-pack"] }, () => {
       drafts["sticker-pack"] = drafts["review-sticker-pack"];
       drafts["sticker-search"] = "";
       go(h, "library");
@@ -30362,13 +30364,13 @@ function renderStickerLibrary(h, root, back) {
     const footer = el("div", "st-review-footer");
     footer.setAttribute("role", "group");
     footer.setAttribute("aria-label", "Sticker review actions");
-    const actions = el("div", "st-review-actions"), retry = textButton("Retry generation", () => {
+    const actions = el("div", "st-review-actions"), retry = textButton("생성 다시 시도", () => {
       drafts["sticker-name"] = drafts["review-sticker-name"];
       drafts["sticker-description"] = drafts["review-sticker-description"];
       drafts["sticker-caption"] = drafts["review-sticker-caption"];
       drafts["sticker-destination"] = drafts["review-sticker-pack"];
       h.action("stickers", "generate", { name: drafts["sticker-name"], description: drafts["sticker-description"], caption: drafts["sticker-caption"], packId: drafts["sticker-destination"] });
-    }), discard = textButton("Discard sticker", () => h.action("stickers", "discard", { previewId: p.id }, () => go(h, "create")), "na-button na-danger");
+    }), discard = textButton("스티커 버리기", () => h.action("stickers", "discard", { previewId: p.id }, () => go(h, "create")), "na-button na-danger");
     retry.disabled = discard.disabled = h.busy;
     actions.append(retry, discard);
     footer.append(accept, actions);
@@ -30391,13 +30393,13 @@ function renderStickerLibrary(h, root, back) {
     image.src = d["edit-sticker-image-url"] || "";
     image.alt = d["edit-sticker-description"] || "Sticker preview";
     root.classList.add("na-editor");
-    root.append(header(existing ? "Edit sticker" : "Review sticker", subBack(h, existing ? "preview" : "create")));
+    root.append(header(existing ? "스티커 수정" : "스티커 검토", subBack(h, existing ? "preview" : "create")));
     if (!packOptions.some(([id]) => id === d["edit-sticker-pack"]))
       d["edit-sticker-pack"] = "mine";
-    const name = input2(h, "edit-sticker-name", "Sticker name");
+    const name = input2(h, "edit-sticker-name", "스티커 이름");
     name.querySelector("input").required = true;
     name.querySelector("input").maxLength = 70;
-    body.append(image, form(h, "Sticker details", [name, textarea(h, "edit-sticker-description", "Sticker description"), input2(h, "edit-sticker-caption", "Short caption (optional)"), packPicker("edit-sticker-pack")], "Save sticker", (values) => h.action("stickers", existing ? "edit" : "save", { id: existing, imageId: d["edit-sticker-image-id"], name: values["edit-sticker-name"], description: values["edit-sticker-description"] || values["edit-sticker-name"], caption: values["edit-sticker-caption"], packId: values["edit-sticker-pack"] }, () => {
+    body.append(image, form(h, "스티커 상세", [name, textarea(h, "edit-sticker-description", "스티커 설명"), input2(h, "edit-sticker-caption", "짧은 캡션 (선택)"), packPicker("edit-sticker-pack")], "스티커 저장", (values) => h.action("stickers", existing ? "edit" : "save", { id: existing, imageId: d["edit-sticker-image-id"], name: values["edit-sticker-name"], description: values["edit-sticker-description"] || values["edit-sticker-name"], caption: values["edit-sticker-caption"], packId: values["edit-sticker-pack"] }, () => {
       h.ui.drafts["sticker-search"] = "";
       h.ui.drafts["sticker-pack"] = values["edit-sticker-pack"];
       go(h, "library");
@@ -30407,7 +30409,7 @@ function renderStickerLibrary(h, root, back) {
   }
   if (panel === "pack-edit") {
     root.classList.add("na-editor");
-    root.append(header(h.ui.drafts["pack-id"] ? "Rename pack" : "New pack", subBack(h, "packs")), scroll(form(h, "Make it yours", [input2(h, "pack-name", "Pack name")], "Save pack", (d) => h.action("stickers", "pack_save", { id: h.ui.drafts["pack-id"], name: d["pack-name"] }, () => {
+    root.append(header(h.ui.drafts["pack-id"] ? "팩 이름 변경" : "새 팩", subBack(h, "packs")), scroll(form(h, "나만의 팩 만들기", [input2(h, "pack-name", "팩 이름")], "팩 저장", (d) => h.action("stickers", "pack_save", { id: h.ui.drafts["pack-id"], name: d["pack-name"] }, () => {
       const target = h.ui.drafts["pack-return"];
       if (target && !h.ui.drafts["pack-id"]) {
         h.ui.drafts["created-pack-name"] = h.ui.drafts["pack-name"];
@@ -30420,14 +30422,14 @@ function renderStickerLibrary(h, root, back) {
     return;
   }
   if (panel === "packs") {
-    root.append(header("Sticker packs", subBack(h, "library"), tool("Create sticker pack", "add", () => {
+    root.append(header("스티커 팩", subBack(h, "library"), tool("스티커 팩 만들기", "add", () => {
       h.ui.drafts["pack-return"] = "";
       h.ui.drafts["pack-id"] = "";
       h.ui.drafts["pack-name"] = "";
       go(h, "pack-edit");
     })));
     const body = scroll(), custom = el("div", "st-custom-packs");
-    body.append(el("h2", "st-pack-section", "Your collections"));
+    body.append(el("h2", "st-pack-section", "내 컬렉션"));
     for (const pack of data.stickerPacks) {
       const tile = el("section", "st-custom-pack"), cover = data.stickers.find((s) => s.packId === pack.id);
       if (cover) {
@@ -30438,7 +30440,7 @@ function renderStickerLibrary(h, root, back) {
       } else
         tile.append(icon2("stickers"));
       const copy = el("div");
-      copy.append(el("strong", "", pack.name), el("small", "", `${data.stickers.filter((s) => s.packId === pack.id).length} stickers`));
+      copy.append(el("strong", "", pack.name), el("small", "", `${data.stickers.filter((s) => s.packId === pack.id).length}개 스티커`));
       tile.append(copy, tool(`Rename pack ${pack.name}`, "edit", () => {
         h.ui.drafts["pack-id"] = pack.id;
         h.ui.drafts["pack-name"] = pack.name;
@@ -30447,13 +30449,13 @@ function renderStickerLibrary(h, root, back) {
       custom.append(tile);
     }
     if (!custom.childElementCount)
-      custom.append(textButton("+ Create a collection", () => {
+      custom.append(textButton("+ 컬렉션 만들기", () => {
         h.ui.drafts["pack-return"] = "";
         h.ui.drafts["pack-id"] = "";
         h.ui.drafts["pack-name"] = "";
         go(h, "pack-edit");
       }, "na-button"));
-    body.append(custom, el("p", "st-pack-help", "Removing a collection moves its stickers to My stickers."), el("h2", "st-pack-section", "Ready to collect"));
+    body.append(custom, el("p", "st-pack-help", "컬렉션을 삭제하면 포함된 스티커는 ‘내 스티커’로 이동합니다."), el("h2", "st-pack-section", "수집 가능한 팩"));
     const catalog = el("div", "st-pack-catalog");
     for (const pack of BUILTIN_STICKER_PACKS) {
       const installed = data.installedStickerPacks.includes(pack.id), tile = el("section", "st-catalog-pack"), art = el("div", "st-pack-art");
@@ -30464,7 +30466,7 @@ function renderStickerLibrary(h, root, back) {
         image.loading = "lazy";
         art.append(image);
       }
-      const add = textButton(installed ? "Remove" : "Add pack", () => h.action("stickers", installed ? "pack_remove" : "pack_install", { id: pack.id }), "na-button" + (installed ? "" : " na-primary"));
+      const add = textButton(installed ? "삭제" : "팩 추가", () => h.action("stickers", installed ? "pack_remove" : "pack_install", { id: pack.id }), "na-button" + (installed ? "" : " na-primary"));
       add.setAttribute("aria-label", `${installed ? "Remove" : "Add"} pack ${pack.name}`);
       add.disabled = h.busy;
       tile.append(art, el("h3", "", pack.name), el("small", "", `${pack.items.length} stickers${pack.items.some((s) => s.animated) ? " · animated" : ""}`), add);
@@ -30484,7 +30486,7 @@ function renderStickerLibrary(h, root, back) {
         frame.append(image);
       } else
         frame.append(icon2("image"));
-      frame.append(el("figcaption", "", h.status || "Generating sticker…"));
+      frame.append(el("figcaption", "", h.status || "스티커 생성 중…"));
       if (progress?.totalSteps && progress.totalSteps > 0) {
         const meter = el("progress");
         meter.max = progress.totalSteps;
@@ -30497,19 +30499,19 @@ function renderStickerLibrary(h, root, back) {
       return;
     }
     root.classList.add("na-editor");
-    root.append(header("Add stickers", subBack(h, "library")));
+    root.append(header("스티커 추가", subBack(h, "library")));
     const body = scroll(), sources = el("div", "st-add-sources"), pack = () => h.ui.drafts["sticker-destination"] || "mine";
     if (!packOptions.some(([id]) => id === h.ui.drafts["sticker-destination"]))
       h.ui.drafts["sticker-destination"] = packOptions.some(([id]) => id === h.ui.drafts["sticker-pack"]) ? h.ui.drafts["sticker-pack"] : "mine";
     body.append(packPicker("sticker-destination"));
-    for (const [title, copy, name, run, disabled] of [["Gallery", "Use a saved image", "image", () => h.gallery(h.ui.drafts["sticker-description"] || "", h.ui.drafts["sticker-caption"] || "", pack(), h.ui.drafts["sticker-name"] || ""), !h.images], ["Upload", "PNG, WebP, GIF or JPEG", "receive", () => h.upload(h.ui.drafts["sticker-description"] || "", h.ui.drafts["sticker-caption"] || "", pack(), h.ui.drafts["sticker-name"] || ""), !h.images]]) {
+    for (const [title, copy, name, run, disabled] of [["갤러리", "저장된 이미지 사용", "image", () => h.gallery(h.ui.drafts["sticker-description"] || "", h.ui.drafts["sticker-caption"] || "", pack(), h.ui.drafts["sticker-name"] || ""), !h.images], ["업로드", "PNG, WebP, GIF 또는 JPEG", "receive", () => h.upload(h.ui.drafts["sticker-description"] || "", h.ui.drafts["sticker-caption"] || "", pack(), h.ui.drafts["sticker-name"] || ""), !h.images]]) {
       const b = tool(title, name, run, "st-source-tile");
       b.append(el("strong", "", title), el("small", "", copy));
       b.disabled = disabled || h.busy;
       sources.append(b);
     }
-    body.append(sources, el("h2", "st-create-heading", "Make a new sticker"), input2(h, "sticker-name", "Sticker name (optional)"), textarea(h, "sticker-description", "Sticker description"), input2(h, "sticker-caption", "Short caption (optional)"));
-    const generate = textButton("Generate a chibi sticker", () => h.action("stickers", "generate", { name: h.ui.drafts["sticker-name"], description: h.ui.drafts["sticker-description"], caption: h.ui.drafts["sticker-caption"], packId: pack() }), "na-button na-primary");
+    body.append(sources, el("h2", "st-create-heading", "새 스티커 만들기"), input2(h, "sticker-name", "스티커 이름 (선택)"), textarea(h, "sticker-description", "스티커 설명"), input2(h, "sticker-caption", "짧은 캡션 (선택)"));
+    const generate = textButton("SD/치비 스티커 생성", () => h.action("stickers", "generate", { name: h.ui.drafts["sticker-name"], description: h.ui.drafts["sticker-description"], caption: h.ui.drafts["sticker-caption"], packId: pack() }), "na-button na-primary");
     generate.disabled = !h.imageGeneration || h.busy;
     body.append(generate);
     if (h.ui.stickerPreview)
@@ -30517,22 +30519,22 @@ function renderStickerLibrary(h, root, back) {
     root.append(body);
     return;
   }
-  const managing = h.ui.drafts["sticker-manage"] === "yes", selected = new Set((h.ui.drafts["sticker-selected"] || "").split("|").filter(Boolean)), top = header("Stickers", back, tool(managing ? "Finish editing stickers" : "Edit stickers", managing ? "close" : "edit", () => {
+  const managing = h.ui.drafts["sticker-manage"] === "yes", selected = new Set((h.ui.drafts["sticker-selected"] || "").split("|").filter(Boolean)), top = header("스티커", back, tool(managing ? "스티커 편집 완료" : "스티커 편집", managing ? "close" : "edit", () => {
     h.ui.drafts["sticker-manage"] = managing ? "no" : "yes";
     h.ui.drafts["sticker-selected"] = "";
     h.render();
-  }), tool("Manage sticker packs", "tabs", () => go(h, "packs")), tool("Add stickers", "add", () => go(h, "create")));
+  }), tool("스티커 팩 관리", "tabs", () => go(h, "packs")), tool("스티커 추가", "add", () => go(h, "create")));
   root.append(top);
   const search = el("div", "st-search"), query = el("input");
   query.type = "search";
-  query.placeholder = "Find a sticker";
-  query.setAttribute("aria-label", "Find a sticker");
+  query.placeholder = "스티커 찾기";
+  query.setAttribute("aria-label", "스티커 찾기");
   query.value = h.ui.drafts["sticker-search"] || "";
   search.append(icon2("search"), query);
   root.append(search);
   const packs = libraryPacks(data), rail = el("div", "st-pack-rail");
   rail.setAttribute("role", "group");
-  rail.setAttribute("aria-label", "Sticker packs");
+  rail.setAttribute("aria-label", "스티커 팩");
   const active = packs.some((p) => p.id === h.ui.drafts["sticker-pack"]) ? h.ui.drafts["sticker-pack"] : "all";
   for (const pack of packs) {
     const b = textButton(pack.name, () => {
@@ -30550,7 +30552,7 @@ function renderStickerLibrary(h, root, back) {
   });
   const body = scroll(), grid = el("div", "st-library-grid");
   grid.setAttribute("role", "group");
-  grid.setAttribute("aria-label", "Sticker library");
+  grid.setAttribute("aria-label", "스티커 보관함");
   const show = () => {
     grid.replaceChildren();
     const filtered = stickers.filter((s) => inStickerPack(s, active) && `${s.name || ""} ${s.description} ${s.caption}`.toLowerCase().includes(query.value.toLowerCase()));
@@ -30584,7 +30586,7 @@ function renderStickerLibrary(h, root, back) {
       grid.append(b);
     }
     if (!filtered.length)
-      grid.append(empty2(stickers.length ? "No matching stickers" : "Your sticker drawer", "Add your own stickers or browse ready-made packs.", "stickers"));
+      grid.append(empty2(stickers.length ? "일치하는 스티커가 없습니다" : "스티커 보관함", "나만의 스티커를 추가하거나 준비된 팩을 둘러보세요.", "stickers"));
   };
   query.oninput = () => {
     h.ui.drafts["sticker-search"] = query.value;
@@ -30600,9 +30602,9 @@ function renderStickerLibrary(h, root, back) {
       const image = el("img");
       image.src = stickerImageUrl(sticker);
       image.alt = sticker.description;
-      preview.append(tool("Close sticker preview", "close", () => go(h, "library")), image, el("p", "", stickerLabel(sticker)), el("small", "", "Use this sticker from a conversation’s attachment menu."));
+      preview.append(tool("스티커 미리보기 닫기", "close", () => go(h, "library")), image, el("p", "", stickerLabel(sticker)), el("small", "", "대화창의 첨부 메뉴에서 이 스티커를 사용할 수 있습니다."));
       if (!sticker.builtinId)
-        preview.append(textButton("Edit sticker", () => edit(sticker), "na-button na-primary"));
+        preview.append(textButton("스티커 수정", () => edit(sticker), "na-button na-primary"));
       body.prepend(preview);
     }
   }
@@ -30610,12 +30612,12 @@ function renderStickerLibrary(h, root, back) {
   const footer = el("footer", "st-library-footer");
   footer.append(el("span", "", managing ? `${selected.size} selected` : `${stickers.length} sticker${stickers.length === 1 ? "" : "s"}`));
   if (managing) {
-    const actions = el("div", "st-selection-actions"), destination = select4(h, "sticker-move", "Move to pack", packOptions), move = textButton("Move selected", () => h.action("stickers", "move", { ids: [...selected], packId: h.ui.drafts["sticker-move"] || "mine" }, () => {
+    const actions = el("div", "st-selection-actions"), destination = select4(h, "sticker-move", "팩으로 이동", packOptions), move = textButton("선택 항목 이동", () => h.action("stickers", "move", { ids: [...selected], packId: h.ui.drafts["sticker-move"] || "mine" }, () => {
       h.ui.drafts["sticker-selected"] = "";
       h.render();
     }), "na-button");
     move.disabled = !selected.size || h.busy;
-    const remove = textButton("Delete selected", () => h.action("stickers", "delete_many", { ids: [...selected] }, () => {
+    const remove = textButton("선택 항목 삭제", () => h.action("stickers", "delete_many", { ids: [...selected] }, () => {
       h.ui.drafts["sticker-selected"] = "";
       h.render();
     }), "na-button na-danger");
@@ -30623,14 +30625,14 @@ function renderStickerLibrary(h, root, back) {
     actions.append(destination, move, remove);
     footer.append(actions);
   } else
-    footer.append(textButton("Browse packs", () => go(h, "packs"), "na-text-button"));
+    footer.append(textButton("팩 둘러보기", () => go(h, "packs"), "na-text-button"));
   root.append(footer);
 }
 function stickerTray(options) {
   const tray = el("section", "st-chat-tray");
   tray.setAttribute("aria-label", "Stickers");
   const head = el("header");
-  head.append(el("strong", "", "Stickers"), tool("Manage sticker library", "add", options.manage), tool("Close stickers", "close", options.close));
+  head.append(el("strong", "", "스티커"), tool("스티커 보관함 관리", "add", options.manage), tool("스티커 닫기", "close", options.close));
   tray.append(head);
   const collection = stickerCollection({ ...options, verb: "Send", choose: (s) => options.send(s.id) });
   tray.append(collection.root);
@@ -30648,7 +30650,7 @@ function stickerTray(options) {
 function renderBank(h, root, back) {
   const wallet = nativeFor(h.state).wallet, panel = h.ui.panels.bank || "home", money = (n) => formatMoney(n, wallet.currency);
   const navigate = (view, id) => go(h, view, id), send = (action, data, view = "home") => h.action("bank", action, data, () => navigate(view));
-  const nav = () => bottomNav(h, [["home", "Home", "wallet"], ["activity", "Activity", "chart"], ["plans", "Plans", "calendar"], ["settings", "Settings", "settings"]], panel);
+  const nav = () => bottomNav(h, [["home", "홈", "wallet"], ["activity", "활동", "chart"], ["plans", "계획", "calendar"], ["settings", "설정", "settings"]], panel);
   const card = () => {
     const face = el("div", "bk-debit-card"), top = el("div", "bk-card-top");
     top.append(el("strong", "", "pocket"), icon2("wallet"));
@@ -30656,7 +30658,7 @@ function renderBank(h, root, back) {
     chip.setAttribute("aria-hidden", "true");
     face.append(top, chip, el("span", "bk-card-number", "••••  ••••  ••••  0427"));
     const foot = el("div", "bk-card-foot");
-    foot.append(el("span", "", h.state.pocketPersona.displayName), el("strong", "", "DEBIT"));
+    foot.append(el("span", "", h.state.pocketPersona.displayName), el("strong", "", "체크카드"));
     face.append(foot);
     return face;
   };
@@ -30664,12 +30666,12 @@ function renderBank(h, root, back) {
     const list = el("div", "bk-transactions");
     for (const tx of [...wallet.transactions].reverse().slice(0, limit)) {
       const row = textButton("", () => navigate("transaction", tx.id), "bk-transaction"), copy = el("span", "bk-transaction-copy");
-      copy.append(el("strong", "", tx.label), el("small", "", tx.external ? `Paid by ${tx.payer}` : tx.category));
+      copy.append(el("strong", "", tx.label), el("small", "", tx.external ? `결제자: ${tx.payer}` : tx.category));
       row.append(avatar(tx.category, "bk-merchant"), copy, el("strong", tx.amount > 0 ? "bk-income" : "", `${tx.external ? "" : tx.amount > 0 ? "+" : ""}${money(tx.external ? Math.abs(tx.amount) : tx.amount)}`));
       list.append(row);
     }
     if (!wallet.transactions.length)
-      list.append(empty2("A fresh start", "Your payments and incoming money will appear here.", "wallet"));
+      list.append(empty2("새로운 시작", "결제 내역과 입금 내역이 여기에 표시됩니다.", "wallet"));
     return list;
   };
   const editor = (title, ...children) => {
@@ -30677,12 +30679,12 @@ function renderBank(h, root, back) {
     root.classList.add("na-editor");
   };
   if (["add", "pay", "transfer"].includes(panel)) {
-    const incoming = panel === "add", transfer = panel === "transfer", title = incoming ? "Add money" : transfer ? "Send money" : "Record a payment";
-    const amount = input2(h, "bank-amount", "Amount", "number"), label = input2(h, "bank-label", transfer ? "To" : "Description"), category = select4(h, "bank-category", "Category", ["Food", "Travel", "Home", "Shopping", "Gift", "Salary", "Transfer", "Other"].map((c) => [c, c]), incoming ? "Salary" : transfer ? "Transfer" : "Food");
+    const incoming = panel === "add", transfer = panel === "transfer", title = incoming ? "돈 추가" : transfer ? "송금" : "결제 기록";
+    const amount = input2(h, "bank-amount", "금액", "number"), label = input2(h, "bank-label", transfer ? "받는 사람" : "설명"), category = select4(h, "bank-category", "카테고리", ["Food", "Travel", "Home", "Shopping", "Gift", "Salary", "Transfer", "Other"].map((c) => [c, c]), incoming ? "Salary" : transfer ? "Transfer" : "Food");
     amount.classList.add("bk-amount-field");
     const available = el("div", "bk-available");
-    available.append(el("span", "", "Available balance"), el("strong", "", money(wallet.balance)));
-    editor(title, available, form(h, title, [amount, label, category, ...!incoming ? [input2(h, "bank-payer", "Paid by", "text", "You")] : []], incoming ? "Add to balance" : transfer ? "Send money" : "Save payment", (d) => send("transaction", { amount: Math.abs(Number(d["bank-amount"])) * (incoming ? 1 : -1), label: transfer ? `Transfer to ${d["bank-label"]}` : d["bank-label"], category: d["bank-category"], payer: d["bank-payer"] || "You" })));
+    available.append(el("span", "", "사용 가능 잔액"), el("strong", "", money(wallet.balance)));
+    editor(title, available, form(h, title, [amount, label, category, ...!incoming ? [input2(h, "bank-payer", "결제자", "text", "You")] : []], incoming ? "잔액에 추가" : transfer ? "송금하기" : "결제 저장", (d) => send("transaction", { amount: Math.abs(Number(d["bank-amount"])) * (incoming ? 1 : -1), label: transfer ? `${d["bank-label"]}에게 송금` : d["bank-label"], category: d["bank-category"], payer: d["bank-payer"] || "You" })));
     return;
   }
   if (panel === "transaction") {
@@ -30692,48 +30694,48 @@ function renderBank(h, root, back) {
       return;
     }
     const detail = el("div", "bk-receipt");
-    detail.append(avatar(tx.category, "bk-receipt-icon"), el("h2", "", tx.label), el("strong", "bk-receipt-amount", money(tx.amount)), el("span", "", tx.at.slice(0, 10) || "Story date not set"));
+    detail.append(avatar(tx.category, "bk-receipt-icon"), el("h2", "", tx.label), el("strong", "bk-receipt-amount", money(tx.amount)), el("span", "", tx.at.slice(0, 10) || "이야기 속 날짜 미설정"));
     const fields = el("dl", "bk-receipt-fields");
-    for (const [a, b] of [["Category", tx.category], ["Paid by", tx.payer], ["Account", wallet.currency]])
+    for (const [a, b] of [["카테고리", tx.category], ["결제자", tx.payer], ["계좌", wallet.currency]])
       fields.append(el("dt", "", a), el("dd", "", b));
     detail.append(fields);
     if (!["Loan", "Bill", "Stream"].includes(tx.category))
-      detail.append(textButton("Undo this transaction", () => send("transaction_delete", { id: tx.id }), "na-button na-danger"));
-    editor("Transaction", detail);
+      detail.append(textButton("이 거래 취소", () => send("transaction_delete", { id: tx.id }), "na-button na-danger"));
+    editor("거래", detail);
     return;
   }
   if (panel === "settings") {
-    root.append(header("Wallet settings", back));
+    root.append(header("지갑 설정", back));
     const body = scroll();
     body.classList.add("bk-settings");
     const linked = h.state.trackers.find((t) => t.id === wallet.trackerId), sync = el("section", "bk-sync");
-    sync.append(el("h2", "", "Money tracker"), el("p", "", linked ? `${linked.label} shares this wallet’s balance. Bank payments and counter changes stay in sync.` : "Connect an existing money counter so it shares this balance."));
+    sync.append(el("h2", "", "머니 트래커"), el("p", "", linked ? `${linked.label}이(가) 이 지갑의 잔액을 공유합니다. 은행 결제와 카운터 변경이 서로 동기화됩니다.` : "기존 머니 카운터를 연결해 이 잔액을 공유하세요."));
     if (linked)
-      sync.append(textButton("Disconnect tracker", () => send("tracker_unlink", {}, "settings")));
+      sync.append(textButton("트래커 연결 해제", () => send("tracker_unlink", {}, "settings")));
     else {
       const targets = h.state.trackers.filter((t) => t.kind === "counter" || t.kind === "meter");
       if (targets.length) {
-        const choice = select4(h, "bank-tracker", "Money tracker", targets.map((t) => [t.id, `${t.label} · ${t.value} ${t.unit}`]));
+        const choice = select4(h, "bank-tracker", "머니 트래커", targets.map((t) => [t.id, `${t.label} · ${t.value} ${t.unit}`]));
         const actions = el("div", "bk-sync-choices");
-        actions.append(textButton("Use tracker balance", () => send("tracker_link", { trackerId: h.ui.drafts["bank-tracker"] || targets[0].id, source: "tracker" }, "settings")), textButton("Use bank balance", () => send("tracker_link", { trackerId: h.ui.drafts["bank-tracker"] || targets[0].id, source: "bank" }, "settings")));
+        actions.append(textButton("트래커 잔액 사용", () => send("tracker_link", { trackerId: h.ui.drafts["bank-tracker"] || targets[0].id, source: "tracker" }, "settings")), textButton("은행 잔액 사용", () => send("tracker_link", { trackerId: h.ui.drafts["bank-tracker"] || targets[0].id, source: "bank" }, "settings")));
         sync.append(choice, actions);
       } else
-        sync.append(el("small", "", "Create a numeric counter or meter in Trackers to connect it here."));
+        sync.append(el("small", "", "트래커에서 숫자 카운터나 미터를 만들면 여기에 연결할 수 있어요."));
     }
-    body.append(sync, form(h, "Adjust balance", [input2(h, "amount", "Balance", "number", String(wallet.balance))], "Save balance", (d) => send("balance", d, "settings")));
+    body.append(sync, form(h, "잔액 조정", [input2(h, "amount", "잔액", "number", String(wallet.balance))], "잔액 저장", (d) => send("balance", d, "settings")));
     const currencies = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("currency") : ["USD", "EUR", "GBP", "JPY", "BRL", "PYG"];
     if (!currencies.includes(wallet.currency))
       currencies.unshift(wallet.currency);
-    body.append(form(h, "Currency", [select4(h, "currency", "Currency", currencies.map((c) => [c, c]), wallet.currency), input2(h, "factor", "Conversion factor (optional)", "number")], "Change currency", (d) => send("currency", d, "settings")), form(h, "Custom currency", [input2(h, "customCurrency", "Currency name or symbol"), input2(h, "customFactor", "Conversion factor (optional)", "number")], "Use custom currency", (d) => send("currency", { currency: d.customCurrency, factor: d.customFactor }, "settings")));
+    body.append(form(h, "통화", [select4(h, "currency", "통화", currencies.map((c) => [c, c]), wallet.currency), input2(h, "factor", "환산 비율 (선택)", "number")], "통화 변경", (d) => send("currency", d, "settings")), form(h, "사용자 지정 통화", [input2(h, "customCurrency", "통화 이름 또는 기호"), input2(h, "customFactor", "환산 비율 (선택)", "number")], "사용자 지정 통화 사용", (d) => send("currency", { currency: d.customCurrency, factor: d.customFactor }, "settings")));
     root.append(body, nav());
     root.classList.add("na-editor");
     return;
   }
   if (panel === "loan_add" || panel === "bill_add") {
     if (panel === "loan_add")
-      editor("New loan", form(h, "Loan details", [input2(h, "name", "Loan name"), input2(h, "amount", "Principal", "number"), input2(h, "months", "Term in months", "number", "12"), input2(h, "annualRate", "Annual interest (%)", "number", "0")], "Add loan", (d) => send("loan_add", d, "plans")));
+      editor("새 대출", form(h, "대출 정보", [input2(h, "name", "대출 이름"), input2(h, "amount", "원금", "number"), input2(h, "months", "기간(개월)", "number", "12"), input2(h, "annualRate", "연 이자율(%)", "number", "0")], "대출 추가", (d) => send("loan_add", d, "plans")));
     else
-      editor("New bill", form(h, "Bill details", [input2(h, "name", "Bill name"), input2(h, "amount", "Amount", "number"), input2(h, "day", "Day of month", "number", "1"), select4(h, "repeat", "Repeats", [["monthly", "Every month"], ["once", "One time"]], "monthly"), input2(h, "date", "Date for one-time bill", "date")], "Add bill", (d) => send("bill_add", d, "plans")));
+      editor("새 청구서", form(h, "청구서 정보", [input2(h, "name", "청구서 이름"), input2(h, "amount", "금액", "number"), input2(h, "day", "매월 결제일", "number", "1"), select4(h, "repeat", "반복", [["monthly", "매월"], ["once", "한 번만"]], "monthly"), input2(h, "date", "일회성 청구서 날짜", "date")], "청구서 추가", (d) => send("bill_add", d, "plans")));
     return;
   }
   if (panel === "loan") {
@@ -30743,18 +30745,18 @@ function renderBank(h, root, back) {
       return;
     }
     const summary = el("section", "bk-loan-detail");
-    summary.append(el("span", "", "Remaining balance"), el("strong", "", money(loan.remaining)), el("p", "", `${money(loan.payment)} per month · ${(loan.annualRate * 100).toFixed(1)}% annual interest`));
+    summary.append(el("span", "", "남은 금액"), el("strong", "", money(loan.remaining)), el("p", "", `월 ${money(loan.payment)} · 연 이자율 ${(loan.annualRate * 100).toFixed(1)}%`));
     const progress = el("progress");
     progress.max = loan.principal;
     progress.value = loan.principal - loan.remaining;
-    progress.setAttribute("aria-label", "Loan repaid");
-    summary.append(progress, textButton("Pay installment", () => send("loan_pay", { id: loan.id, mode: "installment" }, "plans"), "na-button na-primary"), textButton("Pay in full", () => send("loan_pay", { id: loan.id, mode: "full" }, "plans")));
-    editor(loan.name, summary, form(h, "Early payment", [input2(h, "early-amount", "Payment amount", "number"), input2(h, "early-payer", "Paid by", "text", "You")], "Make early payment", (d) => send("loan_pay", { id: loan.id, mode: "early", amount: d["early-amount"], payer: d["early-payer"] }, "plans")));
+    progress.setAttribute("aria-label", "대출 상환율");
+    summary.append(progress, textButton("할부금 납부", () => send("loan_pay", { id: loan.id, mode: "installment" }, "plans"), "na-button na-primary"), textButton("전액 상환", () => send("loan_pay", { id: loan.id, mode: "full" }, "plans")));
+    editor(loan.name, summary, form(h, "중도 상환", [input2(h, "early-amount", "납부 금액", "number"), input2(h, "early-payer", "결제자", "text", "You")], "중도 상환하기", (d) => send("loan_pay", { id: loan.id, mode: "early", amount: d["early-amount"], payer: d["early-payer"] }, "plans")));
     return;
   }
   if (panel === "plans") {
     const bills = h.ui.drafts["bank-plan-kind"] === "bills", switcher = el("div", "bk-plan-switch");
-    for (const [id, label] of [["loans", "Loans"], ["bills", "Bills"]]) {
+    for (const [id, label] of [["loans", "대출"], ["bills", "청구서"]]) {
       const b = textButton(label, () => {
         h.ui.drafts["bank-plan-kind"] = id;
         h.render();
@@ -30762,37 +30764,37 @@ function renderBank(h, root, back) {
       b.setAttribute("aria-pressed", String(bills === (id === "bills")));
       switcher.append(b);
     }
-    root.append(header("Upcoming payments", back, tool(bills ? "Add bill" : "Add loan", "add", () => navigate(bills ? "bill_add" : "loan_add"))));
+    root.append(header("예정된 결제", back, tool(bills ? "청구서 추가" : "대출 추가", "add", () => navigate(bills ? "bill_add" : "loan_add"))));
     const body = scroll(switcher), list = el("div", "bk-obligations");
     if (!bills)
       for (const loan of wallet.loans) {
         const tile = textButton("", () => navigate("loan", loan.id), "bk-obligation");
-        tile.append(icon2("wallet"), el("strong", "", loan.name), el("span", "", `${money(loan.remaining)} remaining`), el("small", "", `${money(loan.payment)} / month`));
+        tile.append(icon2("wallet"), el("strong", "", loan.name), el("span", "", `${money(loan.remaining)} 남음`), el("small", "", `월 ${money(loan.payment)}`));
         list.append(tile);
       }
     else
       for (const bill of wallet.bills) {
         const paid = bill.paid.includes(bill.repeat === "once" ? bill.date : nativeStoryDate(h.state).slice(0, 7)), tile = el("section", "bk-obligation");
-        tile.append(icon2("calendar"), el("strong", "", bill.name), el("span", "", money(bill.amount)), el("small", "", bill.repeat === "once" ? bill.date : `Day ${bill.day} · monthly`));
-        const pay = textButton(paid ? "Paid" : "Pay bill", () => send("bill_pay", { id: bill.id }, "plans"), "na-button na-small");
+        tile.append(icon2("calendar"), el("strong", "", bill.name), el("span", "", money(bill.amount)), el("small", "", bill.repeat === "once" ? bill.date : `매월 ${bill.day}일`));
+        const pay = textButton(paid ? "납부 완료" : "청구서 납부", () => send("bill_pay", { id: bill.id }, "plans"), "na-button na-small");
         pay.disabled = paid || h.busy;
-        pay.setAttribute("aria-label", `${paid ? "Paid" : "Pay bill"} ${bill.name}`);
-        tile.append(pay, tool(`Remove bill ${bill.name}`, "trash", () => send("bill_delete", { id: bill.id }, "plans")));
+        pay.setAttribute("aria-label", `${paid ? "납부 완료" : "청구서 납부"} ${bill.name}`);
+        tile.append(pay, tool(`${bill.name} 청구서 삭제`, "trash", () => send("bill_delete", { id: bill.id }, "plans")));
         list.append(tile);
       }
     if (!list.childElementCount)
-      list.append(empty2(bills ? "No bills on the horizon" : "A little breathing room", bills ? "Add a bill to keep track of recurring payments." : "Your active loans will appear here.", "calendar"));
+      list.append(empty2(bills ? "예정된 청구서가 없어요" : "조금 여유가 있어요", bills ? "청구서를 추가해 정기 결제를 관리하세요." : "진행 중인 대출이 여기에 표시됩니다.", "calendar"));
     body.append(list);
     root.append(body, nav());
     return;
   }
   if (panel === "activity") {
-    root.append(header("Activity", back));
+    root.append(header("활동", back));
     const body = scroll(), spending = wallet.transactions.filter((t) => t.amount < 0 && !t.external), categories = new Map;
     for (const t of spending)
       categories.set(t.category, (categories.get(t.category) || 0) + Math.abs(t.amount));
     const total = spending.reduce((n, t) => n - t.amount, 0), chart = el("section", "bk-spending");
-    chart.append(el("span", "", "Total spending"), el("strong", "", money(total)));
+    chart.append(el("span", "", "총 지출"), el("strong", "", money(total)));
     const bars = el("div", "bk-category-bars");
     for (const [category, value] of [...categories].sort((a, b) => b[1] - a[1]).slice(0, 5)) {
       const row = el("div");
@@ -30803,30 +30805,30 @@ function renderBank(h, root, back) {
       bars.append(row);
     }
     chart.append(bars);
-    body.append(chart, el("h2", "bk-section-title", "Transactions"), transactionRows(100));
+    body.append(chart, el("h2", "bk-section-title", "거래 내역"), transactionRows(100));
     root.append(body, nav());
     return;
   }
-  root.append(header("pocket bank", back, tool("Wallet settings", "settings", () => navigate("settings"))));
+  root.append(header("pocket bank", back, tool("지갑 설정", "settings", () => navigate("settings"))));
   const body = scroll(), balance = el("section", "bk-balance");
-  balance.append(el("span", "", "Available balance"), el("strong", "lp-wallet-balance", money(wallet.balance)));
+  balance.append(el("span", "", "사용 가능 잔액"), el("strong", "lp-wallet-balance", money(wallet.balance)));
   body.append(balance, card());
   const actions = el("div", "bk-quick-actions");
-  for (const [id, label, name] of [["add", "Add money", "add"], ["pay", "Pay", "wallet"], ["transfer", "Send money", "send"], ["activity", "Insights", "chart"]]) {
+  for (const [id, label, name] of [["add", "돈 추가", "add"], ["pay", "결제", "wallet"], ["transfer", "송금", "send"], ["activity", "분석", "chart"]]) {
     const b = tool(label, name, () => navigate(id), "bk-quick-action");
     b.append(el("span", "", label));
     actions.append(b);
   }
   body.append(actions);
   const stats = el("div", "bk-stats"), spent = wallet.transactions.filter((t) => t.amount < 0 && !t.external).reduce((n, t) => n - t.amount, 0), income = wallet.transactions.filter((t) => t.amount > 0).reduce((n, t) => n + t.amount, 0);
-  for (const [label, value] of [["Money in", income], ["Money out", spent]]) {
+  for (const [label, value] of [["입금", income], ["출금", spent]]) {
     const stat = textButton("", () => navigate("activity"), "bk-stat");
     stat.append(el("small", "", label), el("strong", "", money(value)));
     stats.append(stat);
   }
   body.append(stats);
   const recent = el("div", "bk-section-head");
-  recent.append(el("h2", "", "Recent activity"), textButton("See all", () => navigate("activity"), "na-text-button"));
+  recent.append(el("h2", "", "최근 활동"), textButton("모두 보기", () => navigate("activity"), "na-text-button"));
   body.append(recent, transactionRows(5));
   root.append(body, nav());
 }
@@ -30853,48 +30855,48 @@ function renderBirthdayCalendar(h, root, back) {
   };
   if (panel === "edit") {
     root.classList.add("na-editor");
-    root.append(header(h.ui.drafts["birthday-id"] ? "Edit birthday" : "New birthday", subBack(h, "calendar")));
+    root.append(header(h.ui.drafts["birthday-id"] ? "생일 수정" : "새 생일", subBack(h, "calendar")));
     const remember = el("label", "bd-remember"), check = el("input");
     check.type = "checkbox";
     check.checked = h.ui.drafts["birthday-year-known"] === "yes";
     check.onchange = () => {
       h.ui.drafts["birthday-year-known"] = check.checked ? "yes" : "no";
     };
-    remember.append(check, el("span", "", "Include birth year"));
-    root.append(scroll(form(h, "Their special day", [input2(h, "birthday-name", "Name"), input2(h, "birthday-date", "Birthday", "date", selected), remember, input2(h, "birthday-note", "Birthday note")], "Save birthday", save)));
+    remember.append(check, el("span", "", "출생 연도 포함"));
+    root.append(scroll(form(h, "특별한 날", [input2(h, "birthday-name", "이름"), input2(h, "birthday-date", "생일", "date", selected), remember, input2(h, "birthday-note", "생일 메모")], "생일 저장", save)));
     return;
   }
   if (panel === "suggestions") {
-    root.append(header("From your contacts", subBack(h, "calendar")));
-    const body = scroll(textButton("Find birthdays in contact briefs", () => h.action("birthdays", "suggest"), "na-button na-primary")), grid = el("div", "bd-suggestion-grid");
+    root.append(header("연락처에서 찾기", subBack(h, "calendar")));
+    const body = scroll(textButton("연락처 소개글에서 생일 찾기", () => h.action("birthdays", "suggest"), "na-button na-primary")), grid = el("div", "bd-suggestion-grid");
     for (const b of h.ui.suggestions || []) {
       const tile = el("section");
-      tile.append(avatar(b.name), el("h3", "", b.name), el("strong", "", `${b.month} / ${b.day}`), el("p", "", b.evidence), textButton("Save birthday", () => h.action("birthdays", "save", b, () => {
+      tile.append(avatar(b.name), el("h3", "", b.name), el("strong", "", `${b.month} / ${b.day}`), el("p", "", b.evidence), textButton("생일 저장", () => h.action("birthdays", "save", b, () => {
         h.ui.suggestions = h.ui.suggestions?.filter((s) => s !== b);
         h.render();
       })));
       grid.append(tile);
     }
     if (!grid.childElementCount)
-      grid.append(empty2("Start with the dates you know", "Pocket looks for stated birthdays in saved contact briefs.", "calendar"));
+      grid.append(empty2("알고 있는 날짜부터 시작해 보세요", "Pocket이 저장된 연락처 소개글에서 명시된 생일을 찾아 드려요.", "calendar"));
     body.append(grid);
     root.append(body);
     return;
   }
-  root.append(header("Birthdays", back, tool("Find birthdays from contacts", "search", () => go(h, "suggestions")), tool("Add birthday", "add", () => add())));
-  const body = scroll(), monthHeader = el("div", "bd-month-header"), monthLabel = new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+  root.append(header("생일", back, tool("연락처에서 생일 찾기", "search", () => go(h, "suggestions")), tool("생일 추가", "add", () => add())));
+  const body = scroll(), monthHeader = el("div", "bd-month-header"), monthLabel = new Intl.DateTimeFormat("ko", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
   const shift = (n) => {
     const d = new Date(Date.UTC(year, month - 1 + n, 1));
     h.ui.drafts["birthday-month-view"] = d.toISOString().slice(0, 7);
     h.ui.drafts["birthday-selected"] = d.toISOString().slice(0, 10);
     h.render();
   };
-  monthHeader.append(el("h2", "", monthLabel), tool("Previous month", "back", () => shift(-1)), tool("Next month", "forward", () => shift(1)));
+  monthHeader.append(el("h2", "", monthLabel), tool("이전 달", "back", () => shift(-1)), tool("다음 달", "forward", () => shift(1)));
   body.append(monthHeader);
   const calendar = el("table", "bd-calendar");
-  calendar.setAttribute("aria-label", `${monthLabel} birthdays`);
+  calendar.setAttribute("aria-label", `${monthLabel} 생일`);
   const thead = el("thead"), heading = el("tr");
-  for (const day of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
+  for (const day of ["월", "화", "수", "목", "금", "토", "일"]) {
     const th = el("th", "", day);
     th.scope = "col";
     heading.append(th);
@@ -30912,7 +30914,7 @@ function renderBirthdayCalendar(h, root, back) {
           h.render();
         }, "bd-day");
         b.dataset.date = date;
-        b.setAttribute("aria-label", `${monthLabel.split(" ")[0]} ${day}, ${year}${birthdays.length ? `, ${birthdays.length} birthday${birthdays.length === 1 ? "" : "s"}` : ""}`);
+        b.setAttribute("aria-label", `${year}년 ${month}월 ${day}일${birthdays.length ? `, 생일 ${birthdays.length}명` : ""}`);
         b.setAttribute("aria-pressed", String(selected === date));
         if (date === now)
           b.setAttribute("aria-current", "date");
@@ -30944,27 +30946,27 @@ function renderBirthdayCalendar(h, root, back) {
   calendar.append(tbody);
   body.append(calendar);
   const chosenDate = new Date(selected + "T12:00:00Z"), selectedMonth = chosenDate.getUTCMonth() + 1, selectedDay = chosenDate.getUTCDate(), people = data.birthdays.filter((b) => b.month === selectedMonth && b.day === selectedDay), agenda = el("section", "bd-agenda"), title = el("div", "bd-agenda-heading");
-  title.append(el("h2", "", new Intl.DateTimeFormat("en", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(chosenDate)), el("span", "", `${people.length} celebration${people.length === 1 ? "" : "s"}`));
+  title.append(el("h2", "", new Intl.DateTimeFormat("ko", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(chosenDate)), el("span", "", `축하할 사람 ${people.length}명`));
   agenda.append(title);
   for (const person of people) {
     const item = el("div", "bd-person"), copy = el("div");
-    copy.append(el("strong", "", person.name), el("small", "", person.year && year >= person.year ? `Turning ${year - person.year}` : "Birthday"));
-    item.append(avatar(person.name), copy, tool(`Add ${person.name} birthday to Timeline`, "calendar", () => h.action("birthdays", "timeline", { id: person.id })), tool(`Edit ${person.name}`, "edit", () => {
+    copy.append(el("strong", "", person.name), el("small", "", person.year && year >= person.year ? `만 ${year - person.year}세` : "생일"));
+    item.append(avatar(person.name), copy, tool(`${person.name}님의 생일을 타임라인에 추가`, "calendar", () => h.action("birthdays", "timeline", { id: person.id })), tool(`${person.name}님 수정`, "edit", () => {
       h.ui.drafts["birthday-id"] = person.id;
       h.ui.drafts["birthday-name"] = person.name;
       h.ui.drafts["birthday-note"] = person.note;
       h.ui.drafts["birthday-date"] = `${person.year || year}-${String(person.month).padStart(2, "0")}-${String(person.day).padStart(2, "0")}`;
       h.ui.drafts["birthday-year-known"] = person.year ? "yes" : "no";
       go(h, "edit");
-    }), tool(`Delete ${person.name}`, "trash", () => h.action("birthdays", "delete", { id: person.id })));
+    }), tool(`${person.name}님 삭제`, "trash", () => h.action("birthdays", "delete", { id: person.id })));
     agenda.append(item);
   }
   if (!people.length)
-    agenda.append(el("p", "bd-quiet-day", "A quiet day. Room for someone special."), textButton("Add a birthday", () => add(selected), "na-text-button"));
+    agenda.append(el("p", "bd-quiet-day", "조용한 하루예요. 특별한 사람을 위한 자리가 남아 있어요."), textButton("생일 추가", () => add(selected), "na-text-button"));
   body.append(agenda);
   if (data.birthdays.length) {
     const upcoming = [...data.birthdays].map((b) => ({ b, date: nextBirthday(b, now) })).filter((b) => b.date).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4), strip = el("div", "bd-upcoming");
-    strip.append(el("h3", "", "Coming up"));
+    strip.append(el("h3", "", "다가오는 생일"));
     for (const { b, date } of upcoming) {
       const pick = textButton("", () => {
         h.ui.drafts["birthday-selected"] = date;
@@ -31008,13 +31010,13 @@ function renderPocketBrowser(h, root, back) {
   };
   const addressBar = el("form", "br-address-bar"), address = el("input");
   address.type = "search";
-  address.setAttribute("aria-label", "Search or enter address");
-  address.placeholder = "Search or enter address";
+  address.setAttribute("aria-label", "검색어 또는 주소 입력");
+  address.placeholder = "검색어 또는 주소 입력";
   address.value = h.ui.drafts["web-query"] || page?.address || "";
   address.oninput = () => {
     h.ui.drafts["web-query"] = address.value;
   };
-  addressBar.append(icon2(h.ui.private ? "user" : "lock"), address, tool("Go to address", "forward", () => search(address.value)));
+  addressBar.append(icon2(h.ui.private ? "user" : "lock"), address, tool("주소로 이동", "forward", () => search(address.value)));
   addressBar.onsubmit = (e) => {
     e.preventDefault();
     search(address.value);
@@ -31023,31 +31025,31 @@ function renderPocketBrowser(h, root, back) {
   chrome.append(addressBar);
   root.append(chrome);
   const toolbar = el("nav", "br-toolbar");
-  toolbar.setAttribute("aria-label", "Browser controls");
-  const previous = tool("Back in browser", "back", () => {
+  toolbar.setAttribute("aria-label", "브라우저 컨트롤");
+  const previous = tool("브라우저 뒤로", "back", () => {
     if (panel !== "browse") {
       go(h, "browse");
       return;
     }
     webAction(h, "back");
-  }), next = tool("Forward in browser", "forward", () => webAction(h, "forward"));
+  }), next = tool("브라우저 앞으로", "forward", () => webAction(h, "forward"));
   previous.disabled = panel === "browse" && (!tab || tab.index < 0);
   next.disabled = !tab || tab.index >= tab.pages.length - 1;
   const menu = el("details", "br-menu"), summary = el("summary");
-  summary.setAttribute("aria-label", "Browser menu");
+  summary.setAttribute("aria-label", "브라우저 메뉴");
   summary.append(icon2("more"));
   const items = el("div", "br-menu-items");
-  back.append(document.createTextNode("Back to Pocket"));
-  items.append(textButton("New tab", () => {
+  back.append(document.createTextNode("Pocket으로 돌아가기"));
+  items.append(textButton("새 탭", () => {
     h.ui.panels.browser = "browse";
     webAction(h, "tab_new");
-  }), textButton("Bookmarks", () => go(h, "saved")), textButton("History", () => go(h, "history")), textButton("Quizzes", () => go(h, "quizzes")), textButton(h.ui.private ? "Close private session" : "Open private session", switchPrivacy), back);
+  }), textButton("북마크", () => go(h, "saved")), textButton("방문 기록", () => go(h, "history")), textButton("퀴즈", () => go(h, "quizzes")), textButton(h.ui.private ? "비공개 세션 종료" : "비공개 세션 열기", switchPrivacy), back);
   menu.append(summary, items);
-  const tabs = tool(`Browser tabs, ${web.tabs.length}`, "tabs", () => go(h, "tabs"));
+  const tabs = tool(`브라우저 탭 ${web.tabs.length}개`, "tabs", () => go(h, "tabs"));
   tabs.append(el("span", "br-tab-count", String(web.tabs.length)));
-  toolbar.append(previous, next, tool("Share page", "share", () => go(h, "share")), tool("Bookmarks", "bookmark", () => go(h, "saved")), tabs, menu);
+  toolbar.append(previous, next, tool("페이지 공유", "share", () => go(h, "share")), tool("북마크", "bookmark", () => go(h, "saved")), tabs, menu);
   if (!page)
-    toolbar.querySelector('[aria-label="Share page"]').disabled = true;
+    toolbar.querySelector('[aria-label="페이지 공유"]').disabled = true;
   const body = scroll();
   body.classList.add("br-document");
   root.append(body, toolbar);
@@ -31060,7 +31062,7 @@ function renderPocketBrowser(h, root, back) {
   });
   if (panel === "tabs") {
     const top = el("div", "br-view-title");
-    top.append(el("h2", "", h.ui.private ? "Private tabs" : "Your tabs"), tool("New tab", "add", () => {
+    top.append(el("h2", "", h.ui.private ? "비공개 탭" : "내 탭"), tool("새 탭", "add", () => {
       h.ui.panels.browser = "browse";
       webAction(h, "tab_new");
     }));
@@ -31068,20 +31070,20 @@ function renderPocketBrowser(h, root, back) {
     const grid = el("div", "br-tab-overview");
     for (const t of web.tabs) {
       const p = web.pages.find((p) => p.id === t.pages[t.index]), tile = el("section"), head = el("div");
-      head.append(el("strong", "", p?.title || "New tab"), tool(`Close tab ${p?.title || "New tab"}`, "close", () => webAction(h, "tab_close", { id: t.id })));
+      head.append(el("strong", "", p?.title || "새 탭"), tool(`${p?.title || "새 탭"} 탭 닫기`, "close", () => webAction(h, "tab_close", { id: t.id })));
       const preview = textButton("", () => {
         h.ui.panels.browser = "browse";
         webAction(h, "tab_select", { id: t.id });
       }, "br-tab-preview");
-      preview.append(el("span", "", p?.address || "pocket"), el("h3", "", p?.title || "A fresh page"), el("p", "", p?.summary || "What will you find next?"));
+      preview.append(el("span", "", p?.address || "pocket"), el("h3", "", p?.title || "새 페이지"), el("p", "", p?.summary || "다음엔 무엇을 발견하게 될까요?"));
       if (t.id === web.activeTab)
         tile.dataset.selected = "true";
       tile.append(head, preview);
       grid.append(tile);
     }
     if (!grid.childElementCount)
-      grid.append(empty2("A fresh window", "Open a tab to begin.", "tabs"));
-    body.append(grid, textButton("+ New tab", () => {
+      grid.append(empty2("새 창", "탭을 열어 시작하세요.", "tabs"));
+    body.append(grid, textButton("+ 새 탭", () => {
       h.ui.panels.browser = "browse";
       webAction(h, "tab_new");
     }, "na-button na-primary"));
@@ -31089,17 +31091,17 @@ function renderPocketBrowser(h, root, back) {
   }
   if (panel === "share") {
     body.classList.add("na-editor");
-    body.append(header("Share this page", subBack(h, "browse")));
+    body.append(header("이 페이지 공유", subBack(h, "browse")));
     if (page)
-      body.append(el("h2", "", page.title), el("p", "", page.summary), conversations(h, "web-recipient"), textButton("Share in conversation", () => webAction(h, "share", { id: page.id, conversationId: h.ui.drafts["web-recipient"] }), "na-button na-primary"));
+      body.append(el("h2", "", page.title), el("p", "", page.summary), conversations(h, "web-recipient"), textButton("대화에서 공유", () => webAction(h, "share", { id: page.id, conversationId: h.ui.drafts["web-recipient"] }), "na-button na-primary"));
     return;
   }
   if (panel === "quizzes") {
     body.classList.add("na-editor");
-    body.append(header("Quizzes", subBack(h, "browse")));
+    body.append(header("퀴즈", subBack(h, "browse")));
     const current = web.quizzes.find((q) => q.id === h.ui.selected.quiz);
     if (current) {
-      body.append(textButton("All quizzes", () => {
+      body.append(textButton("모든 퀴즈", () => {
         h.ui.selected.quiz = "";
         h.render();
       }, "na-text-button"));
@@ -31107,20 +31109,20 @@ function renderPocketBrowser(h, root, back) {
       return;
     }
     const picks = el("div", "br-quiz-catalog");
-    picks.append(textButton("The little getaway quiz", () => webAction(h, "quiz_starter"), "br-quiz-cover"));
+    picks.append(textButton("작은 여행 퀴즈", () => webAction(h, "quiz_starter"), "br-quiz-cover"));
     for (const q of web.quizzes)
       picks.append(textButton(q.title, () => {
         h.ui.selected.quiz = q.id;
         h.render();
       }, "br-quiz-cover"));
-    body.append(picks, form(h, "Make a quiz", [input2(h, "quiz-topic", "What should it be about?")], "Make a quiz", (d) => webAction(h, "quiz_create", { topic: d["quiz-topic"] })));
+    body.append(picks, form(h, "퀴즈 만들기", [input2(h, "quiz-topic", "어떤 주제로 만들까요?")], "퀴즈 만들기", (d) => webAction(h, "quiz_create", { topic: d["quiz-topic"] })));
     return;
   }
   if (panel === "saved" || panel === "history") {
-    body.append(header(panel === "saved" ? "Bookmarks" : "History", subBack(h, "browse")));
+    body.append(header(panel === "saved" ? "북마크" : "방문 기록", subBack(h, "browse")));
     const ids = panel === "saved" ? web.bookmarks : [...web.history].reverse();
     if (panel === "history")
-      body.append(textButton("Clear history", () => webAction(h, "history_clear"), "na-text-button"));
+      body.append(textButton("방문 기록 지우기", () => webAction(h, "history_clear"), "na-text-button"));
     const list = el("div", "br-saved-sites");
     for (const id of ids) {
       const p = web.pages.find((p) => p.id === id);
@@ -31131,12 +31133,12 @@ function renderPocketBrowser(h, root, back) {
       list.append(link);
     }
     if (!ids.length)
-      list.append(empty2(panel === "saved" ? "Your favourite corners" : "No history yet", "Pages you keep will be right here."));
+      list.append(empty2(panel === "saved" ? "마음에 드는 공간" : "아직 방문 기록이 없어요", "저장한 페이지가 여기에 표시됩니다."));
     body.append(list);
     return;
   }
   if (panel === "results") {
-    body.append(el("div", "br-search-wordmark", "pocket"), el("p", "br-result-count", `Results for “${h.ui.drafts["web-query"] || ""}”`));
+    body.append(el("div", "br-search-wordmark", "pocket"), el("p", "br-result-count", `“${h.ui.drafts["web-query"] || ""}” 검색 결과`));
     for (const p of [...web.pages].slice(-4)) {
       const result = el("article", "br-search-result");
       result.append(el("span", "", p.address), textButton(p.title, () => navigate(p.id), "br-result-link"), el("p", "", p.summary));
@@ -31146,9 +31148,9 @@ function renderPocketBrowser(h, root, back) {
   }
   if (!page) {
     const start = el("div", "br-start");
-    start.append(el("h1", "br-wordmark", "pocket"), el("span", "", h.ui.private ? "Private browsing" : "Find something worth getting lost in."));
+    start.append(el("h1", "br-wordmark", "pocket"), el("span", "", h.ui.private ? "비공개 브라우징" : "빠져들 만한 무언가를 찾아보세요."));
     const quick = el("div", "br-shortcuts");
-    for (const [title, name, run] of [["Bookmarks", "bookmark", () => go(h, "saved")], ["Quizzes", "edit", () => go(h, "quizzes")], ["Maps", "map", () => h.openApp?.("maps")], ["History", "refresh", () => go(h, "history")]]) {
+    for (const [title, name, run] of [["북마크", "bookmark", () => go(h, "saved")], ["퀴즈", "edit", () => go(h, "quizzes")], ["지도", "map", () => h.openApp?.("maps")], ["방문 기록", "refresh", () => go(h, "history")]]) {
       const b = tool(title, name, run, "br-shortcut");
       b.append(el("span", "", title));
       quick.append(b);
@@ -31156,7 +31158,7 @@ function renderPocketBrowser(h, root, back) {
     start.append(quick);
     if (web.bookmarks.length) {
       const favourites = el("div", "br-favourites");
-      favourites.append(el("h2", "", "Favourites"));
+      favourites.append(el("h2", "", "즐겨찾기"));
       for (const id of web.bookmarks.slice(0, 6)) {
         const p = web.pages.find((p) => p.id === id);
         if (p)
@@ -31168,11 +31170,11 @@ function renderPocketBrowser(h, root, back) {
     return;
   }
   const article = el("article", "br-webpage"), site = el("header", "br-site-header");
-  site.append(el("strong", "", page.address.split(".")[0].replaceAll("-", " ")), el("span", "", page.kind === "forum" ? "Community" : "Journal"));
+  site.append(el("strong", "", page.address.split(".")[0].replaceAll("-", " ")), el("span", "", page.kind === "forum" ? "커뮤니티" : "저널"));
   article.append(site, el("span", "br-site-category", page.kind.toUpperCase()), el("h1", "", page.title), el("p", "br-deck", page.summary));
   for (const paragraph of page.paragraphs)
     article.append(el("p", "", paragraph));
-  const bookmark = tool(web.bookmarks.includes(page.id) ? "Remove bookmark" : "Save bookmark", "bookmark", () => webAction(h, "bookmark", { id: page.id }));
+  const bookmark = tool(web.bookmarks.includes(page.id) ? "북마크 삭제" : "북마크 저장", "bookmark", () => webAction(h, "bookmark", { id: page.id }));
   bookmark.setAttribute("aria-pressed", String(web.bookmarks.includes(page.id)));
   article.append(bookmark);
   body.append(article);
@@ -31193,10 +31195,10 @@ function streetMap(city) {
   <g fill="none" stroke="#f7f5eb" stroke-width="10"><path d="M0 95 800 115M0 295 800 302M0 515 800 530M0 790 800 815M160 0 170 1000M350 0 340 1000M560 0 565 1000M730 0 745 1000"/></g>
   <g fill="#d3cfc3"><path d="M94 220h40v44H94zM174 221h49v35h-49zM282 225h34v41h-34zM370 220h42v51h-42zM110 430h64v35h-64zM300 420h45v70h-45zM365 430h58v30h-58zM100 700h42v67h-42zM160 735h59v32h-59zM310 725h35v60h-35zM500 825h40v65h-40z"/></g>
   <g fill="none" stroke="#e5eddd" stroke-width="5" stroke-dasharray="5 5"><path d="m270 560 100 45-80 45M660 205l30 55-45 30"/></g>
-  <g fill="#859174" font-family="system-ui" font-size="13" letter-spacing="2"><text x="280" y="625">GARDENS</text><text x="625" y="258">PARK</text></g>
-  <g fill="#9a978e" font-family="system-ui" font-size="11"><text x="100" y="192">Lantern Lane</text><text x="295" y="373">Market Street</text><text x="90" y="650">Riverside Avenue</text><text x="290" y="918">Old Town Road</text><text x="380" y="56" transform="rotate(90 380 56)">Park Avenue</text></g>
+  <g fill="#859174" font-family="system-ui" font-size="13" letter-spacing="2"><text x="280" y="625">정원</text><text x="625" y="258">공원</text></g>
+  <g fill="#9a978e" font-family="system-ui" font-size="11"><text x="100" y="192">등불길</text><text x="295" y="373">시장길</text><text x="90" y="650">강변로</text><text x="290" y="918">옛마을길</text><text x="380" y="56" transform="rotate(90 380 56)">공원로</text></g>
   </svg>`;
-  const label = el("span", "mp-city-label", city || "Your neighbourhood");
+  const label = el("span", "mp-city-label", city || "우리 동네");
   art.append(label);
   return art;
 }
@@ -31205,14 +31207,14 @@ function renderPocketMap(h, root, back) {
   const action = (kind, value = {}, done) => h.action("maps", kind, value, done);
   if (panel === "share" || panel === "plan") {
     root.classList.add("na-editor");
-    root.append(header(panel === "share" ? "Share place" : "Plan a visit", subBack(h, "explore")));
+    root.append(header(panel === "share" ? "장소 공유" : "방문 계획", subBack(h, "explore")));
     const body = scroll();
     if (active) {
       body.append(el("h2", "", active.name), el("p", "", active.address));
       if (panel === "share")
-        body.append(conversations(h, "web-recipient"), textButton("Share in conversation", () => action("share", { id: active.id, conversationId: h.ui.drafts["web-recipient"] }, () => go(h, "explore")), "na-button na-primary"));
+        body.append(conversations(h, "web-recipient"), textButton("대화에서 공유", () => action("share", { id: active.id, conversationId: h.ui.drafts["web-recipient"] }, () => go(h, "explore")), "na-button na-primary"));
       else
-        body.append(input2(h, "visit-when", "When would you like to go?"), textButton("Add a plan to Timeline", () => action("place_timeline", { id: active.id, when: h.ui.drafts["visit-when"] }, () => go(h, "explore")), "na-button na-primary"));
+        body.append(input2(h, "visit-when", "언제 가고 싶으세요?"), textButton("타임라인에 계획 추가", () => action("place_timeline", { id: active.id, when: h.ui.drafts["visit-when"] }, () => go(h, "explore")), "na-button na-primary"));
     }
     root.append(body);
     return;
@@ -31220,7 +31222,7 @@ function renderPocketMap(h, root, back) {
   const canvas = el("div", "mp-canvas");
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "region");
-  canvas.setAttribute("aria-label", "Neighbourhood map. Drag to pan, use plus and minus to zoom, or arrow keys to move.");
+  canvas.setAttribute("aria-label", "동네 지도. 드래그하여 이동하고, 더하기/빼기로 확대·축소하거나 방향키로 움직일 수 있습니다.");
   const world = el("div", "mp-world"), zoom = Math.max(0.8, Math.min(3, Number(h.ui.drafts["map-zoom"]) || 1));
   let x = Number(h.ui.drafts["map-x"]) || 0, y = Number(h.ui.drafts["map-y"]) || 0, z = zoom;
   const transform = () => {
@@ -31231,7 +31233,7 @@ function renderPocketMap(h, root, back) {
   };
   world.append(streetMap(active?.city || data.places[0]?.city || h.state.weather.location));
   for (const p of places) {
-    const name = p.category === "cafe" ? "coffee" : p.category === "park" ? "leaf" : p.category === "music" ? "music" : "art", pin = tool(`Show ${p.name}`, name, () => {
+    const name = p.category === "cafe" ? "coffee" : p.category === "park" ? "leaf" : p.category === "music" ? "music" : "art", pin = tool(`${p.name} 보기`, name, () => {
       h.ui.selected.place = p.id;
       h.render();
     }, "mp-pin");
@@ -31286,22 +31288,22 @@ function renderPocketMap(h, root, back) {
     }
   };
   const tools = el("div", "mp-map-tools");
-  tools.append(tool("Zoom in", "add", () => scale(0.25)), textButton("−", () => scale(-0.25), "na-icon-button"), tool("Centre map", "locate", () => {
+  tools.append(tool("확대", "add", () => scale(0.25)), textButton("−", () => scale(-0.25), "na-icon-button"), tool("지도 중앙으로", "locate", () => {
     x = 0;
     y = 0;
     z = 1;
     transform();
   }));
-  tools.children[1].setAttribute("aria-label", "Zoom out");
+  tools.children[1].setAttribute("aria-label", "축소");
   const search = el("form", "mp-search"), query = el("input");
   query.type = "search";
-  query.placeholder = "Search places";
-  query.setAttribute("aria-label", "Place or neighbourhood");
+  query.placeholder = "장소 검색";
+  query.setAttribute("aria-label", "장소 또는 동네");
   query.value = h.ui.drafts["map-query"] || "";
   query.oninput = () => {
     h.ui.drafts["map-query"] = query.value;
   };
-  search.append(back, icon2("search"), query, tool("Explore places", "forward", () => {
+  search.append(back, icon2("search"), query, tool("장소 탐색", "forward", () => {
     if (query.value.trim())
       action("search", { query: query.value, category }, () => {
         delete h.ui.selected.place;
@@ -31311,10 +31313,10 @@ function renderPocketMap(h, root, back) {
   }));
   search.onsubmit = (e) => {
     e.preventDefault();
-    search.querySelector('[aria-label="Explore places"]').click();
+    search.querySelector('[aria-label="장소 탐색"]').click();
   };
   const filters = el("div", "mp-filters");
-  for (const [value, label, name] of [["all", "Explore", "map"], ["cafe", "Coffee", "coffee"], ["park", "Parks", "leaf"], ["museum", "Art", "art"], ["music", "Music", "music"]]) {
+  for (const [value, label, name] of [["all", "탐색", "map"], ["cafe", "커피", "coffee"], ["park", "공원", "leaf"], ["museum", "예술", "art"], ["music", "음악", "music"]]) {
     const b = tool(label, name, () => {
       h.ui.drafts["map-category"] = value;
       delete h.ui.selected.place;
@@ -31324,26 +31326,26 @@ function renderPocketMap(h, root, back) {
     b.setAttribute("aria-pressed", String(category === value));
     filters.append(b);
   }
-  const saved = textButton(panel === "saved" ? "All places" : "Saved", () => {
+  const saved = textButton(panel === "saved" ? "모든 장소" : "저장됨", () => {
     h.ui.panels.maps = panel === "saved" ? "explore" : "saved";
     delete h.ui.selected.place;
     h.render();
   }, "mp-filter");
   saved.setAttribute("aria-pressed", String(panel === "saved"));
   filters.append(saved);
-  root.append(search, filters, canvas, tools, el("span", "mp-attribution", "Pocket · fictional places"));
+  root.append(search, filters, canvas, tools, el("span", "mp-attribution", "Pocket · 가상의 장소"));
   if (active) {
     const sheet = el("section", "mp-place-sheet"), head = el("div", "mp-place-title");
-    head.append(el("h2", "", active.name), tool("Close place details", "close", () => {
+    head.append(el("h2", "", active.name), tool("장소 상세 닫기", "close", () => {
       delete h.ui.selected.place;
       h.render();
     }));
     sheet.append(head, el("p", "mp-place-meta", [active.category, active.price, active.hours].filter(Boolean).join(" · ")), el("p", "mp-place-address", active.address), el("p", "mp-place-description", active.description));
     const actions = el("div", "mp-place-actions");
-    for (const [label, name, run] of [["Route", "locate", () => {
+    for (const [label, name, run] of [["경로", "locate", () => {
       h.ui.drafts["map-route"] = h.ui.drafts["map-route"] === "yes" ? "no" : "yes";
       h.render();
-    }], [active.saved ? "Saved" : "Save", "bookmark", () => action("place_save", { id: active.id })], ["Share", "share", () => go(h, "share")], ["Plan", "calendar", () => go(h, "plan")]]) {
+    }], [active.saved ? "저장됨" : "저장", "bookmark", () => action("place_save", { id: active.id })], ["공유", "share", () => go(h, "share")], ["계획", "calendar", () => go(h, "plan")]]) {
       const b = tool(label, name, run, "mp-place-action");
       b.append(el("span", "", label));
       if (name === "locate" || name === "bookmark")
@@ -31355,7 +31357,7 @@ function renderPocketMap(h, root, back) {
   } else {
     const shelf = el("div", "mp-place-shelf");
     if (!places.length)
-      shelf.append(el("div", "mp-empty-search", data.places.length ? "No places in this category." : "Search your scene for cafés, parks and little discoveries."));
+      shelf.append(el("div", "mp-empty-search", data.places.length ? "이 카테고리에는 장소가 없습니다." : "장면 속 카페, 공원, 작은 발견을 검색해 보세요."));
     for (const p of places) {
       const b = textButton("", () => {
         h.ui.selected.place = p.id;
@@ -31426,12 +31428,12 @@ function renderPocketTwitch(h, root, back) {
   };
   if (panel === "channel" || panel === "start") {
     root.classList.add("na-editor");
-    root.append(header(panel === "start" ? "Go live" : "Your channel", subBack(h, "browse")));
+    root.append(header(panel === "start" ? "방송 시작" : "내 채널", subBack(h, "browse")));
     const preview = streamArt(h.ui.drafts["stream-category"] || "Just chatting", ""), body = scroll(preview);
     if (panel === "channel")
-      body.append(form(h, "Channel identity", [input2(h, "stream-nick", "Channel nickname", "text", data.twitchNick || h.state.pocketPersona.displayName)], "Save channel name", (d) => action("nick", { nick: d["stream-nick"] }, () => go(h, "browse"))));
+      body.append(form(h, "채널 정보", [input2(h, "stream-nick", "채널 닉네임", "text", data.twitchNick || h.state.pocketPersona.displayName)], "채널 이름 저장", (d) => action("nick", { nick: d["stream-nick"] }, () => go(h, "browse"))));
     else
-      body.append(form(h, "Stream setup", [input2(h, "stream-title", "Stream title"), input2(h, "stream-category", "Category", "text", "Just chatting")], "Go live", (d) => action("start", { title: d["stream-title"], category: d["stream-category"] }, () => {
+      body.append(form(h, "방송 설정", [input2(h, "stream-title", "방송 제목"), input2(h, "stream-category", "카테고리", "text", "Just chatting")], "방송 시작", (d) => action("start", { title: d["stream-title"], category: d["stream-category"] }, () => {
         delete h.ui.selected.stream;
         go(h, "live");
       })));
@@ -31440,18 +31442,18 @@ function renderPocketTwitch(h, root, back) {
   }
   if (selected && (panel === "donate" || panel === "frame")) {
     root.classList.add("na-editor");
-    root.append(header(panel === "donate" ? "Support the channel" : "Stream frame", subBack(h, "watch")));
+    root.append(header(panel === "donate" ? "채널 후원" : "방송 화면", subBack(h, "watch")));
     const body = scroll();
     if (panel === "donate") {
-      const amount = input2(h, "donation", "Donation amount", "number", "5"), chips = el("div", "tw-donation-presets");
+      const amount = input2(h, "donation", "후원 금액", "number", "5"), chips = el("div", "tw-donation-presets");
       for (const n of [5, 10, 25])
         chips.append(textButton(formatMoney(n, data.wallet.currency), () => {
           h.ui.drafts.donation = String(n);
           h.render();
         }));
-      body.append(avatar(selected.streamer), el("h2", "", selected.streamer), el("p", "", `Wallet balance · ${formatMoney(data.wallet.balance, data.wallet.currency)}`), chips, form(h, "Send a donation", [amount, input2(h, "donation-note", "Donation message")], "Send donation", (d) => action("donate", { id: selected.id, amount: d.donation, text: d["donation-note"] }, () => go(h, "watch"))));
+      body.append(avatar(selected.streamer), el("h2", "", selected.streamer), el("p", "", `지갑 잔액 · ${formatMoney(data.wallet.balance, data.wallet.currency)}`), chips, form(h, "후원하기", [amount, input2(h, "donation-note", "후원 메시지")], "후원 보내기", (d) => action("donate", { id: selected.id, amount: d.donation, text: d["donation-note"] }, () => go(h, "watch"))));
     } else
-      body.append(el("p", "", "Create an image for the current scene."), textButton("Generate a stream frame", () => action("frame", { id: selected.id }, () => go(h, "watch")), "na-button na-primary"));
+      body.append(el("p", "", "현재 장면의 이미지를 만듭니다."), textButton("방송 화면 생성", () => action("frame", { id: selected.id }, () => go(h, "watch")), "na-button na-primary"));
     root.append(body);
     return;
   }
@@ -31465,9 +31467,9 @@ function renderPocketTwitch(h, root, back) {
       frame.append(image);
     }
     const overlays = el("div", "tw-player-top");
-    overlays.append(tool("Back to streams", "back", leave), el("span", "tw-live", selected.live ? "LIVE" : "REPLAY"), el("span", "tw-viewers", `${selected.viewers.toLocaleString()} viewers`));
+    overlays.append(tool("방송 목록으로", "back", leave), el("span", "tw-live", selected.live ? "라이브" : "다시보기"), el("span", "tw-viewers", `시청자 ${selected.viewers.toLocaleString()}명`));
     frame.append(overlays);
-    const next = tool("See the next moment", "play", () => action("tick", { id: selected.id }), "tw-next-moment");
+    const next = tool("다음 순간 보기", "play", () => action("tick", { id: selected.id }), "tw-next-moment");
     next.disabled = !selected.live || h.busy;
     frame.append(next);
     root.append(frame);
@@ -31475,24 +31477,24 @@ function renderPocketTwitch(h, root, back) {
     copy.append(el("strong", "", selected.streamer), el("span", "", selected.title), el("small", "", selected.category));
     channel.append(avatar(selected.streamer), copy);
     if (selected.own)
-      channel.append(tool("End my stream", "close", () => action("end", { id: selected.id }, leave)));
+      channel.append(tool("내 방송 종료", "close", () => action("end", { id: selected.id }, leave)));
     else {
-      const follow = textButton(selected.followed ? "Following" : "Follow", () => action("follow", { id: selected.id }), "tw-follow");
+      const follow = textButton(selected.followed ? "팔로잉" : "팔로우", () => action("follow", { id: selected.id }), "tw-follow");
       follow.setAttribute("aria-pressed", String(Boolean(selected.followed)));
       channel.append(follow);
     }
     root.append(channel);
     const about = el("details", "tw-about");
-    about.append(el("summary", "", "About this moment"), el("p", "", selected.scene), textButton("Generate a stream frame", () => action("frame", { id: selected.id }), "na-text-button"));
+    about.append(el("summary", "", "이 순간에 대해"), el("p", "", selected.scene), textButton("방송 화면 생성", () => action("frame", { id: selected.id }), "na-text-button"));
     const imageButton = about.querySelector("button");
     imageButton.disabled = !h.imageGeneration || h.busy;
     root.append(about);
     const chatTitle = el("div", "tw-chat-title");
-    chatTitle.append(el("strong", "", "Stream Chat"), icon2("user"));
+    chatTitle.append(el("strong", "", "방송 채팅"), icon2("user"));
     root.append(chatTitle);
     const chat = el("div", "tw-live-chat");
     chat.setAttribute("role", "log");
-    chat.setAttribute("aria-label", "Stream chat");
+    chat.setAttribute("aria-label", "방송 채팅");
     chat.setAttribute("aria-live", "off");
     for (const m of selected.chat) {
       const row = el("p"), name = el("strong", "", m.author);
@@ -31508,7 +31510,7 @@ function renderPocketTwitch(h, root, back) {
       chat.append(row);
     }
     if (!selected.chat.length)
-      chat.append(el("p", "tw-chat-welcome", `Welcome to ${selected.streamer}’s chat!`));
+      chat.append(el("p", "tw-chat-welcome", `${selected.streamer}님의 채팅방에 오신 것을 환영합니다!`));
     const previousCount = Number(h.ui.drafts[`stream-count-${selected.id}`]) || 0, atBottom = h.ui.drafts["stream-at-bottom"] !== "no";
     chat.onscroll = () => {
       h.ui.drafts["stream-scroll"] = String(chat.scrollTop);
@@ -31526,13 +31528,13 @@ function renderPocketTwitch(h, root, back) {
       root.append(announcement);
     }
     const composer = el("form", "tw-chat-composer"), text = el("input");
-    text.placeholder = selected.own ? "Say or do something on camera…" : "Send a message";
-    text.setAttribute("aria-label", selected.own ? "On-camera action or words" : "Chat message");
+    text.placeholder = selected.own ? "카메라 앞에서 말이나 행동을 해보세요…" : "메시지 보내기";
+    text.setAttribute("aria-label", selected.own ? "카메라 앞 행동 또는 대사" : "채팅 메시지");
     text.value = h.ui.drafts["stream-text"] || "";
     text.oninput = () => {
       h.ui.drafts["stream-text"] = text.value;
     };
-    const send = tool(selected.own ? "Continue my stream" : "Send chat message", "send", () => {
+    const send = tool(selected.own ? "내 방송 이어가기" : "채팅 보내기", "send", () => {
       if (text.value.trim())
         action("tick", { id: selected.id, text: text.value }, () => {
           h.ui.drafts["stream-text"] = "";
@@ -31542,7 +31544,7 @@ function renderPocketTwitch(h, root, back) {
     send.disabled = h.busy || !selected.live;
     composer.append(text, send);
     if (!selected.own)
-      composer.append(tool("Send a donation", "gift", () => go(h, "donate")));
+      composer.append(tool("후원하기", "gift", () => go(h, "donate")));
     composer.onsubmit = (e) => {
       e.preventDefault();
       send.click();
@@ -31551,11 +31553,11 @@ function renderPocketTwitch(h, root, back) {
     return;
   }
   const top = el("header", "tw-header"), brand = el("strong", "tw-wordmark", "twitch");
-  top.append(back, brand, tool("Refresh live streams", "refresh", () => action("discover")), tool("Go live", "camera", () => go(h, "start")), tool("Your channel", "user", () => go(h, "channel")));
+  top.append(back, brand, tool("라이브 방송 새로고침", "refresh", () => action("discover")), tool("방송 시작", "camera", () => go(h, "start")), tool("내 채널", "user", () => go(h, "channel")));
   root.append(top);
   const nav = el("nav", "tw-feed-nav");
-  nav.setAttribute("aria-label", "Twitch feeds");
-  for (const [id, label] of [["browse", "For You"], ["following", "Following"]]) {
+  nav.setAttribute("aria-label", "Twitch 피드");
+  for (const [id, label] of [["browse", "추천"], ["following", "팔로잉"]]) {
     const b = textButton(label, () => go(h, id));
     if (panel === id)
       b.setAttribute("aria-current", "page");
@@ -31563,7 +31565,7 @@ function renderPocketTwitch(h, root, back) {
   }
   root.append(nav);
   const body = scroll(), streams = data.streams.filter((s) => panel !== "following" || s.followed || s.own), title = el("div", "tw-feed-title");
-  title.append(el("h2", "", panel === "following" ? "Following" : "Live channels"), el("span", "", `${streams.filter((s) => s.live).length} live`));
+  title.append(el("h2", "", panel === "following" ? "팔로잉" : "라이브 채널"), el("span", "", `${streams.filter((s) => s.live).length}개 라이브`));
   body.append(title);
   const channels = el("div", "tw-feed-grid");
   for (const stream of streams) {
@@ -31579,16 +31581,16 @@ function renderPocketTwitch(h, root, back) {
       image.loading = "lazy";
       preview.append(image);
     }
-    preview.append(el("span", "tw-live", stream.live ? "LIVE" : "REPLAY"), el("span", "tw-thumbnail-viewers", `${stream.viewers.toLocaleString()} viewers`));
+    preview.append(el("span", "tw-live", stream.live ? "라이브" : "다시보기"), el("span", "tw-thumbnail-viewers", `시청자 ${stream.viewers.toLocaleString()}명`));
     const copy = el("div", "tw-stream-copy");
     copy.append(avatar(stream.streamer), el("strong", "", stream.streamer), el("span", "", stream.title), el("small", "", stream.category));
     tile.append(preview, copy);
-    tile.setAttribute("aria-label", `Watch ${stream.title} by ${stream.streamer}`);
+    tile.setAttribute("aria-label", `${stream.streamer}님의 ${stream.title} 시청`);
     channels.append(tile);
   }
   if (!streams.length) {
     const welcome = el("section", "tw-first-visit");
-    welcome.append(streamArt("Just chatting", ""), el("h2", "", panel === "following" ? "Your people, all in one place" : "Find your next favourite channel"), el("p", "", panel === "following" ? "Follow a channel to keep it here." : "Discover streams from around your scene."), textButton("Discover live streams", () => action("discover"), "tw-follow"));
+    welcome.append(streamArt("Just chatting", ""), el("h2", "", panel === "following" ? "내 사람들을 한곳에서" : "다음으로 좋아할 채널을 찾아보세요"), el("p", "", panel === "following" ? "채널을 팔로우하면 여기에 모아 볼 수 있어요." : "우리 장면 속 방송을 둘러보세요."), textButton("라이브 방송 찾기", () => action("discover"), "tw-follow"));
     channels.append(welcome);
   }
   body.append(channels);
@@ -31605,7 +31607,7 @@ function renderNativeApp(h) {
   const focusIndex = previous ? oldMatches.indexOf(previous) : -1;
   const { page, content } = h.page("", ""), nav = page.querySelector(".lp-nav"), back = nav.querySelector("button");
   back.replaceChildren(icon2("back"));
-  back.setAttribute("aria-label", "Back to Pocket");
+  back.setAttribute("aria-label", "Pocket으로 돌아가기");
   back.className = "na-icon-button";
   nav.remove();
   content.className = `lp-content lp-native-app na-app na-${h.app}`;
@@ -31627,17 +31629,17 @@ function renderNativeApp(h) {
     const error = document.createElement("div");
     error.className = "na-error";
     error.setAttribute("role", "alert");
-    error.append(document.createTextNode(h.error), tool("Dismiss error", "close", () => h.dismissError?.()));
+    error.append(document.createTextNode(h.error), tool("오류 닫기", "close", () => h.dismissError?.()));
     content.prepend(error);
   }
   if (h.busy) {
     const progress = document.createElement("div");
     progress.className = "na-progress";
     progress.setAttribute("role", "status");
-    progress.textContent = h.status || "Working…";
+    progress.textContent = h.status || "처리 중…";
     const cancel = document.createElement("button");
     cancel.type = "button";
-    cancel.textContent = "Cancel";
+    cancel.textContent = "취소";
     cancel.onclick = () => h.action(h.app, "cancel");
     progress.append(cancel);
     content.append(progress);
@@ -31664,17 +31666,17 @@ function recordSleeve() {
   sleeve.setAttribute("aria-hidden", "true");
   const record = el("div", "lp-record-disc");
   record.append(el("span", "lp-record-heart", "♥"));
-  sleeve.append(el("span", "lp-record-edition", "POCKET SESSIONS / VOL. 01"), record, el("span", "lp-record-label", "on repeat."));
+  sleeve.append(el("span", "lp-record-edition", "POCKET SESSIONS / VOL. 01"), record, el("span", "lp-record-label", "반복 재생 중."));
   return sleeve;
 }
 function spotifyPlayer(options) {
   const root = el("section", "lp-song-player");
-  root.setAttribute("aria-label", "Spotify song preview");
+  root.setAttribute("aria-label", "Spotify 곡 미리보기");
   const top = el("div", "lp-song-player-top"), refresh = button("↻", "lp-song-refresh");
-  refresh.setAttribute("aria-label", "Refresh current song");
+  refresh.setAttribute("aria-label", "현재 곡 새로고침");
   refresh.disabled = options.loading || options.canRefresh === false;
   refresh.onclick = options.refresh;
-  top.append(el("span", "lp-share-eyebrow", options.snapshot?.isPlaying ? "NOW PLAYING" : "ON YOUR SPOTIFY"), refresh);
+  top.append(el("span", "lp-share-eyebrow", options.snapshot?.isPlaying ? "지금 재생 중" : "내 SPOTIFY에서"), refresh);
   const art = el("div", "lp-song-art");
   art.append(recordSleeve());
   if (options.snapshot?.albumArtUrl) {
@@ -31685,7 +31687,7 @@ function spotifyPlayer(options) {
     art.append(image);
   }
   const details = el("div", "lp-song-details");
-  details.append(el("h2", "", options.snapshot?.title || "A little song for you"), el("p", "", options.snapshot?.artists || "Some things sound better shared."));
+  details.append(el("h2", "", options.snapshot?.title || "너를 위한 작은 노래"), el("p", "", options.snapshot?.artists || "함께 들으면 더 좋은 노래들이 있어요."));
   if (options.snapshot?.album)
     details.append(el("span", "lp-song-album", options.snapshot.album));
   const progress = el("div", "lp-song-progress");
@@ -31695,13 +31697,13 @@ function spotifyPlayer(options) {
   waves.setAttribute("aria-hidden", "true");
   for (let i = 0;i < 5; i++)
     waves.append(el("i"));
-  foot.append(waves, el("span", "", "Playback stays in Spotify"), el("span", "lp-song-heart", "♡"));
+  foot.append(waves, el("span", "", "재생은 Spotify에서 계속됩니다"), el("span", "lp-song-heart", "♡"));
   foot.lastElementChild.setAttribute("aria-hidden", "true");
   const status = el("p", "lp-song-status");
   status.setAttribute("role", "status");
-  status.textContent = options.loading ? "Finding your current song…" : options.error || "";
-  const share = button("Share this song ↗", "lp-button lp-button-primary lp-song-share");
-  share.setAttribute("aria-label", "Share this song");
+  status.textContent = options.loading ? "현재 재생 중인 곡을 찾는 중…" : options.error || "";
+  const share = button("이 곡 공유하기 ↗", "lp-button lp-button-primary lp-song-share");
+  share.setAttribute("aria-label", "이 곡 공유하기");
   share.disabled = !options.snapshot || options.loading;
   share.onclick = options.share;
   root.append(top, art, details, progress, foot, status, share);
@@ -31720,7 +31722,7 @@ function renderSpotifyShareCard(share) {
     art.append(image);
   }
   const copy = el("div", "lp-spotify-copy");
-  copy.append(el("span", "lp-share-eyebrow", "A SONG FOR YOU"), el("strong", "lp-spotify-title", share.title), el("span", "lp-copy", share.artists));
+  copy.append(el("span", "lp-share-eyebrow", "너를 위한 노래"), el("strong", "lp-spotify-title", share.title), el("span", "lp-copy", share.artists));
   if (share.album)
     copy.append(el("span", "lp-copy", share.album));
   card.append(art, copy);
@@ -31733,20 +31735,20 @@ function renderSpotifyShareCard(share) {
 function spotifyShareSheet(options) {
   const { preview } = options;
   const content = el("div", "lp-stack lp-spotify-sheet");
-  content.append(el("p", "lp-share-intro", "This one made me think of you."));
+  content.append(el("p", "lp-share-intro", "이 노래 들으니까 네 생각이 났어."));
   const head = { version: 1, title: preview.snapshot.title, artists: preview.snapshot.artists, album: preview.snapshot.album, albumArtUrl: preview.snapshot.albumArtUrl, mode: "card" };
   content.append(renderSpotifyShareCard(head));
   const mode = el("select", "lp-select");
-  const choices = [["card", "Song only"]];
+  const choices = [["card", "곡 정보만"]];
   if (preview.snapshot.hasLyrics && preview.lines.length)
-    choices.push(["excerpt", "Selected lyric lines"], ["full", "Full lyrics"]);
+    choices.push(["excerpt", "선택한 가사 구절"], ["full", "전체 가사"]);
   for (const [value, label] of choices) {
     const option = el("option", "", label);
     option.value = value;
     mode.append(option);
   }
-  const lyrics = el("fieldset", "lp-spotify-line-list"), legend = el("legend", "", "Pick your favourite lines"), lyricRows = el("div", "lp-spotify-line-scroll");
-  lyrics.append(legend, el("p", "lp-copy", `Choose up to ${SPOTIFY_SHARE_MAX_SELECTED_LINES} lines. Only selected lines will be shared.`), lyricRows);
+  const lyrics = el("fieldset", "lp-spotify-line-list"), legend = el("legend", "", "마음에 드는 가사 선택"), lyricRows = el("div", "lp-spotify-line-scroll");
+  lyrics.append(legend, el("p", "lp-copy", `최대 ${SPOTIFY_SHARE_MAX_SELECTED_LINES}줄까지 선택하세요. 선택한 가사만 공유됩니다.`), lyricRows);
   const fullLyrics = el("pre", "lp-spotify-lyrics", preview.snapshot.lyrics);
   const checks = [];
   preview.lines.forEach((line, index) => {
@@ -31763,10 +31765,10 @@ function spotifyShareSheet(options) {
   const note = el("textarea", "lp-textarea");
   note.rows = 2;
   note.maxLength = SPOTIFY_SHARE_MAX_NOTE;
-  note.placeholder = "Add a note (optional)";
+  note.placeholder = "메모 남기기 (선택)";
   const status = el("p", "lp-copy");
   status.setAttribute("role", "status");
-  const send = button("Share song", "lp-button lp-button-primary");
+  const send = button("노래 공유", "lp-button lp-button-primary");
   const draft = () => {
     const currentMode = mode.value;
     const selected = checks.filter((check) => check.checked).map((check) => Number(check.value));
@@ -31781,16 +31783,16 @@ function spotifyShareSheet(options) {
     const selected = checks.filter((check) => check.checked).length;
     for (const check of checks)
       check.disabled = !excerpt || !check.checked && selected >= SPOTIFY_SHARE_MAX_SELECTED_LINES;
-    status.textContent = excerpt ? `${selected}/${SPOTIFY_SHARE_MAX_SELECTED_LINES} lines selected` : full ? "The complete available lyrics will be included." : "Only the song details will be included.";
+    status.textContent = excerpt ? `${selected}/${SPOTIFY_SHARE_MAX_SELECTED_LINES}줄 선택됨` : full ? "지원되는 전체 가사가 포함됩니다." : "곡 상세 정보만 포함됩니다.";
     try {
       const text = spotifyShareText(draft());
       send.disabled = excerpt && !selected || selected > SPOTIFY_SHARE_MAX_SELECTED_LINES || text.length > SPOTIFY_SHARE_MAX_MESSAGE;
       if (text.length > SPOTIFY_SHARE_MAX_MESSAGE)
-        status.textContent = "This share is too long. Choose selected lyric lines instead.";
+        status.textContent = "공유 내용이 너무 깁니다. 가사 중 일부 구절만 선택해 보세요.";
     } catch (error) {
       send.disabled = true;
       if (!(excerpt && !selected))
-        status.textContent = error instanceof Error ? error.message : "This share is not ready.";
+        status.textContent = error instanceof Error ? error.message : "공유할 준비가 되지 않았습니다.";
     }
   };
   for (const check of checks)
@@ -31811,7 +31813,7 @@ function spotifyShareSheet(options) {
   });
   const footer = el("div", "lp-share-send");
   footer.append(status, send);
-  content.append(fieldBlock("Include", mode), lyrics, fullLyrics, fieldBlock("Your note", note), footer);
+  content.append(fieldBlock("포함할 내용", mode), lyrics, fullLyrics, fieldBlock("남길 메모", note), footer);
   update();
   return content;
 }
@@ -31884,23 +31886,23 @@ function createPocketCapture(state, request) {
 function pocketShareSheet(state, send, selectedTarget = "", draft = { sourceId: "", target: "", ids: [], caption: "" }, attach) {
   const root = el("div", "lp-pocket-share"), sources = pocketShareSources(state), source = el("select", "lp-select"), target = el("select", "lp-select");
   const hero = el("div", "lp-clippings-hero"), intro = el("div"), art = el("div", "lp-clippings-art");
-  intro.append(el("span", "lp-share-eyebrow", "POCKET CLIPPINGS"), el("h2", "", "Too good to keep to yourself."), el("p", "", "Collect a few little moments. Send them as one card."));
+  intro.append(el("span", "lp-share-eyebrow", "POCKET 스크랩"), el("h2", "", "혼자만 보기엔 아까운 순간들."), el("p", "", "소중한 순간들을 모아 하나의 카드로 보내보세요."));
   art.setAttribute("aria-hidden", "true");
-  art.append(el("span", "lp-clipping-back", "♡"), el("span", "lp-clipping-front", `hey,
-look at this ↗`));
+  art.append(el("span", "lp-clipping-back", "♡"), el("span", "lp-clipping-front", `이것 봐,
+여기 ↗`));
   hero.append(intro, art);
   root.append(hero);
   for (const s of sources)
     source.append(new Option(s.title, s.id));
-  target.append(new Option("Choose a conversation", ""));
+  target.append(new Option("대화를 선택하세요", ""));
   for (const c of state.conversations)
     if (!c.archived && conversationVisibleOnDevice(state, c, state.pocketPersonaActorId))
       target.append(new Option(`${c.channel === "dating" ? "Lumistry · " : ""}${c.title}`, c.id));
   target.value = selectedTarget || draft.target;
   if (sources.some((s) => s.id === draft.sourceId))
     source.value = draft.sourceId;
-  const choices = el("fieldset", "lp-pocket-share-choices"), legend = el("legend", "", "Choose up to six items"), list = el("div", "lp-clipping-list"), preview = el("div", "lp-pocket-share-preview"), caption = el("textarea", "lp-textarea"), status = el("p", "lp-copy"), submit = button("Send selected excerpt", "lp-button lp-button-primary");
-  const reference = button("Attach to next RP turn", "lp-button lp-button-primary");
+  const choices = el("fieldset", "lp-pocket-share-choices"), legend = el("legend", "", "최대 6개 항목 선택"), list = el("div", "lp-clipping-list"), preview = el("div", "lp-pocket-share-preview"), caption = el("textarea", "lp-textarea"), status = el("p", "lp-copy"), submit = button("선택한 발췌문 보내기", "lp-button lp-button-primary");
+  const reference = button("다음 RP 턴에 첨부", "lp-button lp-button-primary");
   reference.hidden = !attach;
   reference.onclick = () => {
     if (reference.disabled)
@@ -31908,13 +31910,13 @@ look at this ↗`));
     reference.disabled = true;
     attach?.({ sourceId: source.value, ids: [...selected], caption: caption.value });
   };
-  const count = el("span", "lp-selection-count"), clear = button("Clear", "lp-share-clear"), toolbar = el("div", "lp-clipping-toolbar");
+  const count = el("span", "lp-selection-count"), clear = button("지우기", "lp-share-clear"), toolbar = el("div", "lp-clipping-toolbar");
   toolbar.append(count, clear);
   choices.append(legend, toolbar, list);
   caption.rows = 2;
   caption.maxLength = 500;
   caption.value = draft.caption;
-  caption.placeholder = "A little note to go with it…";
+  caption.placeholder = "함께 남길 짧은 메모…";
   status.setAttribute("role", "status");
   let selected = new Set(draft.ids);
   const update = () => {
@@ -31922,17 +31924,17 @@ look at this ↗`));
     draft.target = target.value;
     draft.ids = [...selected];
     draft.caption = caption.value;
-    count.textContent = `${selected.size} / 6 selected`;
+    count.textContent = `${selected.size} / 6개 선택됨`;
     clear.disabled = !selected.size;
     for (const check of list.querySelectorAll("input"))
       check.disabled = !check.checked && selected.size >= 6;
-    preview.replaceChildren(el("span", "lp-share-eyebrow", "EXCERPT PREVIEW"));
+    preview.replaceChildren(el("span", "lp-share-eyebrow", "발췌문 미리보기"));
     submit.disabled = true;
     reference.disabled = true;
     status.textContent = "";
     if (!selected.size) {
       const empty = el("div", "lp-clipping-empty");
-      empty.append(el("span", "", "✂"), el("strong", "", "Your little collection starts here"), el("p", "", "Pick a few messages, notes or moments above."));
+      empty.append(el("span", "", "✂"), el("strong", "", "작은 스크랩 컬렉션을 시작해 보세요"), el("p", "", "위에서 메시지, 메모, 순간들을 몇 개 골라보세요."));
       preview.append(empty);
       return;
     }
@@ -31941,7 +31943,7 @@ look at this ↗`));
       submit.disabled = !target.value;
       reference.disabled = false;
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : "Could not preview the selection.";
+      status.textContent = error instanceof Error ? error.message : "선택 항목을 미리 볼 수 없습니다.";
     }
   };
   const populate = () => {
@@ -31963,7 +31965,7 @@ look at this ↗`));
       list.append(label);
     }
     if (!list.childElementCount)
-      list.append(el("p", "lp-copy", "Nothing to clip here yet. Try another source."));
+      list.append(el("p", "lp-copy", "아직 스크랩할 내용이 없습니다. 다른 출처를 확인해 보세요."));
     update();
   };
   clear.onclick = () => {
@@ -31983,13 +31985,13 @@ look at this ↗`));
     send(target.value, { sourceId: source.value, ids: [...selected], caption: caption.value });
   };
   const pickers = el("div", "lp-clipping-pickers");
-  pickers.append(fieldBlock("Source app or conversation", source), fieldBlock("Send to", target));
+  pickers.append(fieldBlock("출처 앱 또는 대화", source), fieldBlock("받는 사람", target));
   const footer = el("div", "lp-share-send");
-  footer.append(status, reference, submit, el("p", "lp-share-disclaimer", "A readable excerpt card, rather than a screen image."));
-  root.append(pickers, choices, fieldBlock("Caption", caption), preview, footer);
+  footer.append(status, reference, submit, el("p", "lp-share-disclaimer", "화면 캡처 이미지가 아닌 읽기 쉬운 발췌문 카드 형태입니다."));
+  root.append(pickers, choices, fieldBlock("메모", caption), preview, footer);
   populate();
   if (!sources.length) {
-    status.textContent = "Create a note, message, post, or event before sharing.";
+    status.textContent = "공유하기 전에 메모, 메시지, 게시물, 이벤트를 먼저 만들어 보세요.";
     source.disabled = true;
   }
   return root;
@@ -32841,14 +32843,15 @@ function trackerContext(state, settings = normalizeTrackerContextSettings(state.
 function promptPlacementControls(value, change) {
   const root = el("div", "lp-settings-section");
   const role = el("select", "lp-select");
+  const roleNames = { system: "시스템", assistant: "어시스턴트", user: "사용자" };
   for (const name of ["system", "assistant", "user"]) {
-    const option = el("option", "", name[0].toUpperCase() + name.slice(1));
+    const option = el("option", "", roleNames[name] || name);
     option.value = name;
     role.append(option);
   }
   role.value = value.role;
   const position = el("select", "lp-select");
-  for (const [key, label] of [["prompt_end", "After prompt (Pocket default)"], ["pre_history", "Before chat history"], ["post_history", "After chat history"], ["in_history", "At depth"]]) {
+  for (const [key, label] of [["prompt_end", "프롬프트 뒤 (Pocket 기본값)"], ["pre_history", "대화 기록 앞"], ["post_history", "대화 기록 뒤"], ["in_history", "지정된 깊이"]]) {
     const option = el("option", "", label);
     option.value = key;
     position.append(option);
@@ -32860,7 +32863,7 @@ function promptPlacementControls(value, change) {
   depth.max = "10000";
   depth.step = "1";
   depth.value = String(value.depth);
-  const depthField = fieldBlock("Injection depth", depth, "0 is immediately after the latest chat turn; 1 is before it. Counts real chat turns, excluding preset and injected blocks. Depth beyond available history goes before the oldest turn.");
+  const depthField = fieldBlock("삽입 깊이", depth, "0은 가장 최근 대화 턴 바로 뒤, 1은 그 앞입니다. 프리셋 및 삽입 블록을 제외한 실제 대화 턴 수 기준입니다. 대화 기록 범위를 넘어가면 가장 오래된 턴 앞에 배치됩니다.");
   const sync = () => {
     depthField.hidden = position.value !== "in_history";
   };
@@ -32872,22 +32875,22 @@ function promptPlacementControls(value, change) {
   };
   role.onchange = position.onchange = depth.onchange = update;
   depth.oninput = () => change(normalizePromptPlacement({ role: role.value, position: position.value, depth: depth.value }));
-  root.append(fieldBlock("Message role", role), fieldBlock("Injection position", position, "History placement uses Lumiverse’s tagged chat turns. After prompt preserves Pocket’s original placement after all preset content."), depthField);
+  root.append(fieldBlock("메시지 역할", role), fieldBlock("삽입 위치", position, "대화 기록 배치는 Lumiverse의 태그된 대화 턴을 따릅니다. 프롬프트 뒤 배치는 모든 프리셋 콘텐츠 뒤라는 Pocket 기본 위치를 유지합니다."), depthField);
   sync();
   return root;
 }
 function trackerMacroLibrary(state) {
   const section = el("section", "lp-card lp-tracker-macros");
-  section.append(el("h3", "lp-eyebrow", "RP preset macros"), el("p", "lp-copy", "Paste these into your RP preset. They resolve only in tracker macro mode, using the current chat. Hidden trackers are excluded."));
+  section.append(el("h3", "lp-eyebrow", "RP 프리셋 매크로"), el("p", "lp-copy", "이 매크로들을 RP 프리셋에 붙여넣으세요. 현재 채팅의 트래커 매크로 모드에서만 동작합니다. 숨겨진 트래커는 제외됩니다."));
   const add = (macro, help) => {
-    const row = el("div", "lp-settings-section"), copy = button("Copy macro", "lp-button lp-button-quiet");
-    copy.setAttribute("aria-label", `Copy ${macro}`);
+    const row = el("div", "lp-settings-section"), copy = button("매크로 복사", "lp-button lp-button-quiet");
+    copy.setAttribute("aria-label", `${macro} 복사`);
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(macro);
-        copy.textContent = "Copied";
+        copy.textContent = "복사됨";
       } catch {
-        copy.textContent = "Select the macro to copy";
+        copy.textContent = "복사할 매크로를 선택하세요";
         code.focus();
       }
     };
@@ -32896,8 +32899,8 @@ function trackerMacroLibrary(state) {
     row.append(code, el("p", "lp-copy", help), copy);
     section.append(row);
   };
-  add("{{pocket_trackers}}", "The context prompt, permissions, and all visible tracker results.");
-  add("{{pocket_tracker::stable_key}}", "One current value, including its unit. Replace stable_key with a tracker key. Individual values do not include update instructions.");
+  add("{{pocket_trackers}}", "컨텍스트 프롬프트, 권한, 모든 표시 가능한 트래커 결과.");
+  add("{{pocket_tracker::stable_key}}", "단위를 포함한 현재 값 하나. stable_key를 트래커 키로 바꾸세요. 개별 값에는 업데이트 지침이 포함되지 않습니다.");
   for (const tracker of state.trackers.filter((entry) => entry.visibleToModel))
     add(`{{pocket_tracker::${tracker.key}}}`, tracker.label);
   return section;
@@ -32905,13 +32908,13 @@ function trackerMacroLibrary(state) {
 
 // src/frontend/apps/context-settings.ts
 function contextCategories(host) {
-  const { page, content } = host.page("Context", "Sources, delivery, and prompt review");
+  const { page, content } = host.page("컨텍스트", "소스, 전달 방식, 프롬프트 검토");
   content.classList.add("lp-settings-list");
   for (const [id, title, help] of [
-    ["context-sources", "Sources & scenario", "Character profiles, lorebooks, and this session’s scenario"],
-    ["context-delivery", "Roleplay delivery", "Automatic injection, message roles, depth, and macro mode"],
-    ["prompt-review", "Prompt review", "Read the Pocket blocks prepared for the main roleplay"],
-    ["tracker-macros", "Tracker macros", "Copy live tracker macros for your roleplay preset"]
+    ["context-sources", "소스 및 시나리오", "캐릭터 프로필, 로어북, 이 세션의 시나리오"],
+    ["context-delivery", "롤플레이 전달 방식", "자동 삽입, 메시지 역할, 깊이, 매크로 모드"],
+    ["prompt-review", "프롬프트 검토", "메인 롤플레이용으로 준비된 Pocket 블록 보기"],
+    ["tracker-macros", "트래커 매크로", "롤플레이 프리셋에 쓸 실시간 트래커 매크로 복사"]
   ]) {
     const row = button("", "lp-card lp-settings-category");
     const copy = el("span");
@@ -32923,22 +32926,22 @@ function contextCategories(host) {
   return page;
 }
 function roleplayDelivery(host) {
-  const { page, content } = host.page("Roleplay delivery", "Saved with this Pocket chat");
+  const { page, content } = host.page("롤플레이 전달 방식", "이 Pocket 채팅과 함께 저장됨");
   let draft = normalizePromptDelivery(host.promptDraft || host.state.promptSettings);
   const delivery = el("select", "lp-select");
-  for (const [value, label] of [["injection", "Automatic injection"], ["macros", "Macro in RP preset"]]) {
+  for (const [value, label] of [["injection", "자동 삽입"], ["macros", "RP 프리셋의 매크로"]]) {
     const option = el("option", "", label);
     option.value = value;
     delivery.append(option);
   }
   delivery.value = draft.delivery;
   const section = el("section", "lp-card lp-settings-section");
-  section.append(el("h3", "lp-eyebrow", "Pocket memory"), fieldBlock("Send Pocket memory using", delivery, "Includes phone guidance, authorship rules, the current snapshot, and phone recall. Tracker delivery is configured separately."));
-  const save = button(host.promptPending ? "Saving…" : "Save delivery settings");
+  section.append(el("h3", "lp-eyebrow", "Pocket 메모리"), fieldBlock("Pocket 메모리 전달 방식", delivery, "휴대폰 안내, 작성 규칙, 현재 스냅샷, 휴대폰 기억 불러오기가 포함됩니다. 트래커 전달은 따로 설정합니다."));
+  const save = button(host.promptPending ? "저장 중…" : "전달 설정 저장");
   save.disabled = delivery.disabled = Boolean(host.promptPending);
   const changed = () => {
     host.updatePromptDraft?.(draft);
-    save.textContent = "Save delivery settings";
+    save.textContent = "전달 설정 저장";
   };
   const placement = promptPlacementControls(draft.placement, (next) => {
     draft = { ...draft, placement: next };
@@ -32947,7 +32950,7 @@ function roleplayDelivery(host) {
   for (const control of placement.querySelectorAll("input,select"))
     control.disabled = Boolean(host.promptPending);
   const macro = el("div", "lp-settings-section");
-  macro.append(el("code", "", "{{pocket_memory}}"), el("p", "lp-copy", "Paste this into your RP preset to place Pocket memory yourself. It resolves only in memory macro mode. Include it once to avoid duplication; the preset chooses its role and position."));
+  macro.append(el("code", "", "{{pocket_memory}}"), el("p", "lp-copy", "Pocket 메모리를 직접 배치하려면 RP 프리셋에 이 값을 붙여 넣으세요. 메모리 매크로 모드에서만 적용됩니다. 중복을 피하려면 한 번만 넣으세요. 역할과 위치는 프리셋에서 정합니다."));
   const sync = () => {
     placement.hidden = draft.delivery === "macros";
     macro.hidden = draft.delivery !== "macros";
@@ -32963,51 +32966,51 @@ function roleplayDelivery(host) {
   content.append(section);
   const trackers = normalizeTrackerContextSettings(host.state.trackerSettings);
   const trackerSection = el("section", "lp-card lp-settings-section");
-  const open = button("Configure tracker delivery", "lp-button lp-button-quiet");
+  const open = button("트래커 전달 설정", "lp-button lp-button-quiet");
   open.onclick = () => host.openTrackerSettings?.();
-  trackerSection.append(el("h3", "lp-eyebrow", "Live trackers"), el("p", "lp-copy", trackers.delivery === "macros" ? "Tracker macro mode is active." : `Automatic injection · ${placementLabel(normalizePromptDelivery({ placement: trackers.placement }).placement)}`), open);
-  content.append(trackerSection, el("p", "lp-copy", "Continuity relays and one-shot references keep their automatic delivery and receipt tracking. Changing memory delivery does not disable phone tools."));
+  trackerSection.append(el("h3", "lp-eyebrow", "실시간 트래커"), el("p", "lp-copy", trackers.delivery === "macros" ? "트래커 매크로 모드가 켜져 있습니다." : `자동 삽입 · ${placementLabel(normalizePromptDelivery({ placement: trackers.placement }).placement)}`), open);
+  content.append(trackerSection, el("p", "lp-copy", "연속성 릴레이와 일회성 참조는 자동 전달과 수신 확인을 그대로 유지합니다. 메모리 전달 방식을 바꿔도 휴대폰 도구는 꺼지지 않습니다."));
   return page;
 }
 function promptReview(host) {
-  const { page, content } = host.page("Prompt review", "Pocket → main roleplay");
-  const refresh = button(host.promptReviewPending ? "Loading…" : "Refresh prompt review", "lp-button");
+  const { page, content } = host.page("프롬프트 검토", "Pocket → 메인 롤플레이");
+  const refresh = button(host.promptReviewPending ? "불러오는 중…" : "프롬프트 검토 새로고침", "lp-button");
   refresh.disabled = Boolean(host.promptReviewPending);
   refresh.onclick = () => host.loadPromptReview?.();
-  content.append(el("p", "lp-copy", "Read-only preview of saved Pocket settings and current live data. Save delivery or tracker changes before refreshing. This is Pocket’s contribution; Lumiverse’s full prompt and final provider formatting are available in its Prompt Breakdown."), refresh);
+  content.append(el("p", "lp-copy", "저장된 Pocket 설정과 현재 실시간 데이터를 읽기 전용으로 미리 봅니다. 새로고침하기 전에 전달 설정이나 트래커 변경을 저장하세요. 여기에는 Pocket이 추가하는 부분만 표시되며, Lumiverse의 전체 프롬프트와 최종 제공자 형식은 Lumiverse의 프롬프트 분석에서 볼 수 있습니다."), refresh);
   if (host.promptReviewPending)
-    content.append(el("p", "lp-copy", "Loading saved Pocket prompt…"));
+    content.append(el("p", "lp-copy", "저장된 Pocket 프롬프트를 불러오는 중…"));
   else if (host.promptReviewError) {
     const error = el("p", "lp-warning", host.promptReviewError);
     error.setAttribute("role", "alert");
     content.append(error);
   } else if (!host.promptReview)
-    content.append(el("p", "lp-copy", "Refresh to load the current Pocket blocks."));
+    content.append(el("p", "lp-copy", "새로고침하면 현재 Pocket 블록을 불러옵니다."));
   else {
     const review = host.promptReview;
-    content.append(el("p", "lp-copy", `Reviewed ${new Date(review.createdAt).toLocaleTimeString()}`));
+    content.append(el("p", "lp-copy", `검토 시각 ${new Date(review.createdAt).toLocaleTimeString()}`));
     if (!review.enabled)
-      content.append(el("p", "lp-warning", "Pocket is disabled or roleplay tools are suppressed. These blocks will not be sent."));
+      content.append(el("p", "lp-warning", "Pocket이 꺼져 있거나 롤플레이 도구가 억제되어 있습니다. 이 블록은 전송되지 않습니다."));
     for (const block of review.blocks) {
       const details = el("details", "lp-card lp-settings-section");
       details.open = true;
-      details.append(el("summary", "lp-title", block.name), el("p", "lp-copy", block.delivery === "macros" ? `Macro mode · ${block.macro} · role and position chosen by your preset` : `${block.delivery === "conditional" ? "Conditional injection · " : ""}${placementLabel(block.placement)}`));
+      details.append(el("summary", "lp-title", block.name), el("p", "lp-copy", block.delivery === "macros" ? `매크로 모드 · ${block.macro} · 역할과 위치는 프리셋에서 결정` : `${block.delivery === "conditional" ? "조건부 삽입 · " : ""}${placementLabel(block.placement)}`));
       const exact = el("pre", "lp-prompt-review-text", block.content);
       exact.tabIndex = 0;
       exact.setAttribute("role", "region");
-      exact.setAttribute("aria-label", `${block.name} prompt`);
+      exact.setAttribute("aria-label", `${block.name} 프롬프트`);
       details.append(exact);
       content.append(details);
     }
   }
-  content.append(el("p", "lp-copy", "Continuity relays are selected for a matching generation; armed references are attached only to an eligible user-led turn. Reviewing this page does not consume either attachment. Hidden trackers are excluded."));
+  content.append(el("p", "lp-copy", "연속성 릴레이는 일치하는 생성에만 선택되고, 준비된 참조는 조건에 맞는 사용자 주도 턴에만 첨부됩니다. 이 페이지를 검토해도 첨부는 소모되지 않습니다. 숨겨진 트래커는 제외됩니다."));
   return page;
 }
 function trackerMacros(host) {
-  const { page, content } = host.page("Tracker macros", "Live values in your RP preset");
+  const { page, content } = host.page("트래커 매크로", "RP 프리셋에서 쓰는 실시간 값");
   const active = normalizeTrackerContextSettings(host.state.trackerSettings).delivery === "macros";
-  content.append(el("p", active ? "lp-copy" : "lp-warning", active ? "Tracker macro mode is active for this Pocket." : "Automatic tracker injection is active. Switch tracker delivery to macro mode before using these in a preset."));
-  const open = button("Configure tracker delivery", "lp-button");
+  content.append(el("p", active ? "lp-copy" : "lp-warning", active ? "이 Pocket은 트래커 매크로 모드입니다." : "트래커 자동 삽입이 켜져 있습니다. 프리셋에서 사용하려면 먼저 트래커 전달 방식을 매크로 모드로 바꾸세요."));
+  const open = button("트래커 전달 설정", "lp-button");
   open.onclick = () => host.openTrackerSettings?.();
   content.append(open, trackerMacroLibrary(host.state));
   return page;
@@ -33017,25 +33020,25 @@ function trackerMacros(host) {
 function identityProfileControls(profiles, kind, contactId, send, readProfile) {
   const panel = el("section", "lp-card lp-settings-section lp-identity-library");
   panel.dataset.profileKind = kind;
-  panel.append(el("strong", "", "Reusable phone profiles"), el("p", "lp-copy", "Save stable identity and texting style for other chats. Scene state and phone history stay here."));
+  panel.append(el("strong", "", "재사용 가능한 휴대폰 프로필"), el("p", "lp-copy", "다른 채팅에서 사용할 고정 신원과 문자 스타일을 저장하세요. 장면 상태와 휴대폰 기록은 여기에 유지됩니다."));
   const options = profiles.filter((entry) => entry.kind === kind);
   const select = el("select", "lp-select");
   select.setAttribute("aria-label", `Saved ${kind} profile`);
-  select.append(new Option(options.length ? "Choose a saved profile" : "No saved profiles yet", ""));
+  select.append(new Option(options.length ? "저장된 프로필 선택" : "저장된 프로필 없음", ""));
   for (const entry of options)
     select.append(new Option(entry.name, entry.id));
-  const use = button("Use profile", "lp-button lp-button-quiet");
+  const use = button("프로필 적용", "lp-button lp-button-quiet");
   use.disabled = true;
   select.addEventListener("change", () => {
     use.disabled = !select.value;
   });
   use.addEventListener("click", () => send("lumiphone:identity_profile_apply", { profileId: select.value, kind, contactId }));
-  const save = button("Save current profile", "lp-button");
+  const save = button("현재 프로필 저장", "lp-button");
   save.dataset.identitySave = "true";
   save.addEventListener("click", () => {
     const requestId = send("lumiphone:identity_profile_save", { kind, contactId, profile: readProfile?.() });
     panel.dataset.identityRequest = String(requestId || "");
-    save.textContent = "Saving…";
+    save.textContent = "저장 중…";
     save.disabled = true;
   });
   const actions = el("div", "lp-row");
@@ -33048,14 +33051,14 @@ function refreshIdentityProfileControls(root, profiles, failed = false) {
     const select = panel.querySelector("select");
     const selected = select.value;
     const entries = profiles.filter((entry) => entry.kind === panel.dataset.profileKind);
-    select.replaceChildren(new Option(entries.length ? "Choose a saved profile" : "No saved profiles yet", ""));
+    select.replaceChildren(new Option(entries.length ? "저장된 프로필 선택" : "저장된 프로필 없음", ""));
     for (const entry of entries)
       select.append(new Option(entry.name, entry.id));
     select.value = selected;
     const save = panel.querySelector("[data-identity-save]");
     if (save.disabled) {
       save.disabled = false;
-      save.textContent = failed ? "Retry saving profile" : "Saved · save again";
+      save.textContent = failed ? "프로필 저장 재시도" : "저장됨 · 다시 저장";
     }
     delete panel.dataset.identityRequest;
   }
@@ -33065,14 +33068,14 @@ function refreshIdentityProfileControls(root, profiles, failed = false) {
 function showWallpaperGallery(anchor, wallpaper, targetLabel, apply) {
   const content = el("div", "lp-wallpaper-library");
   const preview = el("div", "lp-wallpaper-library-preview");
-  preview.setAttribute("aria-label", "Wallpaper preview");
+  preview.setAttribute("aria-label", "배경화면 미리보기");
   const clock = el("span", "lp-wallpaper-library-clock", "9:41");
   clock.setAttribute("aria-hidden", "true");
   const caption = el("strong", "lp-wallpaper-library-caption");
   preview.append(clock, caption);
   const filters = el("div", "lp-tracker-filters");
   const grid = el("div", "lp-wallpaper-library-grid");
-  const use = button(`Use for ${targetLabel}`);
+  const use = button(`${targetLabel}에 적용`);
   let selected = BUILTIN_WALLPAPERS.find((item) => wallpaper.source?.kind === "builtin" && item.id === wallpaper.source.wallpaperId) || BUILTIN_WALLPAPERS[0];
   const select = (item) => {
     selected = item;
@@ -33081,8 +33084,9 @@ function showWallpaperGallery(anchor, wallpaper, targetLabel, apply) {
     for (const card of grid.querySelectorAll("[data-wallpaper-id]"))
       card.setAttribute("aria-pressed", String(card.dataset.wallpaperId === item.id));
   };
+  const collNames = { All: "전체", Patterns: "패턴", Gradients: "그라데이션", Scenes: "장면" };
   for (const collection of ["All", "Patterns", "Gradients", "Scenes"]) {
-    const filter = button(collection, "lp-chip");
+    const filter = button(collNames[collection] || collection, "lp-chip");
     filter.setAttribute("aria-pressed", String(collection === "All"));
     filter.addEventListener("click", () => {
       for (const chip of filters.querySelectorAll("button"))
@@ -33110,7 +33114,7 @@ function showWallpaperGallery(anchor, wallpaper, targetLabel, apply) {
   });
   content.append(preview, filters, grid, use);
   select(selected);
-  showPocketSheet(anchor, "Pocket Wallpapers", content);
+  showPocketSheet(anchor, "Pocket 배경화면", content);
 }
 
 // src/frontend/components/image-picker.ts
@@ -33142,10 +33146,10 @@ function wallpaperImageControl(label, target, wallpaper, resolved, host) {
   const heading = el("div", "lp-row-between");
   const copy = el("span");
   copy.append(el("strong", "", label), el("span", "lp-copy", resolved.status === "error" ? `${resolved.sourceLabel} · unavailable` : resolved.sourceLabel));
-  const clear = button("Clear background", "lp-button lp-button-quiet");
+  const clear = button("배경 지우기", "lp-button lp-button-quiet");
   clear.setAttribute("aria-label", `Clear ${label} background`);
   clear.addEventListener("click", () => change({ ...current, source: null }));
-  const useDefault = personal ? button("Use default", "lp-button lp-button-quiet") : null;
+  const useDefault = personal ? button("기본값 사용", "lp-button lp-button-quiet") : null;
   if (useDefault) {
     useDefault.setAttribute("aria-label", `Use default wallpaper for ${label}`);
     useDefault.onclick = () => {
@@ -33183,7 +33187,7 @@ function wallpaperImageControl(label, target, wallpaper, resolved, host) {
   const presets = button("Pocket Wallpapers", "lp-button lp-button-quiet lp-wallpaper-presets-button");
   presets.addEventListener("click", () => showWallpaperGallery(presets, current, target.endsWith("chat") ? "Chat" : "Home", change));
   actions.append(presets);
-  for (const [mode, text] of [["gallery", "Gallery"], ["upload", "Upload"], ["url", "Image URL"]]) {
+  for (const [mode, text] of [["gallery", "갤러리"], ["upload", "업로드"], ["url", "이미지 URL"]]) {
     const choose = button(text, "lp-button lp-button-quiet");
     choose.addEventListener("click", () => host.choose(target, mode));
     actions.appendChild(choose);
@@ -33198,11 +33202,11 @@ function wallpaperImageControl(label, target, wallpaper, resolved, host) {
   fit.setAttribute("aria-label", `${label} fit`);
   fit.addEventListener("change", () => change({ ...current, fit: fit.value }));
   const focal = el("div", "lp-wallpaper-focal");
-  focal.append(range("Horizontal focus", wallpaper.focalX, (value) => change({ ...current, focalX: value })), range("Vertical focus", wallpaper.focalY, (value) => change({ ...current, focalY: value })), range("Scrim", wallpaper.scrim, (value) => change({ ...current, scrim: value })));
+  focal.append(range("가로 초점", wallpaper.focalX, (value) => change({ ...current, focalX: value })), range("세로 초점", wallpaper.focalY, (value) => change({ ...current, focalY: value })), range("어둡기 조절", wallpaper.scrim, (value) => change({ ...current, scrim: value })));
   card.append(heading, preview);
   if (useDefault)
     card.append(modes);
-  card.append(actions, disclosure("Adjust wallpaper", fit, focal));
+  card.append(actions, disclosure("배경화면 조정", fit, focal));
   return card;
 }
 
@@ -33211,7 +33215,7 @@ function ttsSettings(getSettings, commit, onCleanup) {
   const panel = el("div");
   const connection = el("select", "lp-select");
   connection.setAttribute("aria-label", "Voice message TTS connection");
-  const status = el("p", "lp-copy", "Loading Lumiverse TTS connections…");
+  const status = el("p", "lp-copy", "Lumiverse TTS 연결을 불러오는 중…");
   const provider = el("div"), browser = el("div");
   const models = el("select", "lp-select");
   models.setAttribute("aria-label", "Voice message TTS model");
@@ -33236,16 +33240,16 @@ function ttsSettings(getSettings, commit, onCleanup) {
     for (const choice of choices)
       select.append(option(choice.id, choice.label));
     if (value && !choices.some((choice) => choice.id === value))
-      select.append(option(value, `Saved choice · ${value}`));
+      select.append(option(value, `저장된 선택 · ${value}`));
     select.value = value;
   };
   const populateConnections = () => {
     const id = getSettings().ttsConnectionId || "";
-    connection.replaceChildren(option("", "Browser voices · installed on this device"));
+    connection.replaceChildren(option("", "브라우저 음성 · 이 기기에 설치됨"));
     for (const item of connections)
       connection.append(option(item.id, item.name));
     if (id && !connections.some((item) => item.id === id))
-      connection.append(option(id, "Saved connection · currently unavailable"));
+      connection.append(option(id, "저장된 연결 · 현재 사용 불가"));
     connection.value = id;
   };
   const populateProvider = () => {
@@ -33256,12 +33260,12 @@ function ttsSettings(getSettings, commit, onCleanup) {
     if (!id)
       return;
     const current = connections.find((item) => item.id === id);
-    const defaults = { models: `Connection default${current?.model ? ` · ${current.model}` : ""}`, voices: `Connection default${current?.voice ? ` · ${current.voice}` : ""}` };
+    const defaults = { models: `연결 기본값${current?.model ? ` · ${current.model}` : ""}`, voices: `연결 기본값${current?.voice ? ` · ${current.voice}` : ""}` };
     const saved = getSettings().ttsConnectionOptions?.[id];
     populate(models, [], saved?.model || "", defaults.models);
     populate(voices, [], saved?.voice || "", defaults.voices);
     models.disabled = voices.disabled = true;
-    status.textContent = "Loading models and voices…";
+    status.textContent = "모델과 음성을 불러오는 중…";
     const pending = new AbortController;
     request = pending;
     const load = async (kind, select) => {
@@ -33281,7 +33285,7 @@ function ttsSettings(getSettings, commit, onCleanup) {
     Promise.all([load("models", models), load("voices", voices)]).then((results) => {
       if (disposed || request !== pending || getSettings().ttsConnectionId !== id)
         return;
-      status.textContent = results.every(Boolean) ? "Your choices apply only to Pocket. On Play, the transcript is sent to this TTS provider." : "Some choices could not be loaded. Connection defaults and saved choices remain available; check the connection in Lumiverse.";
+      status.textContent = results.every(Boolean) ? "선택 사항은 Pocket에만 적용됩니다. 재생 시 텍스트가 이 TTS 제공자에게 전송됩니다." : "일부 항목을 불러올 수 없습니다(Some choices could not be loaded). 연결 기본값과 저장된 설정은 계속 사용할 수 있습니다. Lumiverse에서 연결 상태를 확인하세요.";
     });
   };
   populateConnections();
@@ -33293,10 +33297,10 @@ function ttsSettings(getSettings, commit, onCleanup) {
     populateConnections();
     populateProvider();
     if (!getSettings().ttsConnectionId)
-      status.textContent = items.length ? "Choose a TTS connection, then its model and voice. On Play, the transcript is sent to that provider." : "Add a TTS connection in Lumiverse Connections, or use installed browser voices.";
+      status.textContent = items.length ? "TTS 연결을 선택한 후 모델과 음성을 고르세요. 재생 시 텍스트가 해당 제공자에게 전송됩니다." : "Lumiverse 연결에서 TTS 연결을 추가하거나 기기에 설치된 브라우저 음성을 사용하세요.";
   }).catch(() => {
     if (!disposed)
-      status.textContent = "Lumiverse TTS connections are unavailable on this host. Browser voices are still available.";
+      status.textContent = "이 호스트에서는 Lumiverse TTS 연결을 사용할 수 없습니다. 브라우저 음성은 계속 이용 가능합니다.";
   });
   connection.addEventListener("change", () => {
     commit((next) => {
@@ -33304,7 +33308,7 @@ function ttsSettings(getSettings, commit, onCleanup) {
     });
     populateProvider();
     if (!connection.value)
-      status.textContent = "Browser voices use the languages installed on this device.";
+      status.textContent = "브라우저 음성은 이 기기에 설치된 언어를 사용합니다.";
   });
   for (const [select, key] of [[models, "model"], [voices, "voice"]])
     select.addEventListener("change", () => {
@@ -33317,7 +33321,7 @@ function ttsSettings(getSettings, commit, onCleanup) {
   const synthesis = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : undefined;
   const populateBrowser = () => {
     const available = synthesis?.getVoices() || [];
-    populate(browserVoices, available.map((item) => ({ id: item.voiceURI, label: `${item.name} (${item.lang})` })), getSettings().ttsVoiceURI || "", "Automatic · consistent voice per character");
+    populate(browserVoices, available.map((item) => ({ id: item.voiceURI, label: `${item.name} (${item.lang})` })), getSettings().ttsVoiceURI || "", "자동 · 캐릭터별 일관된 음성");
   };
   populateBrowser();
   if (synthesis && onCleanup) {
@@ -33327,9 +33331,9 @@ function ttsSettings(getSettings, commit, onCleanup) {
   browserVoices.addEventListener("change", () => commit((next) => {
     next.ttsVoiceURI = browserVoices.value;
   }));
-  provider.append(fieldBlock("TTS model", models), fieldBlock("TTS voice", voices));
-  browser.append(fieldBlock("Browser voice", browserVoices), el("p", "lp-copy", "Automatic selection follows the app language and keeps a stable voice per character. Languages depend on installed voices; use a TTS connection if the needed language is unavailable."));
-  panel.append(fieldBlock("Playback TTS", connection), provider, browser, status, el("p", "lp-copy", "No audio plays automatically. Stop or close Pocket to cancel playback."));
+  provider.append(fieldBlock("TTS 모델", models), fieldBlock("TTS 음성", voices));
+  browser.append(fieldBlock("브라우저 음성", browserVoices), el("p", "lp-copy", "자동 선택은 앱 언어를 따르며 캐릭터마다 일관된 음성을 유지합니다. 언어는 기기에 설치된 음성에 따르므로 필요한 언어가 없으면 TTS 연결을 사용하세요."));
+  panel.append(fieldBlock("재생 TTS", connection), provider, browser, status, el("p", "lp-copy", "오디오는 자동으로 재생되지 않습니다. 재생을 취소하려면 정지하거나 Pocket을 닫으세요."));
   return panel;
 }
 
@@ -33381,16 +33385,16 @@ function themeColorControls(palette, update) {
     inputs.set(key, input);
     return node;
   };
-  const accent = control("Accent", "accent");
+  const accent = control("강조 색상", "accent");
   accent.classList.add("lp-accent-control");
   const body = el("div", "lp-palette-sections");
-  const bezel = control("Bezel", "bezel");
+  const bezel = control("베젤", "bezel");
   bezel.classList.add("lp-palette-bezel");
   body.append(bezel);
   const groups = [
-    ["Interface", [["Background", "background", "UI background"], ["Surface", "surface", "UI surface"], ["Text", "text", "UI text"]]],
-    ["Home", [["Top", "wallpaperPrimary", "Home top"], ["Bottom", "wallpaperSecondary", "Home bottom"]]],
-    ["Chat", [["Top", "chatPrimary", "Chat top"], ["Bottom", "chatSecondary", "Chat bottom"]]]
+    ["인터페이스", [["배경", "background", "UI background"], ["표면", "surface", "UI surface"], ["텍스트", "text", "UI text"]]],
+    ["홈 화면", [["상단", "wallpaperPrimary", "Home top"], ["하단", "wallpaperSecondary", "Home bottom"]]],
+    ["채팅 화면", [["상단", "chatPrimary", "Chat top"], ["하단", "chatSecondary", "Chat bottom"]]]
   ];
   for (const [label, entries] of groups) {
     const group = el("section", "lp-palette-group");
@@ -35092,10 +35096,10 @@ function trackerDisplayValue(tracker) {
 }
 function trackerUpdateDescription(mode) {
   return {
-    manual: "Only changes when you adjust it by hand.",
-    model: "The story model can update it through Pocket tools or tags when something happens. No elapsed-time drift.",
-    automatic: "Changes at a fixed rate as the selected clock advances. No model judgment is involved.",
-    jev: "Tracker judge estimates it from recent story messages; uncertain answers keep the current value."
+    manual: "직접 손으로 조정할 때만 변경됩니다.",
+    model: "스토리 모델이 사건 발생 시 Pocket 도구나 태그(tools or tags)를 통해 업데이트할 수 있습니다. 시간 경과에 따른 변화는 없습니다.",
+    automatic: "선택한 시계가 흐름에 따라 일정한 비율로 변경됩니다. 모델의 판단은 관여하지 않습니다(No model judgment).",
+    jev: "트래커 판정관이 최근 스토리 메시지를 바탕으로 추정하며, 불확실한 경우 현재 값을 유지합니다."
   }[mode];
 }
 function trackerFlavor(tracker) {
@@ -35192,14 +35196,14 @@ function renderTrackerDisplay(current, state) {
   const heading = el("div", "lp-tracker-heading");
   heading.append(el("span", "lp-eyebrow", current.target.label || current.target.type), el("h3", "lp-title", current.label));
   const top = el("div", "lp-tracker-top");
-  const mode = el("span", "lp-tracker-update", { manual: "Manual", model: "Story", automatic: "Clock", jev: "Tracker judge" }[current.updateMode]);
+  const mode = el("span", "lp-tracker-update", { manual: "수동", model: "스토리", automatic: "시계", jev: "판정관" }[current.updateMode]);
   mode.title = trackerUpdateDescription(current.updateMode);
   const mark = el("span", "lp-tracker-header-icon");
   mark.append(trackerIcon(current));
   top.append(mark, heading, mode);
   card.append(top);
   const value = el("strong", "lp-tracker-readout", trackerDisplayValue(current));
-  const status = current.clockPaused ? "Paused" : current.pausedReason || (current.kind === "timer" ? current.direction === "down" && current.value <= current.min ? "Finished" : current.updateMode === "automatic" ? current.direction === "down" ? "Counting down" : "Counting up" : "Ready" : band?.label || "");
+  const status = current.clockPaused ? "일시 정지됨" : current.pausedReason || (current.kind === "timer" ? current.direction === "down" && current.value <= current.min ? "완료" : current.updateMode === "automatic" ? current.direction === "down" ? "카운트다운 중" : "카운트업 중" : "준비" : band?.label || "");
   const stage = () => el("span", "lp-tracker-stage", status);
   const rail = () => {
     const meter = el("div", "lp-tracker-rail");
@@ -35279,13 +35283,13 @@ function choice(label, values, value) {
   return { control, field: fieldBlock(label, control) };
 }
 function trackerTemplates(host, custom = false) {
-  const { page, content } = host.page(custom ? "Custom Tracker" : "New Tracker", custom ? "Choose what to track" : "Track your story");
-  content.append(el("p", "lp-copy", "Pick a starting point. You can make it yours next."));
+  const { page, content } = host.page(custom ? "사용자 지정 트래커" : "새 트래커", custom ? "추적할 항목 선택" : "이야기를 추적하세요");
+  content.append(el("p", "lp-copy", "시작점을 선택하세요. 다음 단계에서 원하는 대로 맞춤 설정할 수 있습니다."));
   const grid = el("div", "lp-template-grid");
   if (!custom) {
     const card = button("", "lp-template-card"), mark = el("span", "lp-template-mark");
     mark.append(trackerIcon({ kind: "meter" }));
-    card.append(mark, el("strong", "", "Custom"), el("small", "", "Value, quantity, state, field or timer"));
+    card.append(mark, el("strong", "", "사용자 지정"), el("small", "", "수치, 수량, 상태, 텍스트 또는 타이머"));
     card.addEventListener("click", () => host.select("__custom", "config"));
     grid.append(card);
   }
@@ -35295,7 +35299,7 @@ function trackerTemplates(host, custom = false) {
     const card = button("", "lp-template-card");
     const mark = el("span", "lp-template-mark");
     mark.append(trackerIcon(template.values));
-    card.append(mark, el("strong", "", custom ? { meter: "A value", counter: "A quantity", state: "freeText" in template.values && template.values.freeText ? "A field" : "A state", timer: "A timer" }[template.values.kind] : template.name), el("small", "", custom ? "Custom" : template.group));
+    card.append(mark, el("strong", "", custom ? { meter: "수치", counter: "수량", state: "freeText" in template.values && template.values.freeText ? "텍스트 필드" : "상태", timer: "타이머" }[template.values.kind] : template.name), el("small", "", custom ? "사용자 지정" : template.group));
     card.addEventListener("click", () => host.select(`__template:${index}`, "config"));
     grid.append(card);
   });
@@ -35308,31 +35312,31 @@ function trackerEditor(host, current, templateIndex = 9) {
   const seed = normalizeTracker({ ...template.values, target, color: host.accent }, { roleplayNow: host.state.roleplayNow });
   const source = { ...current || seed, ...host.draft };
   let commit = () => {};
-  const { page, content } = host.page(current ? "Edit Tracker" : template.name, "Choose a target and update behavior", { label: host.saving ? "Saving…" : "Save", enabled: !host.saving, callback: () => commit() });
+  const { page, content } = host.page(current ? "트래커 수정" : template.name, "대상 및 업데이트 방식 선택", { label: host.saving ? "저장 중…" : "저장", enabled: !host.saving, callback: () => commit() });
   const preview = el("div", "lp-tracker-preview");
   const error = el("p", "lp-warning");
   error.setAttribute("role", "alert");
   error.hidden = true;
   const name = el("input", "lp-input");
   name.value = source.label;
-  const kind = choice("Track", [["meter", "A value"], ["counter", "A quantity"], ["state", "A state"], ["field", "A field"], ["timer", "A timer"]], source.kind === "state" && source.freeText ? "field" : source.kind);
+  const kind = choice("유형", [["meter", "수치"], ["counter", "수량"], ["state", "상태"], ["field", "텍스트 필드"], ["timer", "타이머"]], source.kind === "state" && source.freeText ? "field" : source.kind);
   const targets = [
     { type: "character", id: host.state.characterId, label: host.state.characterName },
     { type: "persona", id: host.state.pocketPersonaActorId, label: host.state.pocketPersona.displayName || "You" },
     ...listPocketActors(host.state).map((actor) => ({ type: "character", id: actor.actorId, label: actor.name })),
     ...listPocketActors(host.state).map((actor) => ({ type: "relationship", id: actor.actorId, label: `You & ${actor.name}` })),
-    { type: "scene", id: "", label: "Current scene" },
-    { type: "world", id: "", label: "World" },
-    { type: "custom", id: "", label: "Something else" }
+    { type: "scene", id: "", label: "현재 장면" },
+    { type: "world", id: "", label: "세계관" },
+    { type: "custom", id: "", label: "기타" }
   ].filter((entry, index, all) => all.findIndex((other) => other.type === entry.type && other.id === entry.id) === index);
   if (!targets.some((entry) => entry.type === source.target.type && entry.id === source.target.id))
     targets.unshift(source.target);
   const targetIndex = targets.findIndex((entry) => entry.type === source.target.type && entry.id === source.target.id);
-  const belongs = choice("For", targets.map((entry, index) => [String(index), entry.label]), String(targetIndex));
+  const belongs = choice("대상", targets.map((entry, index) => [String(index), entry.label]), String(targetIndex));
   const custom = el("input", "lp-input");
   custom.value = source.target.label;
-  custom.placeholder = "What are we tracking?";
-  const customField = fieldBlock("Target name", custom);
+  custom.placeholder = "무엇을 추적할까요?";
+  const customField = fieldBlock("대상 이름", custom);
   const value = el("input", "lp-input");
   value.type = "number";
   value.step = "any";
@@ -35345,9 +35349,9 @@ Recovering`;
   const fieldValue = el("textarea", "lp-textarea");
   fieldValue.maxLength = 2000;
   fieldValue.value = source.kind === "state" && source.freeText ? source.state : "";
-  const fieldValueBlock = fieldBlock("Field text", fieldValue, "Free text, updated by you or story events.");
-  const state = choice("Current state", [], source.kind === "state" ? source.state : "");
-  const mode = choice("Updates", [["manual", "By hand"], ["model", "Story events"], ["automatic", "Elapsed time"], ["jev", "Tracker judge"]], source.updateMode);
+  const fieldValueBlock = fieldBlock("필드 텍스트", fieldValue, "사용자 또는 이야기 사건에 의해 업데이트되는 자유 텍스트입니다.");
+  const state = choice("현재 상태", [], source.kind === "state" ? source.state : "");
+  const mode = choice("업데이트 방식", [["manual", "수동"], ["model", "이야기 사건"], ["automatic", "시간 경과"], ["jev", "트래커 판정관"]], source.updateMode);
   const modeHelp = el("p", "lp-copy lp-tracker-mode-help");
   modeHelp.setAttribute("aria-live", "polite");
   mode.field.append(modeHelp);
@@ -35355,8 +35359,8 @@ Recovering`;
   modelPrompt.maxLength = 2000;
   modelPrompt.value = source.modelPrompt || "";
   modelPrompt.placeholder = "Increase by 1 when a clue is discovered. Reset when the mystery is solved.";
-  const promptField = fieldBlock("Instruction", modelPrompt, "Tell the model when and how to update this tracker. Leave blank to use the default story rules.");
-  const jev = sectionBlock("Tracker judge", "Estimates this value from recent story messages. Uncertain answers keep the current value.");
+  const promptField = fieldBlock("지침", modelPrompt, "모델이 이 트래커를 언제, 어떻게 업데이트해야 하는지 알려주세요. 비워두면 기본 이야기 규칙이 적용됩니다.");
+  const jev = sectionBlock("트래커 판정관", "최근 이야기 메시지로부터 이 값을 추정합니다. 불확실한 경우 현재 값을 유지합니다.");
   const question = el("textarea", "lp-textarea");
   question.maxLength = 240;
   question.value = source.jev?.question || `What is the current ${source.label.toLowerCase()}?`;
@@ -35375,20 +35379,20 @@ Recovering`;
   const visible = el("input");
   visible.type = "checkbox";
   visible.checked = source.visibleToModel;
-  const visibleField = controlRow("Include in model context", visible, "Story updates allow the model to change this tracker. Other modes keep it read-only.");
-  const valueField = fieldBlock("Starting value", value);
+  const visibleField = controlRow("모델 컨텍스트에 포함", visible, "이야기 사건 업데이트 모드에서는 모델이 이 트래커를 변경할 수 있습니다. 다른 모드에서는 읽기 전용으로 유지됩니다.");
+  const valueField = fieldBlock("시작 값", value);
   const stateFields = el("div", "lp-tracker-config-fields");
-  stateFields.append(fieldBlock("Allowed states", states, "One state per line."), state.field);
+  stateFields.append(fieldBlock("허용된 상태 목록", states, "한 줄에 하나씩 입력하세요."), state.field);
   const basic = sectionBlock("The essentials");
-  basic.body.append(fieldBlock("Name", name), belongs.field, customField, kind.field, valueField, stateFields, fieldValueBlock, mode.field, promptField, visibleField);
-  const clock = choice("Clock", [["roleplay", "Story time"], ["real", "Real time"]], source.clock);
+  basic.body.append(fieldBlock("이름", name), belongs.field, customField, kind.field, valueField, stateFields, fieldValueBlock, mode.field, promptField, visibleField);
+  const clock = choice("기준 시계", [["roleplay", "이야기 속 시간"], ["real", "현실 시간"]], source.clock);
   const rate = el("input", "lp-input");
   rate.type = "number";
   rate.step = "any";
   rate.value = String(source.ratePerHour);
-  const direction = choice("Direction", [["down", "Count down"], ["up", "Count up"]], source.kind === "timer" ? source.direction : "down");
-  const automatic = sectionBlock("Passing time", "Story time waits when the scene clock is uncertain.");
-  automatic.body.append(clock.field, direction.field, fieldBlock("Change per hour", rate, "Positive adds; negative subtracts. Timers use their chosen direction."));
+  const direction = choice("진행 방향", [["down", "카운트다운"], ["up", "카운트업"]], source.kind === "timer" ? source.direction : "down");
+  const automatic = sectionBlock("시간 경과 설정", "장면 시계가 불확실할 때는 이야기 시간이 정지됩니다.");
+  automatic.body.append(clock.field, direction.field, fieldBlock("시간당 변화량", rate, "양수는 증가, 음수는 감소합니다. 타이머는 선택한 방향을 따릅니다."));
   const min = el("input", "lp-input");
   min.type = "number";
   min.step = "any";
@@ -35407,14 +35411,14 @@ Recovering`;
   step.type = "number";
   step.step = "any";
   step.value = String(source.kind === "counter" ? source.step : 1);
-  const stepField = fieldBlock("Step size", step);
+  const stepField = fieldBlock("증감 단위", step);
   const key = el("input", "lp-input");
   key.value = source.key;
   const color = el("input", "lp-color-input");
   color.type = "color";
   color.value = /^#[0-9a-f]{6}$/i.test(source.color) ? source.color : host.accent;
-  const presentation = choice("Display", [], source.presentation);
-  const clinical = sectionBlock("Physical condition details", "Optional story facts. Include units where relevant; unknown values stay blank.");
+  const presentation = choice("표시 형태", [], source.presentation);
+  const clinical = sectionBlock("신체 상태 세부 정보", "선택적인 이야기 설정입니다. 해당되는 경우 단위를 포함하세요. 모르는 값은 비워둡니다.");
   const clinicalInputs = CLINICAL_FIELDS.map(([key, label]) => {
     const input = el("input", "lp-input");
     input.value = source.clinical?.[key] || "";
@@ -35422,16 +35426,16 @@ Recovering`;
     clinical.body.append(fieldBlock(label, input));
     return [key, input];
   });
-  const alignment = sectionBlock("Faction poles", "Name the two ends of this tracker’s scale.");
+  const alignment = sectionBlock("성향/진영 극단", "이 트래커 척도의 양 끝 명칭을 입력하세요.");
   const lowLabel = el("input", "lp-input");
   lowLabel.value = source.alignment?.lowLabel || "Outlaw";
   lowLabel.maxLength = 80;
   const highLabel = el("input", "lp-input");
   highLabel.value = source.alignment?.highLabel || "Paragon";
   highLabel.maxLength = 80;
-  alignment.body.append(fieldBlock("Low-end faction", lowLabel), fieldBlock("High-end faction", highLabel));
+  alignment.body.append(fieldBlock("하한측 성향", lowLabel), fieldBlock("상한측 성향", highLabel));
   const range = el("div", "lp-tracker-config-fields");
-  range.append(fieldBlock("Minimum", min), fieldBlock("Maximum", max), fieldBlock("Reset value", initial), fieldBlock("Unit", unit), stepField);
+  range.append(fieldBlock("최솟값", min), fieldBlock("최댓값", max), fieldBlock("초기화 값", initial), fieldBlock("단위", unit), stepField);
   const bandList = el("div", "lp-band-list");
   const bandRows = [];
   const addBand = (band) => {
@@ -35471,14 +35475,14 @@ Recovering`;
   for (const band of source.bands)
     addBand(band);
   const bands = sectionBlock("Meaningful ranges", "Name what each range means. High does not always mean good.");
-  const add = button("＋ Add a range", "lp-button lp-button-quiet");
+  const add = button("＋ 구간 추가", "lp-button lp-button-quiet");
   add.addEventListener("click", () => {
     addBand({ min: Number(min.value), max: Number(max.value), label: "New range", color: color.value });
     remember();
   });
   bands.body.append(bandList, add);
   basic.body.insertBefore(presentation.field, mode.field);
-  const advanced = disclosure("Fine tuning", range, fieldBlock("Color", color), bands.section, fieldBlock("Stable key", key, "Used by model tools. New trackers receive a unique key."));
+  const advanced = disclosure("세부 조정", range, fieldBlock("색상", color), bands.section, fieldBlock("고유 키", key, "모델 도구에서 사용됩니다. 새 트래커에는 고유 키가 자동 부여됩니다."));
   const collect = () => {
     const isField = kind.control.value === "field";
     const kindValue = isField ? "state" : kind.control.value;
@@ -35595,7 +35599,7 @@ Recovering`;
     host.save({ ...draft, id: current?.id, command: current ? "configure" : "create" });
   };
   if (current) {
-    const remove = button("Delete tracker", "lp-button lp-button-danger");
+    const remove = button("트래커 삭제", "lp-button lp-button-danger");
     remove.disabled = host.pending;
     remove.addEventListener("click", () => host.send("lumiphone:delete", { kind: "tracker", id: current.id }));
     content.append(remove);
@@ -35605,12 +35609,12 @@ Recovering`;
 
 // src/frontend/apps/tracker-settings.ts
 function trackerSettings(host) {
-  const { page, content } = host.page("Tracker settings", "Saved with this roleplay");
+  const { page, content } = host.page("트래커 설정", "이 롤플레이와 함께 저장됨");
   const saved = normalizeTrackerContextSettings(host.state.trackerSettings);
   const settings = normalizeTrackerContextSettings(host.draft || saved);
   const delivery = el("select", "lp-select");
   delivery.dataset.trackerContextControl = "delivery";
-  for (const [value, label] of [["injection", "Automatic live injection"], ["macros", "Macros in RP preset"]]) {
+  for (const [value, label] of [["injection", "실시간 자동 삽입"], ["macros", "RP 프리셋의 매크로"]]) {
     const option = el("option", "", label);
     option.value = value;
     delivery.append(option);
@@ -35626,19 +35630,19 @@ function trackerSettings(host) {
   prompt.maxLength = TRACKER_PROMPT_LIMIT;
   prompt.value = settings.prompt;
   prompt.dataset.trackerContextControl = "prompt";
-  content.append(fieldBlock("Send tracker context using", delivery, "Choose one delivery path. Automatic injection adds the tracker prompt and live state to each RP request. Macro mode lets your preset choose where they appear."), fieldBlock("Live state context prompt", prompt, "Live tracker data and write permissions are always appended. Leave this blank for data and built-in guidance only."));
-  const reset = button("Restore default prompt", "lp-button lp-button-quiet");
+  content.append(fieldBlock("트래커 컨텍스트 전달 방식", delivery, "전달 경로를 하나 선택하세요. 자동 삽입은 모든 RP 요청에 트래커 프롬프트와 실시간 상태를 추가합니다. 매크로 모드에서는 프리셋이 표시 위치를 정합니다."), fieldBlock("실시간 상태 컨텍스트 프롬프트", prompt, "실시간 트래커 데이터와 쓰기 권한은 항상 함께 추가됩니다. 비워 두면 데이터와 기본 안내만 전달됩니다."));
+  const reset = button("기본 프롬프트 복원", "lp-button lp-button-quiet");
   delivery.disabled = prompt.disabled = reset.disabled = host.pending;
   for (const control of placementControls.querySelectorAll("input,select"))
     control.disabled = host.pending;
   const macros = trackerMacroLibrary(host.state);
-  const previewLabel = el("div", "lp-eyebrow", "Live tracker context preview");
+  const previewLabel = el("div", "lp-eyebrow", "실시간 트래커 컨텍스트 미리보기");
   previewLabel.id = `tracker-preview-${uuid()}`;
   const preview = el("pre", "lp-tracker-context-preview");
   preview.tabIndex = 0;
   preview.setAttribute("role", "region");
   preview.setAttribute("aria-labelledby", previewLabel.id);
-  const save = button(host.pending ? "Saving…" : "Save tracker settings");
+  const save = button(host.pending ? "저장 중…" : "트래커 설정 저장");
   save.disabled = host.pending;
   const update = (draft = false) => {
     const next = normalizeTrackerContextSettings({ delivery: delivery.value, prompt: prompt.value, ...placement ? { placement } : {} });
@@ -35649,7 +35653,7 @@ function trackerSettings(host) {
       preview.textContent = context;
     if (draft) {
       host.updateDraft({ ...next });
-      save.textContent = "Save tracker settings";
+      save.textContent = "트래커 설정 저장";
     }
   };
   delivery.addEventListener("change", () => update(true));
@@ -35676,7 +35680,7 @@ function trackerMenu(anchor, select, dismissed) {
   const menu = el("div", "lp-tracker-menu");
   menu.id = `tracker-menu-${uuid()}`;
   menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", "Tracker actions");
+  menu.setAttribute("aria-label", "트래커 동작");
   anchor.setAttribute("aria-expanded", "true");
   anchor.setAttribute("aria-controls", menu.id);
   let closed = false;
@@ -35696,7 +35700,7 @@ function trackerMenu(anchor, select, dismissed) {
     if (!menu.contains(event.target) && !anchor.contains(event.target))
       close();
   };
-  for (const [label, id] of [["Add new tracker", "__templates"], ["Settings", "__settings"]]) {
+  for (const [label, id] of [["새 트래커 추가", "__templates"], ["설정", "__settings"]]) {
     const item = button(label, "lp-tracker-menu-item");
     item.setAttribute("role", "menuitem");
     item.tabIndex = -1;
@@ -35731,7 +35735,7 @@ function targetLabel(target) {
 }
 function dashboard(host) {
   let dismissMenu;
-  const { page, content } = host.page("Trackers", "Live roleplay state", { label: "⋯", ariaLabel: "Tracker actions", callback: () => {
+  const { page, content } = host.page("트래커", "실시간 롤플레이 상태", { label: "⋯", ariaLabel: "트래커 동작", callback: () => {
     if (dismissMenu) {
       dismissMenu();
       return;
@@ -35746,7 +35750,7 @@ function dashboard(host) {
   anchor.setAttribute("aria-expanded", "false");
   host.onCleanup(() => dismissMenu?.());
   const filters = el("div", "lp-tracker-filters");
-  const all = button("All", "lp-chip");
+  const all = button("전체", "lp-chip");
   all.setAttribute("aria-pressed", "true");
   filters.appendChild(all);
   const choices = [...new Set(host.state.trackers.flatMap((tracker) => [tracker.kind, tracker.target.type]))];
@@ -35783,7 +35787,7 @@ function dashboard(host) {
   }
   if (!host.state.trackers.length) {
     const empty = el("div", "lp-empty");
-    empty.appendChild(el("p", "lp-copy", "Add Health, Trust, Hunger, Ammo, a roleplay countdown, a state, or a blank custom tracker."));
+    empty.appendChild(el("p", "lp-copy", "체력, 신뢰, 허기, 탄약, 롤플레이 카운트다운, 상태, 또는 맞춤 트래커를 추가해 보세요."));
     content.appendChild(empty);
   }
   const live = host.state.trackers.filter(trackerUsesRealClock);
@@ -35802,7 +35806,7 @@ function dashboard(host) {
   return page;
 }
 function detail(host, tracker) {
-  const { page, content } = host.page(tracker.label, targetLabel(tracker.target), { label: "⚙", callback: () => host.select(tracker.id, "config"), ariaLabel: "Tracker settings" });
+  const { page, content } = host.page(tracker.label, targetLabel(tracker.target), { label: "⚙", callback: () => host.select(tracker.id, "config"), ariaLabel: "트래커 설정" });
   const display = trackerDisplay(tracker, host.state);
   content.appendChild(display);
   if (trackerUsesRealClock(tracker)) {
@@ -35813,12 +35817,12 @@ function detail(host, tracker) {
     host.onCleanup(() => window.clearInterval(timer));
   }
   const policy = el("div", "lp-card lp-tracker-policy");
-  policy.append(el("div", "lp-row-between", ""), el("p", "lp-copy", `${tracker.visibleToModel ? "Visible" : "Hidden"} in model context · ${tracker.allowModelWrite ? "Model may write" : "Model read-only"}`));
+  policy.append(el("div", "lp-row-between", ""), el("p", "lp-copy", `모델 컨텍스트에서 ${tracker.visibleToModel ? "표시됨" : "숨김"} · ${tracker.allowModelWrite ? "모델 수정 가능" : "모델 읽기 전용"}`));
   policy.appendChild(el("p", "lp-copy", trackerUpdateDescription(tracker.updateMode)));
   if (tracker.pausedReason)
     policy.appendChild(el("p", "lp-warning", tracker.pausedReason));
   if (tracker.updateMode === "jev") {
-    const evaluate = button(host.pending ? "Reading the story…" : "Evaluate with judge", "lp-button lp-button-quiet");
+    const evaluate = button(host.pending ? "이야기를 읽는 중…" : "판정관으로 평가", "lp-button lp-button-quiet");
     evaluate.disabled = host.pending;
     evaluate.addEventListener("click", () => host.send("lumiphone:jev_evaluate", { trackerId: tracker.id }));
     policy.append(evaluate);
@@ -35827,7 +35831,7 @@ function detail(host, tracker) {
   }
   content.appendChild(policy);
   const operations = el("section", "lp-card lp-tracker-operations");
-  operations.appendChild(el("div", "lp-eyebrow", host.pending ? "Updating…" : tracker.kind === "counter" ? "Inventory" : tracker.kind === "timer" ? "Clock controls" : tracker.kind === "state" ? "Choose a state" : "Adjust value"));
+  operations.appendChild(el("div", "lp-eyebrow", host.pending ? "업데이트 중…" : tracker.kind === "counter" ? "인벤토리" : tracker.kind === "timer" ? "시계 제어" : tracker.kind === "state" ? "상태 선택" : "값 조정"));
   operations.setAttribute("aria-busy", String(host.pending));
   const change = (payload) => host.send("lumiphone:action", { action: "tracker", payload: { trackerId: tracker.id, reason: "Changed in Pocket", ...payload } });
   if (tracker.kind === "state" && tracker.freeText) {
@@ -35835,10 +35839,10 @@ function detail(host, tracker) {
     text.value = tracker.state;
     text.maxLength = 2000;
     text.setAttribute("aria-label", "Field text");
-    const save = button("Save text", "lp-button");
+    const save = button("텍스트 저장", "lp-button");
     save.disabled = host.pending;
     save.onclick = () => change({ operation: "set_state", state: text.value });
-    const reset = button("Reset text", "lp-button lp-button-quiet");
+    const reset = button("텍스트 초기화", "lp-button lp-button-quiet");
     reset.disabled = host.pending;
     reset.onclick = () => change({ operation: "reset" });
     operations.append(text, save, reset);
@@ -35851,7 +35855,7 @@ function detail(host, tracker) {
       choice.addEventListener("click", () => change({ operation: "set_state", state }));
       choices.append(choice);
     }
-    const reset = button(`Reset to ${tracker.initialState}`, "lp-button lp-button-quiet");
+    const reset = button(`${tracker.initialState}(으)로 초기화`, "lp-button lp-button-quiet");
     reset.addEventListener("click", () => change({ operation: "reset" }));
     operations.append(choices, reset);
   } else {
@@ -35865,7 +35869,7 @@ function detail(host, tracker) {
       operations.append(steps);
     }
     if (tracker.kind === "timer" && tracker.updateMode === "automatic") {
-      const pause = button(tracker.clockPaused ? "Resume clock" : "Pause clock");
+      const pause = button(tracker.clockPaused ? "시계 재개" : "시계 일시 정지");
       pause.addEventListener("click", () => change({ command: "clock", clockAction: tracker.clockPaused ? "resume" : "pause" }));
       operations.append(pause, el("p", "lp-copy", tracker.clockPaused ? "Resume from this value, without counting the paused time." : `Runs on ${tracker.clock === "real" ? "real time" : "the story clock"}.`));
     }
@@ -35884,11 +35888,11 @@ function detail(host, tracker) {
       });
       row.appendChild(control);
     }
-    const reset = button("Reset", "lp-button lp-button-quiet");
+    const reset = button("초기화", "lp-button lp-button-quiet");
     reset.addEventListener("click", () => change({ operation: "reset" }));
     if (tracker.kind === "counter" || tracker.kind === "timer") {
       const manual = el("details", "lp-tracker-manual");
-      manual.append(el("summary", "", "Adjust precisely"), amount, row);
+      manual.append(el("summary", "", "정밀 조정"), amount, row);
       operations.append(manual, reset);
     } else
       operations.append(amount, row, reset);
@@ -35898,14 +35902,14 @@ function detail(host, tracker) {
       control.disabled = true;
   content.appendChild(operations);
   const history = el("section", "lp-tracker-history");
-  history.appendChild(el("div", "lp-eyebrow", `History · last ${tracker.history.length}`));
+  history.appendChild(el("div", "lp-eyebrow", `기록 · 최근 ${tracker.history.length}건`));
   for (const entry of [...tracker.history].reverse()) {
     const row = el("div", "lp-card lp-history-row");
     row.append(el("strong", "", `${entry.previous} → ${entry.next}`), el("span", "lp-copy", `${entry.operation} · ${entry.source}${entry.reason ? ` · ${entry.reason}` : ""}`), el("time", "lp-copy", entry.roleplayAt || entry.createdAt));
     history.appendChild(row);
   }
   if (!tracker.history.length)
-    history.appendChild(el("p", "lp-copy", "No changes recorded yet."));
+    history.appendChild(el("p", "lp-copy", "아직 기록된 변경 사항이 없습니다."));
   content.appendChild(history);
   return page;
 }
@@ -35940,7 +35944,7 @@ function eventStripe(message, conversationId, host) {
   const icon = el("span", "lp-plan-stripe-icon");
   icon.setAttribute("aria-hidden", "true");
   icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (update ? '<path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 11-1l3 3M4 15l3 3a7 7 0 0 0 11-1"/>' : '<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/>') + "</svg>";
-  const text = el("div", "lp-plan-stripe-text"), title = el("strong", "", invite.title), when = el("span", "", `${update ? "Update · " : pending ? "Plan · " : ""}${invite.whenText || "On your Timeline"}`);
+  const text = el("div", "lp-plan-stripe-text"), title = el("strong", "", invite.title), when = el("span", "", `${update ? "업데이트 · " : pending ? "약속 · " : ""}${invite.whenText || "타임라인에 있음"}`);
   title.title = invite.title;
   if (pending)
     text.append(title, when);
@@ -35954,12 +35958,12 @@ function eventStripe(message, conversationId, host) {
   row.append(icon, text);
   const actions = el("div", "lp-plan-stripe-actions");
   if (pending) {
-    const review = button(update ? "Review" : "Schedule", "lp-plan-stripe-action");
+    const review = button(update ? "검토" : "일정 잡기", "lp-plan-stripe-action");
     review.setAttribute("aria-label", `${update ? "Review event update" : "Schedule event"}: ${invite.title}`);
     review.onclick = () => host.scheduleEventSuggestion(conversationId, message.id);
     const dismiss = button("×", "lp-plan-stripe-dismiss");
     dismiss.setAttribute("aria-label", `${update ? "Keep current event" : "Decline invitation"}: ${invite.title}`);
-    dismiss.title = update ? "Keep current event" : "Decline invitation";
+    dismiss.title = update ? "현재 이벤트 유지" : "초대 거절";
     dismiss.onclick = () => host.declineEventSuggestion(conversationId, message.id);
     actions.append(review, dismiss);
   } else if (invite.scheduledEventId && host.quickstartEvent) {
@@ -35985,25 +35989,25 @@ function centerMessageInThread(thread, target) {
   thread.scrollTop = Math.max(0, Math.min(Math.max(0, thread.scrollHeight - thread.clientHeight), top));
 }
 var PAUSE_COPY = {
-  ended: "stopped responding.",
-  busy: "is busy right now.",
-  away: "went unavailable.",
-  sleeping: "went offline for the night.",
-  unknown: "stopped responding."
+  ended: "응답을 멈췄습니다.",
+  busy: "지금 바쁩니다.",
+  away: "자리를 비웠습니다.",
+  sleeping: "밤 동안 오프라인 상태가 되었습니다.",
+  unknown: "응답을 멈췄습니다."
 };
 var LOCAL_COPY = {
-  in_scene: "is currently with you.",
-  arrived: "is here now.",
-  took_action: "continued this in the main conversation.",
-  continued_in_person: "continued this in person."
+  in_scene: "현재 당신과 함께 있습니다.",
+  arrived: "지금 도착했습니다.",
+  took_action: "메인 대화에서 이야기를 이어갔습니다.",
+  continued_in_person: "직접 만나 이야기를 이어갔습니다."
 };
 function conversationTitle(state, conversation, deviceOwnerActorId) {
   return conversationTitleForDevice(state, conversation, deviceOwnerActorId);
 }
 function newConversationView(host) {
   if (host.readOnlyDevice)
-    return host.empty("Inspection mode", "Switch back to the roleplay Persona device to create or send conversations.");
-  const { page, content } = host.page("New Message", "Choose a contact or start a group");
+    return host.empty("조회 전용 모드", "대화를 생성하거나 전송하려면 롤플레이 페르소나 기기로 전환하세요.");
+  const { page, content } = host.page("새 메시지", "연락처를 선택하거나 그룹을 시작하세요");
   const search = el("input", "lp-input");
   search.type = "search";
   search.placeholder = "Who are we texting?";
@@ -36992,20 +36996,20 @@ function recentContactTimes(host) {
   return result;
 }
 function renderContactDirectory(host) {
-  const ui = session(host), { page, content } = host.page("Contacts", `${host.state.contacts.length} people`, { label: "Add", callback: () => host.select("", "import") });
+  const ui = session(host), { page, content } = host.page("연락처", `${host.state.contacts.length}명`, { label: "추가", callback: () => host.select("", "import") });
   page.classList.add("lp-directory");
-  const top = el("div", "lp-directory-sticky"), search = searchBox("Search contacts", ui.query || ""), filters = el("div", "lp-directory-pills");
+  const top = el("div", "lp-directory-sticky"), search = searchBox("연락처 검색", ui.query || ""), filters = el("div", "lp-directory-pills");
   filters.setAttribute("role", "group");
-  filters.setAttribute("aria-label", "Filter contacts");
+  filters.setAttribute("aria-label", "연락처 필터");
   const group = el("select", "lp-select");
   group.setAttribute("aria-label", "Contact group");
-  group.append(new Option("All groups", ""));
+  group.append(new Option("모든 그룹", ""));
   for (const item of host.state.contactGroups || [])
     group.append(new Option(item.name, item.id));
   group.value = ui.groupId || "";
   group.hidden = ui.filter !== "groups";
   const list = el("div", "lp-directory-list"), index = el("nav", "lp-directory-index");
-  index.setAttribute("aria-label", "Contacts alphabet");
+  index.setAttribute("aria-label", "연락처 색인");
   const body = el("div", "lp-directory-body");
   body.append(list, index);
   const recent = recentContactTimes(host);
@@ -37028,7 +37032,7 @@ function renderContactDirectory(host) {
       const row = button("", "lp-directory-row");
       row.append(face(entry.name, contactAvatar(entry), contactAccent(entry)), identity(entry.name, entry.role));
       if (entry.presence.inScene)
-        row.append(el("span", "lp-directory-here", "Here"));
+        row.append(el("span", "lp-directory-here", "현재 장면"));
       row.onclick = () => host.select(entry.id, "detail");
       list.append(row);
     }
@@ -37040,10 +37044,10 @@ function renderContactDirectory(host) {
         index.append(jump);
       }
     if (!contacts.length)
-      list.append(host.empty("No matching contacts", ui.filter === "recent" ? "Your recent conversations will appear here." : "Try another search or add someone new."));
+      list.append(host.empty("일치하는 연락처가 없습니다", ui.filter === "recent" ? "최근 대화 상대가 여기에 표시됩니다." : "다른 검색어를 입력하거나 새 연락처를 추가해 보세요."));
     index.hidden = !index.childElementCount;
   };
-  for (const [key, label] of [["all", "All"], ["recent", "Recent"], ["here", "Here"], ["groups", "Groups"]]) {
+  for (const [key, label] of [["all", "전체"], ["recent", "최근"], ["here", "현재 장면"], ["groups", "그룹"]]) {
     const chip = button(label, "lp-directory-pill");
     chip.setAttribute("aria-pressed", String((ui.filter || "all") === key));
     chip.onclick = () => {
@@ -37068,7 +37072,7 @@ function renderContactDirectory(host) {
   const library = el("div", "lp-directory-library");
   const bank = button("NPC Bank", "lp-directory-link");
   bank.onclick = () => host.selectGroup("", "bank");
-  const groups = button("Manage groups", "lp-directory-link");
+  const groups = button("그룹 관리", "lp-directory-link");
   groups.onclick = () => host.selectGroup("", "groups");
   library.append(bank, groups);
   top.append(search, filters, group, library);
@@ -37076,16 +37080,16 @@ function renderContactDirectory(host) {
   if (host.npcDraft) {
     const draft = host.npcDraft, resume = button("", "lp-directory-resume");
     resume.setAttribute("aria-label", `Continue ${draft.name} profile`);
-    resume.append(face(draft.name, draft.avatarUrl), identity(draft.name, "Unsaved profile · continue"));
+    resume.append(face(draft.name, draft.avatarUrl), identity(draft.name, "저장되지 않은 프로필 · 계속하기"));
     resume.onclick = () => host.select("", "quick-gen");
     content.append(resume);
   }
-  const sync = button("Sync current scene", "lp-button lp-button-quiet");
+  const sync = button("현재 장면 동기화", "lp-button lp-button-quiet");
   const operation = [...host.operations.values()].find((entry) => entry.task === "scene-sync" && !["complete", "error"].includes(entry.phase));
   sync.disabled = !host.capabilities?.generation || !host.capabilities?.sceneSync || Boolean(operation);
   sync.onclick = () => host.send("lumiphone:sync_scene_contacts");
   const snapshot = host.state.sceneSnapshot;
-  const scene = disclosure("Scene presence", el("p", "lp-copy", operation?.message || (!snapshot ? "Sync to update who is here." : `${snapshot.stale ? "Snapshot needs a refresh" : "Snapshot up to date"} · ${snapshot.actors.length} people`)), sync);
+  const scene = disclosure("장면 참여 여부", el("p", "lp-copy", operation?.message || (!snapshot ? "동기화하여 현재 장면에 있는 사람을 업데이트하세요." : `${snapshot.stale ? "스냅샷 새로고침 필요" : "최신 스냅샷"} · ${snapshot.actors.length}명`)), sync);
   scene.classList.add("lp-directory-scene");
   content.append(scene, body);
   render();
@@ -37108,17 +37112,17 @@ function sourceRow(host, entry) {
   return row;
 }
 function renderContactImport(host) {
-  const ui = session(host), labels = { casts: "Portable casts", bank: "NPC Bank", character: "Characters", council: "Council", search: "Search all sources" };
-  const source = ui.source, { page, content } = host.page(source ? labels[source] : "Add Contact", source ? "Choose someone for this chat" : "Someone new, or a familiar face");
+  const ui = session(host), labels = { casts: "휴대용 캐스트", bank: "NPC 뱅크", character: "캐릭터", council: "카운실", search: "모든 출처 검색" };
+  const source = ui.source, { page, content } = host.page(source ? labels[source] : "연락처 추가", source ? "이 채팅에 참여할 사람을 선택하세요" : "새로운 인물이거나 낯익은 얼굴");
   page.classList.add("lp-directory", "lp-contact-import-browser");
   if (source) {
-    localBack(page, "Back to contact sources", () => {
+    localBack(page, "연락처 출처로 돌아가기", () => {
       const previous = ui.source;
       ui.source = undefined;
       rerenderImport(host);
       requestAnimationFrame(() => document.querySelector(`[data-contact-source="${previous}"]`)?.focus({ preventScroll: true }));
     });
-    const top = el("div", "lp-directory-sticky"), search = searchBox(source === "search" ? "Search all sources" : `Search ${labels[source].toLowerCase()}`, source === "search" ? ui.importQuery || "" : ui.sourceQuery || "");
+    const top = el("div", "lp-directory-sticky"), search = searchBox(source === "search" ? "모든 출처 검색" : `${labels[source]} 검색`, source === "search" ? ui.importQuery || "" : ui.sourceQuery || "");
     const list = el("div", "lp-directory-list"), letters = el("div", "lp-directory-alphabet"), count = el("p", "lp-directory-count"), pages = el("div", "lp-directory-pagination");
     const render = () => {
       list.replaceChildren();
@@ -37149,11 +37153,11 @@ function renderContactImport(host) {
       const found = entries.filter((entry) => matches(entry.name + " " + entry.role + " " + entry.terms, query)).sort(byName);
       const max = Math.max(0, Math.ceil(found.length / 36) - 1);
       ui.sourcePage = Math.min(ui.sourcePage || 0, max);
-      count.textContent = `${found.length} ${found.length === 1 ? "result" : "results"}`;
+      count.textContent = `결과 ${found.length}개`;
       for (const entry of found.slice(ui.sourcePage * 36, (ui.sourcePage + 1) * 36))
         list.append(entry.render());
       if (!found.length)
-        list.append(host.empty("No matches", "Try a name, role, tag, or cast member."));
+        list.append(host.empty("일치하는 결과가 없습니다", "이름, 역할, 태그 또는 캐스트 멤버로 검색해 보세요."));
       if (found.length > 36) {
         for (const letter of [...new Set(found.map((item) => normalized(item.name)[0]?.toUpperCase() || "#"))]) {
           const jump = button(letter, "lp-directory-jump");
@@ -37444,21 +37448,21 @@ function members(host, bank) {
 function groupEditor2(host, bank, importing = false) {
   const group = (bank ? host.bankGroups : host.state.contactGroups || []).find((group) => group.id === host.selectedGroupId);
   if (host.selectedGroupId && !group)
-    return host.empty("Group unavailable", "This group has been removed.");
-  const { page, content } = host.page(importing ? "Import Cast" : group ? `Edit ${group.name}` : bank ? "New Portable Cast" : "New Contact Group", bank ? "Saved NPC identities across chats" : "Contacts in this roleplay");
+    return host.empty("그룹을 사용할 수 없음", "이 그룹은 삭제되었습니다.");
+  const { page, content } = host.page(importing ? "캐스트 가져오기" : group ? `${group.name} 수정` : bank ? "새 휴대용 캐스트" : "새 연락처 그룹", bank ? "채팅 전반에 저장된 NPC 신원" : "이 롤플레이의 연락처");
   const name = el("input", "lp-input");
   name.value = host.collectionDraft?.name ?? group?.name ?? "";
-  name.placeholder = "Group name";
+  name.placeholder = "그룹 이름";
   const selected = new Set(host.collectionDraft?.memberIds ?? group?.memberIds ?? []);
   const choices = el("div", "lp-contact-checklist lp-participant-picker");
   const available = members(host, bank).filter((entry) => !importing || group?.memberIds.includes(entry.id));
   const count = el("p", "lp-copy");
   const actions = actionGroup();
-  const save = button(host.collectionSaving ? "Saving…" : importing ? "Import selected" : "Save group", "lp-button");
+  const save = button(host.collectionSaving ? "저장 중…" : importing ? "선택 항목 가져오기" : "그룹 저장", "lp-button");
   const remember = () => {
     const memberIds = [...choices.querySelectorAll("input:checked")].map((input) => input.value);
     host.updateCollectionDraft({ name: name.value, memberIds });
-    count.textContent = `${memberIds.length} selected${importing ? " · linked members will be reused" : ""}`;
+    count.textContent = `${memberIds.length}명 선택됨${importing ? " · 연결된 멤버는 다시 사용됩니다" : ""}`;
     save.disabled = host.collectionSaving || !memberIds.length || !importing && !name.value.trim();
   };
   for (const entry of available) {
@@ -37468,17 +37472,17 @@ function groupEditor2(host, bank, importing = false) {
     check.value = entry.id;
     check.checked = selected.has(entry.id);
     const linked = bank && host.state.contacts.some((contact) => contact.source.kind === "npc" && contact.source.bankId === entry.id);
-    row.append(check, identityBlock({ name: entry.name, meta: `${entry.role}${linked ? " · already in this chat" : ""}` }));
+    row.append(check, identityBlock({ name: entry.name, meta: `${entry.role}${linked ? " · 이미 이 채팅에 있음" : ""}` }));
     check.addEventListener("change", remember);
     choices.append(row);
   }
-  const all = button("Select all", "lp-button lp-button-quiet");
+  const all = button("모두 선택", "lp-button lp-button-quiet");
   all.addEventListener("click", () => {
     for (const input of choices.querySelectorAll("input"))
       input.checked = true;
     remember();
   });
-  const none = button("Clear", "lp-button lp-button-quiet");
+  const none = button("선택 해제", "lp-button lp-button-quiet");
   none.addEventListener("click", () => {
     for (const input of choices.querySelectorAll("input"))
       input.checked = false;
@@ -37491,32 +37495,32 @@ function groupEditor2(host, bank, importing = false) {
     host.saveCollection(importing ? "lumiphone:npc_cast_import" : bank ? "lumiphone:npc_cast_save" : "lumiphone:contact_group_save", { groupId: group?.id, name: name.value.trim(), memberIds });
   });
   if (!importing)
-    content.append(fieldBlock("Name", name));
+    content.append(fieldBlock("이름", name));
   else
-    content.append(el("p", "lp-copy", "Import stable profiles and photos. Presence, relationships, messages, and tracker values stay in their original chats."));
+    content.append(el("p", "lp-copy", "고정된 프로필과 사진을 가져옵니다. 접속 상태, 관계, 메시지, 트래커 값은 원래 채팅에 그대로 남습니다."));
   content.append(count, actions, choices, save);
   if (!available.length)
-    content.append(el("p", "lp-copy", bank ? "Save some NPC profiles to the Bank first." : "Add contacts first."));
+    content.append(el("p", "lp-copy", bank ? "먼저 NPC 프로필을 뱅크에 저장해 주세요." : "먼저 연락처를 추가해 주세요."));
   remember();
   return page;
 }
 function bankEditor(host) {
   const entry = host.npcBank.find((entry) => entry.id === host.selectedContactId);
   if (!entry)
-    return host.empty("Profile unavailable", "This NPC Bank profile has been removed.");
-  const { page, content } = host.page("Edit Bank Profile", "Changes affect future imports");
+    return host.empty("프로필을 사용할 수 없음", "이 NPC 뱅크 프로필은 삭제되었습니다.");
+  const { page, content } = host.page("뱅크 프로필 수정", "변경 사항은 이후 가져오기에 적용됩니다");
   const source = { ...entry, ...host.collectionDraft };
   const fields = {};
   for (const [key, label, multiline, value] of [
-    ["name", "Name", false, source.name],
-    ["role", "Role", false, source.role],
-    ["identityBrief", "Compact profile", true, source.identityBrief],
-    ["personality", "Personality", true, source.phoneProfile?.personality],
-    ["appearance", "Appearance", true, source.phoneProfile?.appearance],
-    ["textingStyle", "Texting style", true, source.phoneProfile?.textingStyle],
-    ["aliases", "Aliases · one per line", true, source.aliases.join(`
+    ["name", "이름", false, source.name],
+    ["role", "역할", false, source.role],
+    ["identityBrief", "간단 프로필", true, source.identityBrief],
+    ["personality", "성격", true, source.phoneProfile?.personality],
+    ["appearance", "외모", true, source.phoneProfile?.appearance],
+    ["textingStyle", "문자 말투", true, source.phoneProfile?.textingStyle],
+    ["aliases", "별칭 · 한 줄에 하나씩", true, source.aliases.join(`
 `)],
-    ["tags", "Tags · one per line", true, source.tags.join(`
+    ["tags", "태그 · 한 줄에 하나씩", true, source.tags.join(`
 `)]
   ]) {
     const input = multiline ? el("textarea", "lp-textarea") : el("input", "lp-input");
@@ -37528,7 +37532,7 @@ function bankEditor(host) {
 `).filter(Boolean), tags: fields.tags.value.split(`
 `).filter(Boolean) });
   content.addEventListener("input", () => host.updateCollectionDraft(collect()));
-  const save = button(host.collectionSaving ? "Saving…" : "Save Bank profile");
+  const save = button(host.collectionSaving ? "저장 중…" : "뱅크 프로필 저장");
   save.disabled = host.collectionSaving;
   save.addEventListener("click", () => host.saveCollection("lumiphone:npc_bank_edit", { bankId: entry.id, entry: collect() }));
   content.append(save);
@@ -37545,28 +37549,28 @@ function renderContactGroups(host) {
     return bankEditor(host);
   if (host.selectedView === "bank")
     return renderNpcBank(host);
-  const { page, content } = host.page("Contact Groups", "Collections for this roleplay", { label: "New", callback: () => host.selectGroup("", "group-config") });
+  const { page, content } = host.page("연락처 그룹", "이 롤플레이의 모음", { label: "새로 만들기", callback: () => host.selectGroup("", "group-config") });
   page.classList.add("lp-bank-organized");
   const groups = host.state.contactGroups || [], search = el("input", "lp-input");
   search.type = "search";
-  search.placeholder = "Search contact groups";
-  search.setAttribute("aria-label", "Search contact groups");
+  search.placeholder = "연락처 그룹 검색";
+  search.setAttribute("aria-label", "연락처 그룹 검색");
   const cards = [];
-  const bank = button("NPC Bank & portable casts", "lp-button lp-button-quiet");
+  const bank = button("NPC 뱅크 및 휴대용 캐스트", "lp-button lp-button-quiet");
   bank.onclick = () => host.selectGroup("", "bank");
   content.append(search, bank);
   for (const group of groups) {
     const people = group.memberIds.map((id) => host.state.contacts.find((entry) => entry.id === id)).filter((entry) => Boolean(entry));
-    const { section, body } = sectionBlock(group.name, `${people.length} members`, "lp-card lp-contact-group");
-    body.append(el("p", "lp-copy", people.map((entry) => entry.name).join(" · ") || "No members left. Edit this group to add people."));
-    const actions = actionGroup(), edit = button("Edit", "lp-button lp-button-quiet"), chat = button("Start group chat"), save = button(group.bankGroupId ? "Update saved cast" : "Save as portable cast", "lp-button lp-button-quiet"), remove = button("Remove group", "lp-button lp-button-danger");
+    const { section, body } = sectionBlock(group.name, `멤버 ${people.length}명`, "lp-card lp-contact-group");
+    body.append(el("p", "lp-copy", people.map((entry) => entry.name).join(" · ") || "남은 멤버가 없습니다. 그룹을 수정해 사람을 추가하세요."));
+    const actions = actionGroup(), edit = button("수정", "lp-button lp-button-quiet"), chat = button("그룹 채팅 시작"), save = button(group.bankGroupId ? "저장된 캐스트 업데이트" : "휴대용 캐스트로 저장", "lp-button lp-button-quiet"), remove = button("그룹 삭제", "lp-button lp-button-danger");
     edit.onclick = () => host.selectGroup(group.id, "group-config");
     chat.disabled = group.memberIds.length < 2;
     chat.onclick = () => host.startGroup(group.name, group.memberIds);
     save.disabled = !people.length || people.some((entry) => entry.source.kind !== "npc") || host.collectionSaving;
     save.onclick = () => host.saveCollection("lumiphone:contact_group_bank", { groupId: group.id });
     if (save.disabled && people.length)
-      body.append(el("p", "lp-copy", "Portable casts contain Pocket NPCs. Linked Characters stay local."));
+      body.append(el("p", "lp-copy", "휴대용 캐스트에는 Pocket NPC만 담깁니다. 연결된 캐릭터는 이 채팅에만 남습니다."));
     remove.disabled = host.collectionSaving;
     remove.onclick = () => host.saveCollection("lumiphone:contact_group_delete", { groupId: group.id });
     actions.append(edit, chat, save, remove);
@@ -37575,8 +37579,8 @@ function renderContactGroups(host) {
     cards.push({ node: section, name: group.name, terms: group.name + " " + people.map((entry) => entry.name).join(" ") });
   }
   if (!groups.length)
-    content.append(el("p", "lp-copy", "Organize a cast, family, team, or faction here."));
-  const empty = el("p", "lp-copy", "No matching groups.");
+    content.append(el("p", "lp-copy", "여기에서 캐스트, 가족, 팀, 세력을 정리해 보세요."));
+  const empty = el("p", "lp-copy", "일치하는 그룹이 없습니다.");
   empty.hidden = true;
   content.append(empty);
   search.oninput = () => {
@@ -37620,76 +37624,76 @@ function draftPayload(draft) {
 }
 function contactEditor(host, contact, draft = null) {
   let saveContact = () => {};
-  const { page, content } = host.page(contact ? "Contact Settings" : draft ? "Edit Draft" : "New Contact", contact?.source.kind || (draft ? "Generated preview · unsaved" : "Pocket NPC"), { label: "Save", callback: () => saveContact() });
+  const { page, content } = host.page(contact ? "연락처 설정" : draft ? "초안 수정" : "새 연락처", contact?.source.kind || (draft ? "생성된 미리보기 · 저장되지 않음" : "Pocket NPC"), { label: "Save", callback: () => saveContact() });
   page.classList.add("lp-contact-create");
   const name = el("input", "lp-input");
-  name.placeholder = "Name";
+  name.placeholder = "이름";
   name.value = contact?.name || draft?.name || "";
   const role = el("input", "lp-input");
-  role.placeholder = "Role";
+  role.placeholder = "역할";
   role.value = contact?.role || draft?.role || "";
   const description = el("textarea", "lp-textarea");
-  description.placeholder = "Compact profile — stable identity, role, relationship";
+  description.placeholder = "간단 프로필 — 고정된 신원, 역할, 관계";
   description.maxLength = 500;
   description.value = contact?.identityBrief || contact?.description || draft?.identityBrief || "";
   const phoneProfile = contact?.phoneProfile || draft?.phoneProfile || { personality: "", appearance: "", textingStyle: "" };
   const personality = el("textarea", "lp-textarea");
-  personality.placeholder = "Personality — stable traits that shape conversation";
+  personality.placeholder = "성격 — 대화의 성격을 형성하는 고정된 특징";
   personality.maxLength = 600;
   personality.value = phoneProfile.personality;
   const appearance = el("textarea", "lp-textarea");
-  appearance.placeholder = "Minimal appearance — only a few recognizable details";
+  appearance.placeholder = "외모 요약 — 한눈에 알아볼 수 있는 특징 몇 가지";
   appearance.maxLength = 360;
   appearance.value = phoneProfile.appearance;
   const textingStyle = el("textarea", "lp-textarea");
-  textingStyle.placeholder = "Texting quirks — casing, punctuation, slang/register, emoji/kaomoji habits, fragmentation…";
+  textingStyle.placeholder = "문자 습관 — 대소문자, 문장부호, 은어/어조, 이모지 습관, 문장 끊어쓰기 등";
   textingStyle.maxLength = 600;
   textingStyle.value = phoneProfile.textingStyle;
   const sceneNote = el("textarea", "lp-textarea");
-  sceneNote.placeholder = "Current scene note — temporary state, objective, or reason they are here";
+  sceneNote.placeholder = "현재 장면 메모 — 임시 상태, 목적, 여기에 있는 이유";
   sceneNote.maxLength = 600;
   sceneNote.value = contact?.sceneNote || "";
   const accent = el("input", "lp-color-input");
   accent.type = "color";
   accent.value = /^#[0-9a-f]{6}$/i.test(contact?.accent || draft?.accent || "") ? contact?.accent || draft.accent : "#8b7dff";
-  const colorRow = controlRow("Contact color", accent);
+  const colorRow = controlRow("연락처 색상", accent);
   const colorMode = el("select", "lp-select");
-  for (const [value, label] of [["pocket", "Pocket color"], ["source", contact?.sourceAccent ? "Inherit source color" : "Inherit source color (unavailable)"]]) {
+  for (const [value, label] of [["pocket", "Pocket 색상"], ["source", contact?.sourceAccent ? "원본 색상 상속" : "원본 색상 상속 (사용 불가)"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = (contact?.colorMode || "pocket") === value;
     option.disabled = value === "source" && !contact?.sourceAccent;
     colorMode.appendChild(option);
   }
-  const colorModeLabel = fieldBlock("Color source", colorMode);
+  const colorModeLabel = fieldBlock("색상 출처", colorMode);
   const relationship = el("select", "lp-select");
-  for (const [value, label] of [["background", "Background / plot actor"], ["close", "Close to this character"]]) {
+  for (const [value, label] of [["background", "배경 / 조연 인물"], ["close", "이 캐릭터와 가까운 사이"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = (contact?.relationship || "background") === value;
     relationship.appendChild(option);
   }
-  const relationshipLabel = fieldBlock("Relationship importance", relationship);
+  const relationshipLabel = fieldBlock("관계 중요도", relationship);
   const inScene = el("input");
   inScene.type = "checkbox";
   inScene.checked = contact?.presence.inScene || false;
-  const sceneRow = controlRow("Here in current scene", inScene);
+  const sceneRow = controlRow("현재 장면에 있음", inScene);
   const pinned = el("input");
   pinned.type = "checkbox";
   pinned.checked = contact?.contextPolicy.pinned || false;
-  const pinRow = controlRow("Pin compact brief to model context", pinned);
+  const pinRow = controlRow("간단 소개글을 모델 컨텍스트에 고정", pinned);
   const relevant = el("input");
   relevant.type = "checkbox";
   relevant.checked = contact?.generationPolicy.relevant ?? true;
-  const relevantRow = controlRow("Relevant to Pocket generation", relevant);
+  const relevantRow = controlRow("Pocket 생성에 관련됨", relevant);
   const remote = el("input");
   remote.type = "checkbox";
   remote.checked = contact?.messagingPolicy.remoteEligible ?? true;
-  const remoteRow = controlRow("Eligible for remote messages", remote);
+  const remoteRow = controlRow("원격 메시지 수신 가능", remote);
   const ambientHere = el("input");
   ambientHere.type = "checkbox";
   ambientHere.checked = contact?.messagingPolicy.allowAmbientInScene || false;
-  const ambientHereRow = controlRow("Allow ambient texts while in scene", ambientHere);
+  const ambientHereRow = controlRow("장면 참여 중 일상 문자 허용", ambientHere);
   const style = contact?.messagingStyle || draft?.messagingStyle || { talkativeness: 50, fragmentation: 35 };
   const talkativeness = el("input");
   talkativeness.type = "range";
@@ -37701,9 +37705,9 @@ function contactEditor(host, contact, draft = null) {
     talkValue.textContent = `${talkativeness.value}%`;
   });
   const talkHead = el("span", "lp-row-between");
-  talkHead.append(el("strong", "", "Talkativeness"), talkValue);
+  talkHead.append(el("strong", "", "말수/활동량"), talkValue);
   const talkEnds = el("span", "lp-range-ends");
-  talkEnds.append(el("span", "", "Quiet"), el("span", "", "Chatty"));
+  talkEnds.append(el("span", "", "과묵함"), el("span", "", "수다스러움"));
   const talkRow = el("label", "lp-style-control");
   talkRow.append(talkHead, talkativeness, talkEnds);
   const fragmentation = el("input");
@@ -37716,27 +37720,27 @@ function contactEditor(host, contact, draft = null) {
     fragmentValue.textContent = `${fragmentation.value}%`;
   });
   const fragmentHead = el("span", "lp-row-between");
-  fragmentHead.append(el("strong", "", "Texting style"), fragmentValue);
+  fragmentHead.append(el("strong", "", "문자 스타일"), fragmentValue);
   const fragmentEnds = el("span", "lp-range-ends");
-  fragmentEnds.append(el("span", "", "Compact"), el("span", "", "Bursty"));
+  fragmentEnds.append(el("span", "", "간결하게"), el("span", "", "자주 끊어서"));
   const fragmentRow = el("label", "lp-style-control");
   fragmentRow.append(fragmentHead, fragmentation, fragmentEnds);
   let photoCard = null;
   if (contact) {
-    const { section, body } = sectionBlock("Contact photo", contact.sourceAvatarUrl ? "Uses the linked source image unless you choose a Pocket override." : "Choose any Pocket/Lumiverse gallery image as a local override.", "lp-card lp-contact-photo-editor");
+    const { section, body } = sectionBlock("연락처 사진", contact.sourceAvatarUrl ? "Uses the linked source image unless you choose a Pocket override." : "Choose any Pocket/Lumiverse gallery image as a local override.", "lp-card lp-contact-photo-editor");
     const actions = actionGroup();
-    const choosePhoto = button("Choose from Gallery", "lp-button lp-button-quiet");
+    const choosePhoto = button("갤러리에서 선택", "lp-button lp-button-quiet");
     choosePhoto.addEventListener("click", () => host.choosePhoto(contact.id));
     actions.appendChild(choosePhoto);
-    const uploadPhoto = button("Upload avatar", "lp-button lp-button-quiet");
+    const uploadPhoto = button("아바타 업로드", "lp-button lp-button-quiet");
     uploadPhoto.disabled = !host.capabilities?.images;
     uploadPhoto.addEventListener("click", () => host.uploadPhoto(contact.id));
     actions.append(uploadPhoto);
-    const generatePhoto = button("Quick Generate", "lp-button");
+    const generatePhoto = button("빠른 생성", "lp-button");
     generatePhoto.addEventListener("click", () => host.generatePhoto(contact.id));
     actions.appendChild(generatePhoto);
     if (contact.sourceAvatarUrl && contact.avatarOverrideUrl) {
-      const sourcePhoto = button("Use linked image", "lp-button lp-button-quiet");
+      const sourcePhoto = button("연결된 이미지 사용", "lp-button lp-button-quiet");
       sourcePhoto.addEventListener("click", () => host.useSourcePhoto(contact.id));
       actions.appendChild(sourcePhoto);
     }
@@ -37745,7 +37749,7 @@ function contactEditor(host, contact, draft = null) {
   }
   saveContact = () => {
     if (!name.value.trim()) {
-      host.showError("A contact needs a name.");
+      host.showError("연락처 이름이 필요합니다.");
       return;
     }
     host.send("lumiphone:save_contact", { contact: {
@@ -38063,16 +38067,16 @@ function weatherGlyph(condition) {
 }
 function weatherOutlook(weather, now, offset = 0) {
   const panel = el("section", "lp-weather-week");
-  panel.setAttribute("aria-label", "Seven-day story forecast");
+  panel.setAttribute("aria-label", "스토리 7일 예보");
   const head = el("header", "lp-weather-week-head");
   const heading = el("div", "lp-weather-week-heading");
-  heading.append(el("span", "lp-eyebrow", "Story forecast"), el("h3", "lp-title", "The week ahead"));
-  head.append(heading, el("span", "lp-weather-week-badge", `7 days · °${weather.unit}`));
+  heading.append(el("span", "lp-eyebrow", "스토리 일기예보"), el("h3", "lp-title", "앞으로 한 주간의 날씨"));
+  head.append(heading, el("span", "lp-weather-week-badge", `7일간 · °${weather.unit}`));
   panel.append(head);
   const outlook = usableWeatherOutlook(weather, now, offset);
   if (!outlook) {
     const empty = el("div", "lp-weather-empty");
-    empty.append(weatherGlyph(weather.condition), el("span", "", weather.outlook ? "The story date, location or unit changed. Refresh the outlook for this scene." : "Build a seven-day outlook from this scene’s weather."));
+    empty.append(weatherGlyph(weather.condition), el("span", "", weather.outlook ? "스토리 날짜, 장소 또는 단위가 변경되었습니다. 이 장면의 일기예보를 새로고침하세요." : "이 장면의 날씨 정보를 바탕으로 7일간의 예보를 생성합니다."));
     panel.append(empty);
     return panel;
   }
@@ -38083,11 +38087,11 @@ function weatherOutlook(weather, now, offset = 0) {
     if (i === 0)
       row.dataset.today = "true";
     const date = new Date(day.date + "T12:00:00Z");
-    const dayName = el("strong", "lp-weather-day-name", i === 0 ? "Today" : date.toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }));
+    const dayName = el("strong", "lp-weather-day-name", i === 0 ? "오늘" : date.toLocaleDateString("ko-KR", { weekday: "short", timeZone: "UTC" }));
     const body = el("div", "lp-weather-day-copy");
     body.append(el("strong", "lp-weather-day-condition", day.condition), el("small", "lp-copy", day.details));
     const range = el("div", "lp-weather-day-range"), rail = el("span", "lp-weather-range-rail"), fill = el("span");
-    range.setAttribute("aria-label", `Low ${day.low} degrees, high ${day.high} degrees`);
+    range.setAttribute("aria-label", `최저 ${day.low}도, 최고 ${day.high}도`);
     fill.style.left = `${(day.low - min) / span * 100}%`;
     fill.style.width = `${Math.max(3, (day.high - day.low) / span * 100)}%`;
     rail.append(fill);
@@ -38154,31 +38158,31 @@ function showLorebookContactPicker(anchor, request) {
   body.append(stage, status);
   const bookSearch = el("input", "lp-input"), query = el("input", "lp-input"), people = el("input", "lp-input");
   bookSearch.type = query.type = "search";
-  bookSearch.placeholder = "Search your lorebooks";
-  query.placeholder = "Search names, keywords, or text";
+  bookSearch.placeholder = "로어북 검색";
+  query.placeholder = "이름, 키워드 또는 본문 검색";
   people.maxLength = 500;
-  people.placeholder = "Names or aliases, separated by commas";
+  people.placeholder = "쉼표로 구분된 이름 또는 별칭";
   const library = el("aside", "lp-lorebook-library"), bookRows = el("div", "lp-lorebook-books"), scopes = el("div", "lp-lorebook-scopes");
-  const attached = button("Attached", "lp-lorebook-filter"), all = button("All lorebooks", "lp-lorebook-filter");
+  const attached = button("연결됨", "lp-lorebook-filter"), all = button("모든 로어북", "lp-lorebook-filter");
   scopes.setAttribute("role", "group");
   scopes.setAttribute("aria-label", "Lorebook library filter");
   scopes.append(attached, all);
-  library.append(fieldBlock("Search lorebooks", bookSearch), scopes, bookRows);
-  const entriesPane = el("section", "lp-lorebook-entries"), entryHeader = el("div", "lp-lorebook-entry-header"), bookTitle = el("h3", "", "Choose a lorebook"), entryTotal = el("span", "lp-lorebook-meta");
+  library.append(fieldBlock("로어북 검색", bookSearch), scopes, bookRows);
+  const entriesPane = el("section", "lp-lorebook-entries"), entryHeader = el("div", "lp-lorebook-entry-header"), bookTitle = el("h3", "", "로어북 선택"), entryTotal = el("span", "lp-lorebook-meta");
   entryHeader.append(bookTitle, entryTotal);
   const rows = el("div", "lp-lorebook-rows"), count = el("p", "lp-lorebook-selection");
   rows.setAttribute("role", "group");
   rows.setAttribute("aria-label", "Source entries");
-  const selectVisible = button("Select visible entries", "lp-lorebook-link"), clear = button("Clear selection", "lp-lorebook-link");
+  const selectVisible = button("표시된 항목 선택", "lp-lorebook-link"), clear = button("선택 해제", "lp-lorebook-link");
   const entryTools = el("div", "lp-lorebook-tools");
   entryTools.append(selectVisible, clear);
-  entriesPane.append(entryHeader, fieldBlock("Find source entries", query), entryTools, rows);
-  const scan = button("Find NPCs", "lp-button lp-button-primary"), selection = new Map;
+  entriesPane.append(entryHeader, fieldBlock("출처 항목 찾기", query), entryTools, rows);
+  const scan = button("NPC 찾기", "lp-button lp-button-primary"), selection = new Map;
   let books = [], activeBookId = "", scope = "all";
   let entries = [], revision = 0, closed = false, busy = false, progressTimer = 0;
   bookSearch.disabled = query.disabled = true;
   const surface = anchor.closest(".lumiphone-shell") || anchor.parentElement;
-  const sheet = showPocketSheet(anchor, "Import from lorebook", body, { closeLabel: "Close", className: "lp-lorebook-dialog", viewportWidth: 980, onDismiss: () => {
+  const sheet = showPocketSheet(anchor, "로어북에서 가져오기", body, { closeLabel: "닫기", className: "lp-lorebook-dialog", viewportWidth: 980, onDismiss: () => {
     closed = true;
     revision++;
     window.clearInterval(progressTimer);
@@ -38237,10 +38241,10 @@ function showLorebookContactPicker(anchor, request) {
   const renderSources = () => {
     const layout = el("div", "lp-lorebook-source-layout"), footer = el("footer", "lp-lorebook-footer");
     const target = el("details", "lp-lorebook-target");
-    target.append(el("summary", "", "Looking for specific people?"), fieldBlock("People to find (optional)", people));
+    target.append(el("summary", "", "특정 인물을 찾고 계신가요?"), fieldBlock("찾을 인물 (선택)", people));
     layout.append(library, entriesPane);
     footer.append(count, target, scan);
-    stage.replaceChildren(el("p", "lp-lorebook-intro", "Gather the sources. We’ll find the people, then you choose who to add."), layout, footer);
+    stage.replaceChildren(el("p", "lp-lorebook-intro", "출처를 모아보세요. 인물을 찾은 후 추가할 사람을 선택할 수 있습니다."), layout, footer);
     updateCount();
   };
   query.oninput = renderEntries;
@@ -38536,13 +38540,13 @@ function notificationRow(host, notification) {
   const avatar = el("span", "lp-notification-avatar", notification.title.slice(0, 1).toUpperCase());
   avatar.setAttribute("aria-hidden", "true");
   open.append(avatar, copy);
-  open.setAttribute("aria-label", `Open ${notification.title}`);
+  open.setAttribute("aria-label", `${notification.title} 열기`);
   open.addEventListener("click", () => {
     host.send("lumiphone:notification_mark_read", { notificationId: notification.id });
     host.navigate(notification.route || { app: notification.app });
   });
   const dismiss = button("×", "lp-notification-dismiss");
-  dismiss.setAttribute("aria-label", `Dismiss ${notification.title}`);
+  dismiss.setAttribute("aria-label", `${notification.title} 닫기`);
   dismiss.addEventListener("click", () => host.send("lumiphone:notification_dismiss", { notificationId: notification.id }));
   row.append(open, dismiss);
   return row;
@@ -38550,12 +38554,12 @@ function notificationRow(host, notification) {
 function renderNotificationsView(host) {
   const notifications = activeNotifications(host.notifications).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const unread = notifications.filter((entry) => !entry.read).length;
-  const { page, content } = host.page("Notification Center", unread ? `${unread} unread` : "All caught up", { label: notifications.length ? "Clear" : "", enabled: Boolean(notifications.length), callback: () => {
-    if (window.confirm("Clear all notifications? Messages remain in their apps."))
+  const { page, content } = host.page("알림 센터", unread ? `읽지 않음 ${unread}개` : "모두 확인했어요", { label: notifications.length ? "지우기" : "", enabled: Boolean(notifications.length), callback: () => {
+    if (window.confirm("모든 알림을 지울까요? 메시지는 각 앱에 그대로 남습니다."))
       host.send("lumiphone:notifications_clear", { mode: "all" });
   } });
   if (notifications.some((entry) => entry.read)) {
-    const clearRead = button("Clear read", "lp-button lp-button-quiet");
+    const clearRead = button("읽은 알림 지우기", "lp-button lp-button-quiet");
     clearRead.addEventListener("click", () => host.send("lumiphone:notifications_clear", { mode: "read" }));
     content.appendChild(clearRead);
   }
@@ -38564,7 +38568,7 @@ function renderNotificationsView(host) {
   const now = new Date;
   for (const entry of notifications)
     (sameDay(new Date(entry.createdAt), now) ? today : earlier).push(entry);
-  for (const [label, entries] of [["Today", today], ["Earlier", earlier]]) {
+  for (const [label, entries] of [["오늘", today], ["이전", earlier]]) {
     if (!entries.length)
       continue;
     const group = el("section", "lp-notification-group");
@@ -38574,7 +38578,7 @@ function renderNotificationsView(host) {
     content.appendChild(group);
   }
   if (!notifications.length)
-    content.appendChild(el("p", "lp-notification-empty", "No notifications. Messages, trackers, notes, and timeline data remain in their apps."));
+    content.appendChild(el("p", "lp-notification-empty", "알림이 없습니다. 메시지, 트래커, 메모, 타임라인 데이터는 각 앱에 그대로 남아 있어요."));
   return page;
 }
 
@@ -38758,7 +38762,7 @@ function composer() {
   bar.setAttribute("aria-hidden", "true");
   const add = el2("span", "pocket-phone-composer-action");
   add.append(pocketIcon("plus"));
-  const field = el2("span", "pocket-phone-composer-field", "Message");
+  const field = el2("span", "pocket-phone-composer-field", "메시지");
   const send = el2("span", "pocket-phone-composer-send");
   send.append(pocketIcon("send"));
   bar.append(add, field, send);
@@ -41305,12 +41309,12 @@ function buildBatchArtifact(activity, openRoute, options) {
     const more = el2("button", "pocket-inline-transcript-more pk-thread-more-btn");
     more.type = "button";
     more.setAttribute("aria-expanded", "false");
-    const collapsed = `Show ${visible.length - 3} more messages`;
+    const collapsed = `메시지 ${visible.length - 3}개 더 보기`;
     more.textContent = collapsed;
     more.addEventListener("click", () => {
       const expanded = more.getAttribute("aria-expanded") !== "true";
       more.setAttribute("aria-expanded", String(expanded));
-      more.textContent = expanded ? "Show fewer messages" : collapsed;
+      more.textContent = expanded ? "메시지 접기" : collapsed;
       for (const [index, row] of [...transcript.children].entries()) {
         row.hidden = !expanded && index >= 3;
       }
@@ -41339,14 +41343,14 @@ function buildMessageArtifact(activity, openRoute, options) {
     const standby = el2("span", "pk-standby-card");
     const head = el2("span", "pk-standby-head");
     const headLeft = el2("span", "pk-standby-app");
-    headLeft.append(appTile("phone"), el2("span", "", isObserved ? `${ownerLine} · Phone` : "Phone Audio"));
+    headLeft.append(appTile("phone"), el2("span", "", isObserved ? `${ownerLine} · 전화` : "통화 오디오"));
     const headRight = el2("span", "pk-call-chip");
     if (call.status === "connected") {
       headRight.classList.add("is-live");
       headRight.textContent = clockTime || "Live";
     } else if (call.status === "missed") {
       headRight.classList.add("is-missed");
-      headRight.append(pocketIcon("missed"), el2("span", "", "Missed"));
+      headRight.append(pocketIcon("missed"), el2("span", "", "부재중"));
     } else {
       headRight.textContent = durationText || "Ended";
     }
@@ -41360,27 +41364,27 @@ function buildMessageArtifact(activity, openRoute, options) {
     const foot = el2("span", "pk-standby-foot");
     const footChips = el2("span", "pk-standby-chips");
     if (call.status === "connected") {
-      const liveChip = el2("span", "pk-call-chip is-live", "Live audio");
+      const liveChip = el2("span", "pk-call-chip is-live", "실시간 통화");
       footChips.append(liveChip);
     } else if (call.status === "missed") {
-      footChips.append(el2("span", "pk-call-chip", isObserved ? ownerLine : isSent ? "Outgoing" : "Incoming"));
+      footChips.append(el2("span", "pk-call-chip", isObserved ? ownerLine : isSent ? "발신" : "수신"));
     } else {
-      footChips.append(el2("span", "pk-call-chip", call.speakerphone ? "Speaker" : "Handset"));
+      footChips.append(el2("span", "pk-call-chip", call.speakerphone ? "스피커폰" : "수화기"));
     }
     const footDock = el2("span", "pk-call-hud-dock");
     if (call.status === "connected") {
       const speakerPill = el2("span", `pk-call-btn is-pill${call.speakerphone ? " is-active" : ""}`);
-      speakerPill.append(pocketIcon("speaker"), el2("span", "", "Speaker"));
+      speakerPill.append(pocketIcon("speaker"), el2("span", "", "스피커폰"));
       const mutePill = el2("span", "pk-call-btn is-pill");
-      mutePill.append(pocketIcon("mute"), el2("span", "", "Mute"));
+      mutePill.append(pocketIcon("mute"), el2("span", "", "음소거"));
       const endCircle = el2("span", "pk-call-btn is-circle is-danger");
       endCircle.append(pocketIcon("phoneEnd"));
       footDock.append(speakerPill, mutePill, endCircle);
     } else {
       const msgPill = el2("span", "pk-call-btn is-pill");
-      msgPill.append(pocketIcon("chatOutline"), el2("span", "", "Message"));
+      msgPill.append(pocketIcon("chatOutline"), el2("span", "", "메시지"));
       const backPill = el2("span", `pk-call-btn is-pill${call.status === "missed" ? " is-answer" : ""}`);
-      backPill.append(pocketIcon("phone"), el2("span", "", call.status === "missed" ? "Call back" : "Call again"));
+      backPill.append(pocketIcon("phone"), el2("span", "", call.status === "missed" ? "다시 걸기" : "재다이얼"));
       footDock.append(msgPill, backPill);
     }
     foot.append(footChips, footDock);
@@ -41600,21 +41604,21 @@ function eventQuickstartHtml(card) {
       <div class="serial"><span>POCKET // EVENT</span><code>${serial}</code></div>
       <div class="brand-wrap">
         <div class="brand">POCKET</div>
-        <div class="pass"><div class="tiny">Valid for one scene</div><div class="when">${escape(when)}</div></div>
+        <div class="pass"><div class="tiny">1개 장면에 유효</div><div class="when">${escape(when)}</div></div>
       </div>
-      <div class="admit">Admit one jump</div>
+      <div class="admit">1회 점프 허용</div>
     </aside>
 
     <section class="body">
-      <div class="body-top"><div class="kicker">A little time skip</div><div class="classification">scene handoff</div></div>
+      <div class="body-top"><div class="kicker">짧은 시간 건너뛰기</div><div class="classification">장면 전환</div></div>
       <h2>${escape(card.title)}</h2>
       <p class="people">${escape(card.people)}</p>
       ${card.description ? `<p class="desc">${escape(card.description)}</p>` : ""}
 
-      <div class="route"><span>Messages</span><span class="route-line"></span><span>Scene</span></div>
+      <div class="route"><span>메시지</span><span class="route-line"></span><span>장면</span></div>
 
       <div class="footer">
-        <div class="carried"><b>${messageCount} texts carried forward</b>Context preserved from the preceding exchange</div>
+        <div class="carried"><b>${messageCount} texts carried forward</b>이전 대화의 맥락이 보존되었습니다</div>
         <div class="barcode" aria-hidden="true"></div>
       </div>
     </section>
@@ -41782,14 +41786,14 @@ function sequence(group, open) {
 var serial = 0;
 function wallpaperDestinationLabel(value) {
   if (value.target === "conversation-chat")
-    return "this conversation’s wallpaper";
-  return value.target.startsWith("persona-") ? `${value.personaName || "Persona"}’s ${value.target.endsWith("chat") ? "chat" : "home"} wallpaper` : `default ${value.target.endsWith("chat") ? "chat" : "home"} wallpaper`;
+    return "이 대화의 배경화면";
+  return value.target.startsWith("persona-") ? `${value.personaName || "페르소나"}의 ${value.target.endsWith("chat") ? "채팅" : "홈"} 배경화면` : `기본 ${value.target.endsWith("chat") ? "채팅" : "홈"} 배경화면`;
 }
 function wallpaperChoice(persona, apply) {
   const root = el("div", "lp-wallpaper-choice"), id = "pocket-wallpaper-" + ++serial;
   const place = el("fieldset"), scope = el("fieldset");
-  place.append(el("legend", "", "Use for"));
-  scope.append(el("legend", "", "Apply to"));
+  place.append(el("legend", "", "사용 위치"));
+  scope.append(el("legend", "", "적용 대상"));
   const radios = (parent, name, items, initial) => {
     const controls = [];
     for (const [value, title] of items) {
@@ -41804,9 +41808,9 @@ function wallpaperChoice(persona, apply) {
     }
     return () => controls.find((control) => control.checked).value;
   };
-  const destination = radios(place, "place", [["home", "Home screen"], ["chat", "Message chats"]], "home");
-  const selectedScope = radios(scope, "scope", [...persona ? [["persona", persona.name + " only"]] : [], ["device", "All phones · default"]], persona ? "persona" : "device");
-  const save = button("Set wallpaper", "lp-button lp-button-primary");
+  const destination = radios(place, "place", [["home", "홈 화면"], ["chat", "메시지 채팅"]], "home");
+  const selectedScope = radios(scope, "scope", [...persona ? [["persona", persona.name + " 전용"]] : [], ["device", "모든 폰 · 기본값"]], persona ? "persona" : "device");
+  const save = button("배경화면 설정", "lp-button lp-button-primary");
   save.onclick = () => apply(save, { target: `${selectedScope() === "persona" ? "persona" : "device"}-${destination()}`, ...selectedScope() === "persona" ? { personaId: persona.id, personaName: persona.name } : {} });
   root.append(place, scope, save);
   return root;
@@ -41875,7 +41879,7 @@ function renderAppReviewControl(host, task, label, type) {
   const scope = JSON.stringify([host.chatId, host.characterId]);
   const operation = [...host.operations.values()].reverse().find((entry) => entry.task === task && host.scopes.get(entry.requestId) === scope);
   const busy = operation && !["complete", "error"].includes(operation.phase);
-  const action = button(busy ? "Working…" : label, "lp-button lp-button-quiet");
+  const action = button(busy ? "작업 중…" : label, "lp-button lp-button-quiet");
   action.disabled = Boolean(busy) || !host.canGenerate;
   action.dataset.operationIdle = label;
   if (busy)
@@ -41888,16 +41892,16 @@ function renderAppReviewControl(host, task, label, type) {
     host.scopes.set(operationRequestId, scope);
     if (host.scopes.size > 100)
       host.scopes.delete(host.scopes.keys().next().value);
-    host.progress({ task, requestId: operationRequestId, phase: "request", message: "Starting…" });
+    host.progress({ task, requestId: operationRequestId, phase: "request", message: "시작 중…" });
     host.render();
   });
   panel.append(action);
   if (busy) {
-    const stop = button("Stop", "lp-button lp-button-quiet");
+    const stop = button("중지", "lp-button lp-button-quiet");
     stop.dataset.operationStop = operation.requestId;
     stop.addEventListener("click", () => {
       host.send("lumiphone:cancel_app_review", { operationRequestId: operation.requestId });
-      host.progress({ ...operation, phase: "error", message: "Stopped. Your saved data is unchanged." });
+      host.progress({ ...operation, phase: "error", message: "중지되었습니다. 저장된 데이터는 그대로 유지됩니다." });
     });
     panel.append(stop);
   }
@@ -41922,11 +41926,11 @@ function personaPicker(personas, selected, query, choose, search, all = false) {
   const root = el("div", "pocket-lock-field"), find = el("input"), select = el("select");
   find.type = "search";
   find.value = query;
-  find.placeholder = "Find a persona";
+  find.placeholder = "페르소나 찾기";
   find.dataset.freeformField = all ? "manager-persona-search" : "lock-persona-search";
   select.dataset.freeformField = all ? "manager-persona" : "persona";
   const update = () => {
-    select.replaceChildren(new Option(all ? "All personas" : "Choose a persona", ""));
+    select.replaceChildren(new Option(all ? "모든 페르소나" : "페르소나 선택", ""));
     const matching = personas.filter((p) => p.name.toLocaleLowerCase().includes(find.value.trim().toLocaleLowerCase()));
     const current = personas.find((p) => p.id === selected);
     if (current && !matching.some((p) => p.id === selected))
@@ -41943,7 +41947,7 @@ function personaPicker(personas, selected, query, choose, search, all = false) {
     selected = select.value;
     choose(selected);
   };
-  const searchLabel = el("label", "pocket-lock-field", all ? "Search session personas" : "Search personas"), selectLabel = el("label", "pocket-lock-field", all ? "Filter sessions by persona" : "Choose persona");
+  const searchLabel = el("label", "pocket-lock-field", all ? "세션 페르소나 검색" : "페르소나 검색"), selectLabel = el("label", "pocket-lock-field", all ? "페르소나별 세션 필터" : "페르소나 선택");
   searchLabel.append(find);
   selectLabel.append(select);
   root.append(searchLabel, selectLabel);
@@ -41954,10 +41958,10 @@ function personaPicker(personas, selected, query, choose, search, all = false) {
 // src/frontend/components/session-manager.ts
 function renderSessionManager(directory, drafts, busy, error, actions, filter = { personaId: "", query: "" }) {
   const root = el("section", "pocket-session-manager");
-  const title = el("h2", "", "Manage sessions");
+  const title = el("h2", "", "세션 관리");
   title.tabIndex = -1;
-  root.append(title, el("p", "pocket-portal-intro", "Rename your worlds or remove sessions you no longer need. Copied roleplay chats stay separate."));
-  const refresh = button("Refresh sessions", "pocket-portal-action");
+  root.append(title, el("p", "pocket-portal-intro", "세상(세션)의 이름을 바꾸거나 더 이상 필요 없는 세션을 삭제하세요. 복사된 롤플레이 채팅은 별도로 유지됩니다."));
+  const refresh = button("세션 새로고침", "pocket-portal-action");
   refresh.disabled = busy;
   refresh.onclick = actions.refresh;
   root.append(refresh);
@@ -41973,27 +41977,27 @@ function renderSessionManager(directory, drafts, busy, error, actions, filter = 
   const render = () => {
     list.replaceChildren();
     if (!directory)
-      list.append(el("p", "", "Loading sessions…"));
+      list.append(el("p", "", "세션을 불러오는 중…"));
     else if (!directory.sessions.length)
-      list.append(el("p", "", "No Freeform sessions yet."));
+      list.append(el("p", "", "아직 자유 모드 세션이 없습니다."));
     const visible = (directory?.sessions || []).filter((s) => !filter.personaId || s.personaId === filter.personaId);
     if (directory?.sessions.length && !visible.length)
-      list.append(el("p", "", "No sessions for this Persona."));
+      list.append(el("p", "", "이 페르소나에 대한 세션이 없습니다."));
     for (const session of visible) {
       const card = el("section", "pocket-session-card"), heading = el("h3", "", session.name);
-      const label = el("label", "pocket-lock-field", `Name for ${session.name}`), name = el("input");
+      const label = el("label", "pocket-lock-field", `${session.name}의 이름`), name = el("input");
       name.value = drafts.get(session.id) ?? session.name;
       name.maxLength = 80;
       name.disabled = busy;
       name.dataset.sessionName = session.id;
       name.oninput = () => drafts.set(session.id, name.value);
       label.append(name);
-      const save = button("Save name", "pocket-portal-action");
-      save.setAttribute("aria-label", `Save name for ${session.name}`);
+      const save = button("이름 저장", "pocket-portal-action");
+      save.setAttribute("aria-label", `${session.name} 이름 저장`);
       save.disabled = busy;
       save.onclick = () => actions.rename(session.id, name.value);
-      const remove = button("Delete session", "pocket-portal-action");
-      remove.setAttribute("aria-label", `Delete session ${session.name}`);
+      const remove = button("세션 삭제", "pocket-portal-action");
+      remove.setAttribute("aria-label", `${session.name} 세션 삭제`);
       remove.disabled = busy;
       remove.onclick = () => actions.remove(session.id);
       const controls = el("div", "pocket-session-actions");
@@ -42019,13 +42023,13 @@ function renderFreeformLock(directory, draft, busy, error, actions) {
   const mark = el("span", "pocket-lock-mark");
   mark.setAttribute("aria-hidden", "true");
   mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>';
-  const heading = el("h2", "", "Make yourself at home.");
+  const heading = el("h2", "", "편하게 둘러보세요.");
   heading.tabIndex = -1;
-  root.append(mark, el("p", "pocket-portal-eyebrow", "FREEFORM"), heading, el("p", "pocket-portal-intro", "Your persona. Your own little world. No roleplay chat needed."));
+  root.append(mark, el("p", "pocket-portal-eyebrow", "자유 모드"), heading, el("p", "pocket-portal-intro", "나만의 페르소나, 나만의 작은 세상. 롤플레이 채팅이 필요 없습니다."));
   if (!directory) {
-    root.append(el("p", "", error || "Loading personas and sessions…"));
+    root.append(el("p", "", error || "페르소나와 세션을 불러오는 중…"));
     if (error) {
-      const retry = button("Try again", "pocket-portal-action");
+      const retry = button("다시 시도", "pocket-portal-action");
       retry.onclick = actions.refresh;
       root.append(retry);
     }
@@ -42041,12 +42045,12 @@ function renderFreeformLock(directory, draft, busy, error, actions) {
   const persona = picker.select;
   persona.dataset.freeformField = "persona";
   const sessions = el("select");
-  sessions.setAttribute("aria-label", "Log in to session");
+  sessions.setAttribute("aria-label", "세션 로그인");
   sessions.dataset.freeformField = "session";
   const name = el("input");
   name.type = "text";
   name.maxLength = 80;
-  name.placeholder = "A name for this little world";
+  name.placeholder = "이 작은 세상의 이름";
   name.value = draft.name;
   name.dataset.freeformField = "name";
   const label = (text, input) => {
@@ -42054,9 +42058,9 @@ function renderFreeformLock(directory, draft, busy, error, actions) {
     field.append(input);
     return field;
   };
-  const login = button("Log in to session", "pocket-portal-action pocket-portal-primary");
+  const login = button("세션 로그인", "pocket-portal-action pocket-portal-primary");
   login.dataset.freeformField = "login";
-  const create = button("Create session", "pocket-portal-action");
+  const create = button("세션 만들기", "pocket-portal-action");
   create.dataset.freeformField = "create";
   const avatar = el("div", "pocket-lock-avatar");
   avatar.setAttribute("aria-hidden", "true");
@@ -42070,7 +42074,7 @@ function renderFreeformLock(directory, draft, busy, error, actions) {
       image.onerror = () => image.remove();
       avatar.append(image);
     }
-    sessions.replaceChildren(new Option("Choose a session", ""));
+    sessions.replaceChildren(new Option("세션을 선택하세요", ""));
     for (const session of directory.sessions.filter((entry) => entry.personaId === draft.personaId))
       sessions.append(new Option(session.name, session.id));
     sessions.value = draft.sessionId;
@@ -42095,13 +42099,13 @@ function renderFreeformLock(directory, draft, busy, error, actions) {
       actions.login(session);
   };
   create.onclick = () => actions.create(draft.personaId, draft.name);
-  root.append(avatar, picker.root, label("Log in to session", sessions), login, el("p", "pocket-lock-divider", "OR START SOMETHING NEW"), label("Session name", name), create);
-  const status = el("p", "pocket-lock-status", busy ? "Opening your Pocket…" : error);
+  root.append(avatar, picker.root, label("세션 로그인", sessions), login, el("p", "pocket-lock-divider", "또는 새로 시작하기"), label("세션 이름", name), create);
+  const status = el("p", "pocket-lock-status", busy ? "Pocket을 여는 중…" : error);
   status.setAttribute("role", error ? "alert" : "status");
   root.append(status);
   if (!directory.personas.length)
-    root.append(el("p", "pocket-portal-intro", "Add a Persona in Lumiverse and enable Personas access, then refresh."));
-  const refresh = button("Refresh personas & sessions", "pocket-portal-text-action");
+    root.append(el("p", "pocket-portal-intro", "Lumiverse에서 페르소나를 추가하고 페르소나 접근 권한을 켠 후 새로고침하세요."));
+  const refresh = button("페르소나 및 세션 새로고침", "pocket-portal-text-action");
   refresh.disabled = busy;
   refresh.onclick = actions.refresh;
   root.append(refresh);
@@ -42115,16 +42119,16 @@ function renderPowerControl(power) {
   const row = el("div", "pocket-portal-power");
   const control = button("", "pocket-portal-switch");
   control.setAttribute("role", "switch");
-  control.setAttribute("aria-label", "Enable Pocket");
+  control.setAttribute("aria-label", "Pocket 활성화");
   control.setAttribute("aria-checked", String(power.enabled));
   if (power.saving)
     control.setAttribute("aria-disabled", "true");
   control.onclick = power.toggle;
   const copy = el("span", "pocket-portal-switch-copy");
-  copy.append(el("strong", "", "Enable Pocket"), el("small", "", "Applies to your account"));
+  copy.append(el("strong", "", "Pocket 활성화"), el("small", "", "계정에 적용됩니다"));
   const indicator = el("span", "pocket-portal-switch-indicator");
   indicator.setAttribute("aria-hidden", "true");
-  indicator.append(el("span", "", power.enabled ? "On" : "Off"), el("span", "pocket-portal-switch-track"));
+  indicator.append(el("span", "", power.enabled ? "켜짐" : "꺼짐"), el("span", "pocket-portal-switch-track"));
   control.append(copy, indicator);
   row.append(control);
   if (power.error) {
@@ -42140,9 +42144,9 @@ function renderPocketPortal(view, navigate, content, power) {
   const nav = el("nav", "pocket-portal-nav");
   nav.setAttribute("aria-label", "Pocket navigation");
   const home = button("pocket", "pocket-portal-wordmark");
-  home.setAttribute("aria-label", "Pocket home");
+  home.setAttribute("aria-label", "Pocket 홈");
   home.onclick = () => navigate("home");
-  nav.append(home, el("span", "pocket-portal-mode", view === "home" ? "A WORLD WITHIN REACH" : view === "devices" ? "ROLEPLAY" : "FREEFORM"));
+  nav.append(home, el("span", "pocket-portal-mode", view === "home" ? "손끝에서 닿는 세상" : view === "devices" ? "롤플레이" : "자유 모드"));
   root.append(nav);
   const body = el("div", "pocket-portal-body");
   if (view === "home") {
@@ -42152,16 +42156,16 @@ function renderPocketPortal(view, navigate, content, power) {
       root.append(body);
       return root;
     }
-    const title = el("h2", "", "A little closer.");
+    const title = el("h2", "", "조금 더 가까이.");
     title.tabIndex = -1;
-    body.append(el("p", "pocket-portal-eyebrow", "WELCOME TO YOUR POCKET"), title, el("p", "pocket-portal-intro", "Pick up where you are. Or go somewhere new."));
+    body.append(el("p", "pocket-portal-eyebrow", "POCKET에 오신 것을 환영합니다"), title, el("p", "pocket-portal-intro", "있던 자리에서 바로 이어가거나, 새로운 곳으로 가보세요."));
     const cards = el("div", "pocket-portal-destinations");
     for (const [id, eyebrow, name, copy, art] of [
-      ["devices", "IN THE STORY", "Roleplay", "The phones, people, and moments in your current chat.", '<rect x="35" y="9" width="42" height="68" rx="9"/><path d="M49 17h14M51 68h10M45 32h22M45 40h15"/><circle cx="87" cy="27" r="4"/><path d="M18 48h10m-5-5v10"/>'],
-      ["freeform", "ON YOUR OWN TERMS", "Freeform", "Choose a persona. Log in to a world of your own.", '<rect x="15" y="18" width="65" height="45" rx="8"/><path d="M27 32h35M27 41h24M32 63l-9 11V63"/><rect x="64" y="46" width="32" height="28" rx="6"/><path d="M73 56h14M73 63h9"/>']
+      ["devices", "스토리 속에서", "롤플레이", "현재 채팅에 담긴 휴대폰, 사람, 순간들.", '<rect x="35" y="9" width="42" height="68" rx="9"/><path d="M49 17h14M51 68h10M45 32h22M45 40h15"/><circle cx="87" cy="27" r="4"/><path d="M18 48h10m-5-5v10"/>'],
+      ["freeform", "나만의 방식대로", "자유 모드", "페르소나를 선택하고 온전한 나만의 세상에 로그인하세요.", '<rect x="15" y="18" width="65" height="45" rx="8"/><path d="M27 32h35M27 41h24M32 63l-9 11V63"/><rect x="64" y="46" width="32" height="28" rx="6"/><path d="M73 56h14M73 63h9"/>']
     ]) {
       const card = button("", "pocket-portal-destination");
-      card.setAttribute("aria-label", `Open ${name}`);
+      card.setAttribute("aria-label", `${name} 열기`);
       const artwork = el("span", "pocket-portal-art");
       artwork.setAttribute("aria-hidden", "true");
       artwork.innerHTML = `<svg viewBox="0 0 112 88" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`;
@@ -42171,11 +42175,11 @@ function renderPocketPortal(view, navigate, content, power) {
       card.onclick = () => navigate(id);
       cards.append(card);
     }
-    const manage = button("Manage sessions", "pocket-portal-text-action");
+    const manage = button("세션 관리", "pocket-portal-text-action");
     manage.onclick = () => navigate("sessions");
-    body.append(cards, manage, el("p", "pocket-portal-footnote", "Same Pocket. A different place to begin."));
+    body.append(cards, manage, el("p", "pocket-portal-footnote", "같은 Pocket, 시작하는 또 다른 공간."));
   } else {
-    const back = button("All spaces", "pocket-portal-text-action");
+    const back = button("모든 공간", "pocket-portal-text-action");
     const chevron = el("span", "", "‹ ");
     chevron.setAttribute("aria-hidden", "true");
     back.prepend(chevron);
@@ -42263,11 +42267,11 @@ function renderDevicePicker(state, selected, deviceKey, select) {
       avatar.append(image);
     }
     const identity = el("span", "lumiphone-device-identity");
-    identity.append(el("strong", "", actor.name), el("span", "lumiphone-device-role", isPersona ? "Roleplay Persona" : actor.role || "Pocket actor"));
+    identity.append(el("strong", "", actor.name), el("span", "lumiphone-device-role", isPersona ? "롤플레이 페르소나" : actor.role || "Pocket 액터"));
     const meta = el("span", "lumiphone-device-meta");
     if (isPersona) {
       row.classList.add("lumiphone-device-rp");
-      const status = el("span", "lumiphone-device-current", actorId === selected ? "Current" : "Open phone");
+      const status = el("span", "lumiphone-device-current", actorId === selected ? "현재" : "휴대폰 열기");
       status.prepend(glyph("phone"));
       meta.append(status);
       const messages = state.conversations.reduce((sum, conversation) => sum + conversationUnreadForDevice(state, conversation, actorId), 0);
@@ -42293,7 +42297,7 @@ function renderDevicePicker(state, selected, deviceKey, select) {
         }
       }
       if (actorId === selected)
-        meta.append(el("span", "lumiphone-device-current", "Viewing"));
+        meta.append(el("span", "lumiphone-device-current", "보는 중"));
       else
         meta.append(glyph("chevron"));
     }
@@ -42303,25 +42307,25 @@ function renderDevicePicker(state, selected, deviceKey, select) {
   };
   const own = entries.find((entry) => entry.actorId === personaId);
   if (own)
-    addRow(own, section("Your phone", "persona"));
+    addRow(own, section("내 휴대폰", "persona"));
   const recent = entries.filter((entry) => entry.actorId !== personaId && entry.latest).sort((a, b) => (Date.parse(b.latest.message.createdAt) || 0) - (Date.parse(a.latest.message.createdAt) || 0)).slice(0, 6);
   if (recent.length) {
-    const group = section("Recent", "recent");
+    const group = section("최근 활동", "recent");
     for (const entry of recent)
       addRow(entry, group);
   }
   const recentIds = new Set(recent.map((entry) => entry.actorId));
   const others = entries.filter((entry) => entry.actorId !== personaId && !recentIds.has(entry.actorId));
   if (others.length) {
-    const group = section("Others", "others");
+    const group = section("기타", "others");
     for (const entry of others)
       addRow(entry, group, true);
   }
   if (entries.length > 9) {
     const search = el("input", "lumiphone-device-search");
     search.type = "search";
-    search.placeholder = "Find a phone";
-    search.setAttribute("aria-label", "Find a Pocket device");
+    search.placeholder = "휴대폰 찾기";
+    search.setAttribute("aria-label", "Pocket 기기 찾기");
     search.addEventListener("input", () => {
       const query = search.value.trim().toLocaleLowerCase();
       for (const row of list.querySelectorAll(".lumiphone-device-row"))
@@ -42339,13 +42343,13 @@ function launcherWeatherWidget(weather, variant = "card") {
   const card = el("div", "lp-launcher-weather-card");
   card.dataset.variant = variant;
   card.dataset.condition = weatherConditionKind(weather.condition);
-  card.append(el("h3", "", "Weather"));
+  card.append(el("h3", "", "날씨"));
   if (weather.location)
     card.append(el("p", "lp-launcher-weather-location", weather.location));
   const reading = el("div", "lp-launcher-weather-reading");
   reading.append(el("strong", "lp-launcher-weather-temp", `${weather.temperature}°${weather.unit}`), weatherGlyph(weather.condition));
   card.append(reading, el("p", "", weather.condition));
-  const range = [Number.isFinite(weather.high) ? `High ${weather.high}°` : "", Number.isFinite(weather.low) ? `Low ${weather.low}°` : ""].filter(Boolean);
+  const range = [Number.isFinite(weather.high) ? `최고 ${weather.high}°` : "", Number.isFinite(weather.low) ? `최저 ${weather.low}°` : ""].filter(Boolean);
   if (range.length)
     card.append(el("p", "lp-launcher-weather-range", range.join(" · ")));
   return card;
@@ -42470,7 +42474,7 @@ function renderLauncher(host, extras) {
     if (ui.widgetPicker && ui.draft) {
       const picker = el("section", "lp-launcher-widget-picker");
       picker.setAttribute("aria-label", "Widgets");
-      picker.append(el("h2", "lp-launcher-title", "Widgets"), action("‹ Home", "Close widget picker", () => {
+      picker.append(el("h2", "lp-launcher-title", "위젯"), action("‹ Home", "Close widget picker", () => {
         ui.widgetPicker = false;
         paint("Add widget");
       }));
@@ -42500,7 +42504,7 @@ function renderLauncher(host, extras) {
         add.disabled ||= !canAdd;
         picker.append(add);
       }
-      picker.append(el("h3", "lp-title", "Trackers"));
+      picker.append(el("h3", "lp-title", "트래커"));
       const pinned = new Set(allItems().flatMap((item) => item.kind === "tracker" ? [item.trackerId] : []));
       const available = host.state.trackers.filter((tracker) => !pinned.has(tracker.id));
       for (const tracker of installed("trackers") ? available : []) {
@@ -42523,14 +42527,14 @@ function renderLauncher(host, extras) {
     } else if (ui.drawer) {
       const drawer = el("section", "lp-launcher-drawer");
       drawer.setAttribute("aria-label", "App drawer");
-      drawer.append(el("h2", "lp-launcher-title", "All apps"), el("p", "lp-launcher-subtitle", ui.draft ? "Choose an app to place on your phone." : "Everything on your phone."));
+      drawer.append(el("h2", "lp-launcher-title", "모든 앱"), el("p", "lp-launcher-subtitle", ui.draft ? "휴대폰 화면에 배치할 앱을 선택하세요." : "휴대폰에 설치된 모든 앱입니다."));
       const label = el("label", "lp-launcher-search"), search = el("input");
-      label.append(el("span", "lp-sr-only", "Search apps"), search);
+      label.append(el("span", "lp-sr-only", "앱 검색"), search);
       search.type = "search";
-      search.placeholder = "Search apps";
+      search.placeholder = "앱 검색";
       search.value = ui.query || "";
       search.dataset.launcherFocus = "Search apps";
-      const grid = el("div", "lp-app-grid"), empty = el("p", "lp-launcher-subtitle", "No matching apps.");
+      const grid = el("div", "lp-app-grid"), empty = el("p", "lp-launcher-subtitle", "일치하는 앱이 없습니다.");
       const apps = [...LAUNCHER_APPS].filter((entry) => installed(entry.app)).sort((a, b) => a.label.localeCompare(b.label)).map((entry) => {
         const control = appButton(entry.app);
         grid.append(control);
@@ -42606,7 +42610,7 @@ function renderLauncher(host, extras) {
         for (const app of openFolder.apps.filter(installed))
           grid.append(appButton(app));
         if (!openFolder.apps.some(installed))
-          grid.append(el("p", "lp-launcher-empty", "No installed apps in this folder. Find apps in App Store."));
+          grid.append(el("p", "lp-launcher-empty", "이 폴더에 설치된 앱이 없습니다. App Store에서 앱을 찾아보세요."));
       } else
         for (const item of page.items) {
           if (item.kind === "app" && !installed(item.app) || item.kind === "weather" && !installed("weather") || item.kind === "tracker" && !installed("trackers"))
@@ -42688,14 +42692,14 @@ function renderLauncher(host, extras) {
           }
         }
       if (!openFolder && !page.items.length)
-        grid.append(el("p", "lp-launcher-empty", ui.draft ? "Add apps, folders, or tracker widgets to this screen." : "A little room to breathe. Find your apps in All apps."));
+        grid.append(el("p", "lp-launcher-empty", ui.draft ? "이 화면에 앱, 폴더, 트래커 위젯을 추가해 보세요." : "여유로운 공간입니다. 모든 앱에서 설치된 앱을 확인하세요."));
       body.append(grid);
       if (ui.draft) {
         const editor = el("section", "lp-launcher-editor");
         editor.setAttribute("aria-label", "Arrange shortcut");
         const selected = ui.selected;
         const heading = el("div", "lp-launcher-editor-heading");
-        heading.append(el("strong", "", selectedLabel || "Arrange your apps"));
+        heading.append(el("strong", "", selectedLabel || "앱 배치하기"));
         editor.append(heading);
         if (selected || selectedItem) {
           heading.append(action("Remove", `Remove ${selectedLabel}${selected ? " shortcut" : ""}`, () => {
@@ -43010,7 +43014,7 @@ var ICON_PACKS = { classic: { label: "Classic", background: "#329e6b", glyph: "#
 function iconPackPicker(preferences, save) {
   const root = el("div", "lp-icon-pack-picker"), group = el("div", "lp-icon-pack-grid");
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Icon packs");
+  group.setAttribute("aria-label", "아이콘 팩");
   let draft = structuredClone(preferences);
   const choices = [];
   for (const [id, pack] of Object.entries(ICON_PACKS)) {
@@ -43033,7 +43037,7 @@ function iconPackPicker(preferences, save) {
   }
   const colors = el("div", "lp-icon-pack-colors");
   root.append(group, colors);
-  for (const [key, title] of [["iconBackground", "Custom icon background"], ["iconForeground", "Custom icon color"]]) {
+  for (const [key, title] of [["iconBackground", "사용자 지정 아이콘 배경"], ["iconForeground", "사용자 지정 아이콘 색상"]]) {
     const label = el("label", "lp-field", title), input = el("input", "lp-color-input");
     input.type = "color";
     input.value = draft[key];
@@ -43103,28 +43107,28 @@ function storeBanner(kind) {
 
 // src/frontend/apps/app-store.ts
 var POCKET_APP_DESCRIPTIONS = {
-  bank: ["For life’s little expenses", "A fictional wallet with currencies, transactions, loans and bills."],
-  birthdays: ["A little reason to celebrate", "Keep birthdays, find dates in saved contact briefs, and add celebrations to Timeline."],
-  browser: ["A window into your world", "Fictional pages, tabs, bookmarks and playful quizzes generated for your scene."],
-  maps: ["Somewhere new to go", "Discover fictional places, save favourites and make plans."],
-  twitch: ["Your corner of the internet", "Watch fictional streams or go live, chat and send gifts from your Pocket wallet."],
-  stickers: ["Say it with a little sticker", "Upload, generate and collect stickers to send in Pocket conversations."],
-  dating: ["Find a little chemistry", "Discover people, build profiles and connections, and make plans in your fictional world."],
-  spotify: ["Send a song", "Share your current Spotify track and selected lyrics through SpotifyControls."],
-  sharing: ["Show a little context", "Preview and share selected Pocket excerpts and photo descriptions with a conversation."],
-  twitter: ["A little bird told you", "Quick posts, replies, quotes, and voices from across your world."],
-  discord: ["Find your people", "Your own servers, channels, and conversations with the community."],
-  instagram: ["Little moments, shared", "Photos, captions, and comments from your cast and beyond."],
-  tumblr: ["Your very own corner", "Text posts, tags, art, and reblog trails. Make a little noise."],
-  messages: ["Stay in touch", "Direct messages, group chats, and voice messages."],
-  contacts: ["Your people", "Keep your cast and their details close."],
-  camera: ["Capture the moment", "Turn a moment in your story into a picture."],
-  gallery: ["Little memories", "Your photos, character images, and wallpapers."],
-  notes: ["Keep a little note", "A private journal, or memories to share with the story."],
-  weather: ["A world outside", "The weather where your story takes place."],
-  calendar: ["Make some plans", "Story time, invitations, and what happens next."],
-  trackers: ["Watch things change", "Health, relationships, countdowns, and your own trackers."],
-  settings: ["Make it yours", "Themes, wallpapers, connections, and Pocket preferences."]
+  bank: ["소소한 일상 지출을 위해", "통화, 거래 내역, 대출, 청구서 기능이 있는 가상 지갑입니다."],
+  birthdays: ["축하할 작은 이유", "생일을 기록하고 연락처 소개글에서 날짜를 찾아 타임라인에 축하 일정을 추가하세요."],
+  browser: ["세상을 보는 창", "장면에 맞게 생성된 가상 웹페이지, 탭, 북마크, 재미있는 퀴즈를 즐겨보세요."],
+  maps: ["새롭게 떠나는 곳", "가상의 장소를 발견하고 즐겨찾기에 저장하며 방문 계획을 세워보세요."],
+  twitch: ["인터넷 속 나만의 공간", "가상 스트리밍을 시청하거나 직접 방송을 켜고, 채팅과 포켓 지갑 선물도 보낼 수 있습니다."],
+  stickers: ["스티커로 전하는 마음", "스티커를 업로드, 생성, 수집하여 포켓 대화에서 전송해 보세요."],
+  dating: ["작은 설렘을 찾아서", "새로운 인연을 찾고, 프로필과 관계를 쌓으며 가상 세상 속 약속을 잡아보세요."],
+  spotify: ["노래 선물하기", "SpotifyControls를 통해 현재 재생 중인 곡과 가사를 공유하세요."],
+  sharing: ["이야기의 맥락 보여주기", "선택한 포켓 발췌문과 사진 설명을 대화창에 미리 보고 공유하세요."],
+  twitter: ["세상의 작은 소식들", "세상 곳곳의 빠른 게시물, 답글, 인용, 다양한 목소리를 만나보세요."],
+  discord: ["내 사람들을 찾아서", "나만의 서버, 채널, 그리고 커뮤니티와의 대화를 나눠보세요."],
+  instagram: ["공유되는 작은 순간들", "캐릭터들과 주변 사람들의 사진, 캡션, 댓글을 확인하세요."],
+  tumblr: ["오롯이 나만의 공간", "글, 태그, 예술, 리블로그 릴레이까지. 마음껏 표현해 보세요."],
+  messages: ["언제나 가까이", "1:1 메시지, 그룹 채팅, 음성 메시지를 주고받으세요."],
+  contacts: ["소중한 인연들", "인물들의 연락처와 상세 정보를 가까이 두고 확인하세요."],
+  camera: ["순간을 포착하다", "스토리 속 한 장면을 사진으로 남겨보세요."],
+  gallery: ["작은 추억들", "사진, 캐릭터 이미지, 배경화면을 모아보세요."],
+  notes: ["작은 메모 남기기", "비밀 일기나 이야기와 나눌 소중한 기억들을 적어두세요."],
+  weather: ["창밖의 세상", "이야기가 펼쳐지는 곳의 현재 날씨를 확인하세요."],
+  calendar: ["일정 계획하기", "스토리 속 시간, 초대장, 앞으로 일어날 일들을 확인하세요."],
+  trackers: ["변화를 지켜보다", "체력, 관계, 카운트다운, 나만의 맞춤 트래커를 확인하세요."],
+  settings: ["나답게 꾸미기", "테마, 배경화면, 연결, 포켓 환경설정을 조정하세요."]
 };
 var storeViewUpdates = new WeakMap;
 function updateAppStore(page, layout) {
@@ -43143,9 +43147,9 @@ function renderAppStore(host) {
   const searchIcon = el("span", "lp-store-search-icon");
   searchIcon.setAttribute("aria-hidden", "true");
   searchIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
-  searchLabel.append(el("span", "lp-sr-only", "Search Pocket apps"), searchIcon, search);
+  searchLabel.append(el("span", "lp-sr-only", "Pocket 앱 검색"), searchIcon, search);
   search.type = "search";
-  search.placeholder = "Search Pocket apps";
+  search.placeholder = "Pocket 앱 검색";
   search.value = ui.query || "";
   search.dataset.storeFocus = "search";
   search.disabled = Boolean(ui.pending);
@@ -43156,11 +43160,11 @@ function renderAppStore(host) {
   content.append(error);
   const filters = el("div", "lp-store-filters");
   filters.setAttribute("role", "group");
-  filters.setAttribute("aria-label", "Filter Pocket apps");
+  filters.setAttribute("aria-label", "Pocket 앱 필터");
   content.append(filters);
   const discovery = el("div", "lp-store-discovery");
   const intro = el("header", "lp-store-intro");
-  intro.append(el("span", "lp-store-eyebrow", "DISCOVER"), el("h2", "", "Made for your pocket."));
+  intro.append(el("span", "lp-store-eyebrow", "발견"), el("h2", "", "당신의 주머니를 위해 만들어졌어요."));
   discovery.append(intro);
   const rails = [];
   let scrollRestored = false;
@@ -43256,8 +43260,8 @@ function renderAppStore(host) {
     };
     return action;
   };
-  const spotlight = collection("Spotlight", "spotlight");
-  for (const [app, kicker, title] of [["camera", "MAKE A MEMORY", "Stories, in focus."], ["weather", "OUTSIDE YOUR WINDOW", "A world with weather."], ["trackers", "FOLLOW THE STORY", "Every little change."]]) {
+  const spotlight = collection("추천 앱", "spotlight");
+  for (const [app, kicker, title] of [["camera", "추억 만들기", "초점이 맞춰진 이야기."], ["weather", "창문 밖 세상", "날씨가 살아있는 세계."], ["trackers", "이야기 따라가기", "모든 작은 변화들."]]) {
     const card = el("article", "lp-store-feature"), art = storeBanner(app), headline = el("div", "lp-store-feature-headline");
     art.dataset.bannerApp = app;
     headline.append(el("span", "lp-store-eyebrow", kicker), el("h3", "", title));
@@ -43269,7 +43273,7 @@ function renderAppStore(host) {
     card.append(art, caption);
     spotlight.append(card);
   }
-  const everyday = collection("Everyday favorites", "everyday");
+  const everyday = collection("매일 쓰는 인기 앱", "everyday");
   for (const app of ["messages", "notes", "gallery"]) {
     const meta = LAUNCHER_APPS.find((meta) => meta.app === app);
     const tile = button("", "lp-store-tile"), art = el("span", `lp-store-app-icon lp-icon-${meta.icon}`);
@@ -43295,8 +43299,8 @@ function renderAppStore(host) {
     everyday.append(tile);
   }
   content.append(discovery);
-  const list = el("div", "lp-store-list"), empty = el("p", "lp-copy", "No matching apps.");
-  const catalogHeading = el("h2", "lp-store-catalog-title", "All Pocket apps");
+  const list = el("div", "lp-store-list"), empty = el("p", "lp-copy", "일치하는 앱이 없습니다.");
+  const catalogHeading = el("h2", "lp-store-catalog-title", "모든 Pocket 앱");
   const filterButtons = [];
   const entries = LAUNCHER_APPS.filter((meta) => meta.app !== "appstore").map((meta) => {
     const system = POCKET_SYSTEM_APPS.includes(meta.app);
@@ -43307,10 +43311,10 @@ function renderAppStore(host) {
     const actions = el("div", "lp-store-actions"), primary = primaryAction(meta.app);
     actions.append(primary);
     if (system)
-      actions.append(el("span", "lp-store-system", "System app"));
+      actions.append(el("span", "lp-store-system", "기본 시스템 앱"));
     else {
-      const remove = button("Remove", "lp-store-remove");
-      remove.setAttribute("aria-label", `Remove ${meta.label} from this phone`);
+      const remove = button("삭제", "lp-store-remove");
+      remove.setAttribute("aria-label", `이 휴대폰에서 ${meta.label} 삭제`);
       remove.disabled = Boolean(ui.pending);
       remove.onclick = () => {
         rememberScroll();
@@ -43339,9 +43343,9 @@ function renderAppStore(host) {
     empty.hidden = entries.some((entry) => !entry.card.hidden);
     discovery.hidden = Boolean(ui.query?.trim() || ui.filter && ui.filter !== "all");
     soon.hidden = discovery.hidden;
-    catalogHeading.textContent = ui.query?.trim() ? "Search results" : ui.filter === "installed" ? "On your phone" : ui.filter === "available" ? "Available apps" : "All Pocket apps";
+    catalogHeading.textContent = ui.query?.trim() ? "검색 결과" : ui.filter === "installed" ? "설치된 앱" : ui.filter === "available" ? "설치 가능한 앱" : "모든 Pocket 앱";
   };
-  for (const [value, name] of [["all", "All apps"], ["installed", "On your phone"], ["available", "Available"]]) {
+  for (const [value, name] of [["all", "모든 앱"], ["installed", "설치된 앱"], ["available", "설치 가능"]]) {
     const filter = button(name, "lp-store-filter");
     filter.dataset.storeFocus = `filter:${value}`;
     filter.disabled = Boolean(ui.pending);
@@ -43362,8 +43366,8 @@ function renderAppStore(host) {
   };
   content.append(catalogHeading, list, empty);
   const soon = el("section", "lp-store-soon");
-  soon.setAttribute("aria-label", "Socials for your pocket");
-  soon.append(storeBanner("social"), el("span", "lp-store-eyebrow", "A LITTLE MORE WORLD"), el("strong", "", "Socials are here."), el("p", "", "Your cast, your communities, and people you haven’t met yet."));
+  soon.setAttribute("aria-label", "주머니 속 소셜 미디어");
+  soon.append(storeBanner("social"), el("span", "lp-store-eyebrow", "조금 더 넓어진 세상"), el("strong", "", "소셜 앱이 찾아왔어요."), el("p", "", "나의 인물들, 커뮤니티, 그리고 아직 만나지 못한 사람들까지."));
   for (const app of ["twitter", "discord", "instagram", "tumblr"]) {
     const row = el("div", "lp-store-feature-caption"), art = el("span", `lp-store-app-icon lp-icon-${app}`), copy = el("div");
     art.append(launcherIcon(app));
@@ -43372,7 +43376,7 @@ function renderAppStore(host) {
     soon.append(row);
   }
   discovery.insertBefore(soon, everyday.parentElement);
-  const note = el("p", "lp-store-note", "Removing an app hides it from this phone. Your saved data and layout stay safe.");
+  const note = el("p", "lp-store-note", "앱을 삭제하면 이 폰 화면에서만 숨겨집니다. 저장된 데이터와 레이아웃은 안전하게 유지됩니다.");
   content.append(note);
   const update = (next) => {
     const top = page.scrollTop;
@@ -43674,11 +43678,11 @@ function socialIcon(name) {
 // src/frontend/apps/tumblr.ts
 function tumblrHub(selected, body, change) {
   const hub = el("section", "lp-tumblr-hub"), tabs = el("div", "lp-tumblr-hub-tabs");
-  hub.setAttribute("aria-label", "Tumblr activity and messages");
+  hub.setAttribute("aria-label", "Tumblr 활동 및 메시지");
   tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-label", "Tumblr inbox");
+  tabs.setAttribute("aria-label", "Tumblr 받은편지함");
   const controls = [];
-  for (const [value, label] of [["activity", "Activity"], ["messages", "Messages"]]) {
+  for (const [value, label] of [["activity", "활동"], ["messages", "메시지"]]) {
     const tab = button(label, "lp-tumblr-hub-pill"), panel = el("section", "lp-tumblr-hub-panel");
     tab.id = requestId("tumblr_tab");
     panel.id = requestId("tumblr_panel");
@@ -43713,8 +43717,8 @@ function tumblrHub(selected, body, change) {
 }
 function tumblrActivity(options) {
   const { posts, owner, followed } = options, list = el("section", "lp-tumblr-activity");
-  list.setAttribute("aria-label", "Tumblr activity");
-  list.append(el("h2", "", "All activity"));
+  list.setAttribute("aria-label", "Tumblr 활동");
+  list.append(el("h2", "", "전체 활동"));
   const byId = new Map(posts.map((post) => [post.id, post])), owned = (post) => Boolean(post && (post.authoredBy === owner || post.account.actorId === owner));
   const relatedToOwner = (post) => {
     let parent = byId.get(post.replyTo || post.reblogOf || "");
@@ -43745,34 +43749,34 @@ function tumblrActivity(options) {
   };
   for (const post of [...posts].reverse().slice(0, 200)) {
     if (!owned(post) && relatedToOwner(post))
-      add(post, post.account, post.reblogOf ? "Reblogged your post" : "Replied to your post", post.text || post.tags.map((tag) => "#" + tag).join(" "));
+      add(post, post.account, post.reblogOf ? "내 게시물을 리블로그했어요" : "내 게시물에 답글을 남겼어요", post.text || post.tags.map((tag) => "#" + tag).join(" "));
     else if (!owned(post) && !post.replyTo && followed.includes(post.account.id))
-      add(post, post.account, "Made a new post", post.text || post.title || post.photo || "");
+      add(post, post.account, "새 게시물을 올렸어요", post.text || post.title || post.photo || "");
     if (owned(post))
       for (const actorId of post.likedBy.filter((id) => id !== owner).slice(-20)) {
         const actor = posts.find((item) => item.account.id === actorId || item.account.actorId === actorId)?.account || options.resolveAccount?.(actorId);
         if (actor)
-          add(post, actor, "Liked your post", post.text || post.title || post.photo || "");
+          add(post, actor, "내 게시물을 좋아해요", post.text || post.title || post.photo || "");
       }
   }
   if (list.children.length === 1)
-    list.append(el("p", "lp-tumblr-view-empty", "Replies, reblogs, likes, and new posts from blogs you follow will appear here."));
+    list.append(el("p", "lp-tumblr-view-empty", "답글, 리블로그, 좋아요, 그리고 팔로우한 블로그의 새 게시물이 여기에 표시됩니다."));
   return list;
 }
 function tumblrSearch(options) {
   const { posts, ui } = options, screen = el("section", "lp-tumblr-explore"), hero = el("header", "lp-tumblr-explore-hero");
-  screen.setAttribute("aria-label", "Explore Tumblr");
-  hero.append(el("h2", "", "Explore"));
-  const form = el("form", "lp-tumblr-search-form"), label = el("label"), input = el("input"), submit = button("Search", "lp-tumblr-search-submit");
+  screen.setAttribute("aria-label", "Tumblr 둘러보기");
+  hero.append(el("h2", "", "둘러보기"));
+  const form = el("form", "lp-tumblr-search-form"), label = el("label"), input = el("input"), submit = button("검색", "lp-tumblr-search-submit");
   form.setAttribute("role", "search");
-  form.setAttribute("aria-label", "Search Tumblr posts");
+  form.setAttribute("aria-label", "Tumblr 게시물 검색");
   input.type = "search";
-  input.placeholder = "Search Tumblr";
+  input.placeholder = "Tumblr 검색";
   input.value = ui.tumblrSearch || "";
   input.maxLength = 180;
   input.autocomplete = "off";
   input.dataset.socialFocus = "Tumblr search";
-  label.append(el("span", "lp-social-visually-hidden", "Search Tumblr posts"), socialIcon("search"), input);
+  label.append(el("span", "lp-social-visually-hidden", "Tumblr 게시물 검색"), socialIcon("search"), input);
   submit.type = "submit";
   form.append(label, submit);
   hero.append(form);
@@ -43794,7 +43798,7 @@ function tumblrSearch(options) {
   const thumbnail = (post, context = "feed") => {
     const node = button("", "lp-tumblr-explore-tile");
     node.dataset.socialFocus = `Tumblr explore ${encodeURIComponent(context)} ${post.id}`;
-    node.setAttribute("aria-label", `Open post by ${post.account.handle}: ${(post.title || post.text || post.photo || "Photo post").slice(0, 70)}${context === "feed" ? "" : ` in #${context}`}`);
+    node.setAttribute("aria-label", `${post.account.handle}님의 게시물 열기: ${(post.title || post.text || post.photo || "사진 게시물").slice(0, 70)}${context === "feed" ? "" : ` (#${context})`}`);
     node.onclick = () => options.open(post, node.dataset.socialFocus);
     if (post.imageUrl) {
       const image = el("img");
@@ -43803,7 +43807,7 @@ function tumblrSearch(options) {
       image.loading = "lazy";
       node.append(image);
     } else
-      node.append(el("span", "lp-tumblr-tile-text", post.text.slice(0, 110) || post.photo?.slice(0, 110) || post.title || "A little post"));
+      node.append(el("span", "lp-tumblr-tile-text", post.text.slice(0, 110) || post.photo?.slice(0, 110) || post.title || "작은 게시물"));
     node.append(el("small", "", post.account.handle));
     return node;
   };
@@ -43818,13 +43822,13 @@ function tumblrSearch(options) {
           const parent = root(post);
           matching.set(parent.id, parent);
         }
-      results.append(el("h3", "lp-tumblr-search-heading", `${matching.size} ${matching.size === 1 ? "post" : "posts"} found`));
+      results.append(el("h3", "lp-tumblr-search-heading", `게시물 ${matching.size}개를 찾았어요`));
       for (const post of matching.values())
         results.append(options.renderPost(post));
       if (!matching.size)
-        results.append(el("p", "lp-tumblr-view-empty", "No posts match this search yet."));
+        results.append(el("p", "lp-tumblr-view-empty", "이 검색어와 일치하는 게시물이 아직 없어요."));
     } else {
-      results.append(el("h3", "lp-tumblr-search-heading", "Trending in your feed"));
+      results.append(el("h3", "lp-tumblr-search-heading", "내 피드의 인기 태그"));
       const tags = new Map;
       for (const post of [...posts].reverse())
         for (const tag of post.tags) {
@@ -43836,7 +43840,7 @@ function tumblrSearch(options) {
       for (const [index, [tag, entries]] of [...tags].sort((a, b) => b[1].length - a[1].length).slice(0, 8).entries()) {
         const section = el("section", "lp-tumblr-trending-tag"), choose = button("", "lp-tumblr-tag-link"), rail = el("div", "lp-tumblr-explore-rail");
         choose.append(el("span", "lp-tumblr-trend-number", String(index + 1)), el("strong", "", "#" + tag));
-        choose.setAttribute("aria-label", `Search #${tag}`);
+        choose.setAttribute("aria-label", `#${tag} 검색`);
         choose.onclick = () => {
           input.value = "#" + tag;
           update();
@@ -43854,7 +43858,7 @@ function tumblrSearch(options) {
           rail.append(thumbnail(post));
         results.append(rail);
         if (!posts.length)
-          results.append(el("p", "lp-tumblr-view-empty", "Your generated posts and tags will show up here."));
+          results.append(el("p", "lp-tumblr-view-empty", "생성된 게시물과 태그가 여기에 표시됩니다."));
       }
     }
   };
@@ -43914,9 +43918,9 @@ function sheet(anchor, title, body) {
   return handle;
 }
 function emojiChoices(choose) {
-  const body = el("div"), label = el("label", "lp-discord-search-label", "Find an emoji"), search = el("input", "lp-input"), grid = el("div", "lp-discord-emoji-grid");
+  const body = el("div"), label = el("label", "lp-discord-search-label", "이모지 찾기"), search = el("input", "lp-input"), grid = el("div", "lp-discord-emoji-grid");
   search.type = "search";
-  search.placeholder = "Search emoji";
+  search.placeholder = "이모지 검색";
   label.append(search);
   body.append(label, grid);
   const draw = () => {
@@ -43938,7 +43942,7 @@ function emojiPicker(anchor, choose) {
     handle?.dismiss();
     choose(emoji);
   });
-  handle = sheet(anchor, "Add a reaction", choices.body);
+  handle = sheet(anchor, "반응 추가", choices.body);
   choices.focus();
 }
 function gifMedia(gif) {
@@ -43947,17 +43951,17 @@ function gifMedia(gif) {
   image.alt = gif.description || "Tenor GIF";
   image.loading = "lazy";
   image.onerror = () => {
-    image.replaceWith(el("p", "", "This GIF is unavailable."));
+    image.replaceWith(el("p", "", "이 GIF를 사용할 수 없습니다."));
   };
   figure.append(image, el("figcaption", "", "GIF · Tenor"));
   return figure;
 }
 function gifSearchContent(searchGifs, choose) {
-  const body = el("div", "lp-gif-picker"), form = el("form"), label = el("label", "lp-discord-search-label", "Search Tenor GIFs"), input = el("input", "lp-input"), submit = button("Search", "lp-button"), status = el("p", "lp-copy"), grid = el("div", "lp-gif-results");
+  const body = el("div", "lp-gif-picker"), form = el("form"), label = el("label", "lp-discord-search-label", "Tenor GIF 검색"), input = el("input", "lp-input"), submit = button("검색", "lp-button"), status = el("p", "lp-copy"), grid = el("div", "lp-gif-results");
   input.type = "search";
   input.required = true;
   input.maxLength = 100;
-  input.placeholder = "A little reaction…";
+  input.placeholder = "반응 검색…";
   label.append(input);
   submit.type = "submit";
   status.setAttribute("role", "status");
@@ -43968,16 +43972,16 @@ function gifSearchContent(searchGifs, choose) {
     event.preventDefault();
     const current = ++revision;
     submit.disabled = true;
-    status.textContent = "Searching Tenor…";
+    status.textContent = "Tenor 검색 중…";
     grid.replaceChildren();
     try {
       const gifs = await searchGifs(input.value);
       if (!body.isConnected || current !== revision)
         return;
-      status.textContent = gifs.length ? "Choose a GIF to attach." : "No GIFs found. Try another search.";
+      status.textContent = gifs.length ? "첨부할 GIF를 선택하세요." : "검색 결과가 없습니다. 다른 검색어를 입력해 보세요.";
       for (const gif of gifs) {
         const pick = button("", "lp-gif-result");
-        pick.setAttribute("aria-label", `Attach ${gif.description} GIF`);
+        pick.setAttribute("aria-label", `${gif.description} GIF 첨부`);
         const image = el("img");
         image.src = gif.url;
         image.alt = "";
@@ -43988,7 +43992,7 @@ function gifSearchContent(searchGifs, choose) {
       }
     } catch (error) {
       if (body.isConnected && current === revision)
-        status.textContent = error instanceof Error ? error.message : "GIF search failed.";
+        status.textContent = error instanceof Error ? error.message : "GIF 검색에 실패했습니다.";
     } finally {
       if (body.isConnected && current === revision)
         submit.disabled = false;
@@ -44002,7 +44006,7 @@ function gifPicker(anchor, searchGifs, choose) {
     handle?.dismiss();
     choose(gif);
   });
-  handle = sheet(anchor, "GIFs from Tenor", search.body);
+  handle = sheet(anchor, "Tenor의 GIF", search.body);
   search.focus();
 }
 function discordExpressionPicker(anchor, searchGifs, chooseEmoji, chooseGif, options = {}) {
@@ -44019,7 +44023,7 @@ function discordExpressionPicker(anchor, searchGifs, chooseEmoji, chooseGif, opt
   }
   const body = el("section", "lp-discord-expression-picker lp-discord-expression-tray"), head = el("header", "lp-discord-tray-heading"), tabs = el("div", "lp-discord-expression-tabs"), id = requestId("discord_expressions");
   body.id = id;
-  body.setAttribute("aria-label", "Message expressions");
+  body.setAttribute("aria-label", "메시지 표현");
   anchor.setAttribute("aria-expanded", "true");
   anchor.setAttribute("aria-controls", id);
   anchor.removeAttribute("aria-haspopup");
@@ -44031,9 +44035,9 @@ function discordExpressionPicker(anchor, searchGifs, chooseEmoji, chooseGif, opt
       anchor.focus({ preventScroll: true });
   };
   tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-label", "Message expressions");
+  tabs.setAttribute("aria-label", "메시지 표현");
   const dismiss = button("×", "lp-discord-tray-close");
-  dismiss.setAttribute("aria-label", "Close message expressions");
+  dismiss.setAttribute("aria-label", "메시지 표현 닫기");
   dismiss.onclick = () => close();
   head.append(tabs, dismiss);
   const emoji = emojiChoices((value) => {
@@ -44048,14 +44052,14 @@ function discordExpressionPicker(anchor, searchGifs, chooseEmoji, chooseGif, opt
     options.chooseEmote?.(s);
   } }) : undefined;
   if (emotes && options.manage) {
-    const manage = button("Browse & manage packs", "lp-discord-manage-packs");
+    const manage = button("팩 둘러보기 및 관리", "lp-discord-manage-packs");
     manage.onclick = () => {
       close(false);
       options.manage?.();
     };
     emotes.root.append(manage);
   }
-  const choices = [{ name: "Emoji", content: emoji }, { name: "Emotes", content: emotes ? { body: emotes.root, focus: emotes.focus } : undefined }, { name: "GIFs", content: gifs }];
+  const choices = [{ name: "이모지", content: emoji }, { name: "이모트", content: emotes ? { body: emotes.root, focus: emotes.focus } : undefined }, { name: "GIF", content: gifs }];
   let active = 0;
   const controls = choices.map((choice, index) => {
     const control = button(choice.name);
@@ -44121,7 +44125,7 @@ function discordGradientEditor(anchor, colors, save, title = "Profile gradient")
   update();
   body.append(preview);
   for (const index of [0, 1]) {
-    const label = el("label", "", index === 0 ? "First color" : "Second color"), input = el("input");
+    const label = el("label", "", index === 0 ? "첫 번째 색상" : "두 번째 색상"), input = el("input");
     input.type = "color";
     input.value = values[index];
     input.oninput = () => {
@@ -44131,7 +44135,7 @@ function discordGradientEditor(anchor, colors, save, title = "Profile gradient")
     label.append(input);
     body.append(label);
   }
-  const submit = button("Save gradient", "lp-button");
+  const submit = button("그라데이션 저장", "lp-button");
   submit.type = "submit";
   body.append(submit);
   const handle = sheet(anchor, title, body);
@@ -44149,17 +44153,17 @@ function discordOwnProfile(profile, state, owner, account, world, request) {
   profile.replaceChildren(banner, body);
   const count = body.querySelector(".lp-social-profile-count");
   if (count)
-    count.textContent = "Your Discord profile";
+    count.textContent = "내 Discord 프로필";
   const name = body.querySelector(".lp-social-profile-identity strong");
   if (name)
     name.style.color = discordNameColor(state, account);
   const bio = body.querySelector(".lp-social-bio");
   if (bio) {
     const about = el("section", "lp-discord-about");
-    about.append(el("h3", "", "ABOUT ME"), bio);
+    about.append(el("h3", "", "내 소개"), bio);
     body.insertBefore(about, body.querySelector(".lp-social-edit-profile"));
   }
-  const gradient = button("Customize gradient", "lp-social-button lp-social-edit-profile");
+  const gradient = button("그라데이션 꾸미기", "lp-social-button lp-social-edit-profile");
   gradient.dataset.socialFocus = "Discord profile gradient";
   gradient.setAttribute("aria-haspopup", "dialog");
   gradient.onclick = () => discordGradientEditor(gradient, colors, (colors) => request({ action: "profile", app: "discord", gradient: colors }));
@@ -44170,12 +44174,12 @@ function discordMemberProfile(anchor, person, state, world, avatar) {
   body.style.setProperty("--profile-start", colors[0]);
   body.style.setProperty("--profile-end", colors[1]);
   name.style.color = discordNameColor(state, person);
-  identity.append(avatar(person.name, person.actorId, person.avatarUrl), name, el("p", "lp-copy", person.handle), el("h3", "", "ABOUT ME"), el("p", "lp-discord-member-bio", person.bio || "A person in your little corner of Discord."));
+  identity.append(avatar(person.name, person.actorId, person.avatarUrl), name, el("p", "lp-copy", person.handle), el("h3", "", "내 소개"), el("p", "lp-discord-member-bio", person.bio || "Discord 속 작은 공간의 인연입니다."));
   const shared = world.servers.filter((server) => server.participants?.some((member) => member.id === person.id));
   if (shared.length)
-    identity.append(el("h3", "", "SHARED SERVERS"), el("p", "lp-copy", shared.map((server) => server.name).join(" · ")));
+    identity.append(el("h3", "", "함께 참여 중인 서버"), el("p", "lp-copy", shared.map((server) => server.name).join(" · ")));
   body.append(banner, identity);
-  sheet(anchor, `${person.name}’s profile`, body);
+  sheet(anchor, `${person.name}님의 프로필`, body);
 }
 function discordMessage(host, post) {
   const { state, owner, world, avatar } = host, member = world.servers.flatMap((server) => server.participants || []).find((person) => person.id === post.account.id) || post.account;
@@ -44220,19 +44224,19 @@ function discordMessage(host, post) {
     };
     quick.append(more);
     body.append(quick);
-    const reply = button("↩  Reply", "lp-discord-context-action");
+    const reply = button("↩  답장", "lp-discord-context-action");
     reply.onclick = () => {
       handle?.dismiss();
       host.reply(post);
     };
-    const pin = button(post.pinned ? "Unpin message" : "Pin message", "lp-discord-context-action");
+    const pin = button(post.pinned ? "메시지 고정 해제" : "메시지 고정", "lp-discord-context-action");
     pin.disabled = Boolean(host.pending);
     pin.onclick = () => {
       handle?.dismiss();
       host.request({ action: "pin", app: "discord", postId: post.id, channelId: post.channelId });
     };
     body.append(reply, pin);
-    handle = sheet(menu, "Message actions", body);
+    handle = sheet(menu, "메시지 동작", body);
   };
   if (post.replyTo) {
     const original = host.posts.find((other) => other.id === post.replyTo);
@@ -44273,7 +44277,7 @@ function discordMessage(host, post) {
     main.append(reactions);
   }
   if (post.pinned)
-    main.append(el("span", "lp-discord-pinned-label", "Pinned"));
+    main.append(el("span", "lp-discord-pinned-label", "고정됨"));
   row.append(avatarButton, main);
   return row;
 }
@@ -44290,8 +44294,8 @@ function discordPins(anchor, posts, jump) {
     body.append(open);
   }
   if (!body.childElementCount)
-    body.append(el("p", "lp-copy", "Keep something worth coming back to. Pin a message from its ⋯ menu."));
-  handle = sheet(anchor, "Pinned messages", body);
+    body.append(el("p", "lp-copy", "다시 보고 싶은 메시지를 ⋯ 메뉴에서 고정해 보세요."));
+  handle = sheet(anchor, "고정된 메시지", body);
 }
 
 // src/frontend/apps/discord-people.ts
@@ -44300,21 +44304,21 @@ function discordServerPicture(options) {
   if (options.url) {
     const image = el("img");
     image.src = options.url;
-    image.alt = options.name + " server picture";
+    image.alt = options.name + " 서버 사진";
     preview.append(image);
   } else
     preview.append(socialIcon("camera"));
-  const copy = el("div"), change = button(options.url ? "Change picture" : "Upload picture", "lp-discord-soft-button");
-  change.setAttribute("aria-label", "Upload server picture for " + options.name);
+  const copy = el("div"), change = button(options.url ? "사진 변경" : "사진 업로드", "lp-discord-soft-button");
+  change.setAttribute("aria-label", "서버 사진 업로드: " + options.name);
   change.disabled = Boolean(options.ui.pending || options.ui.imageBusy);
   change.onclick = options.upload;
   copy.append(el("strong", "", options.name), change);
   if (options.ui.imageBusy) {
-    const progress = el("span", "lp-discord-picture-progress", options.ui.imageProgress || "Uploading picture…");
+    const progress = el("span", "lp-discord-picture-progress", options.ui.imageProgress || "사진 업로드 중…");
     progress.setAttribute("role", "status");
     copy.append(progress);
     if (options.cancel) {
-      const cancel = button("Cancel upload", "lp-discord-text-button");
+      const cancel = button("업로드 취소", "lp-discord-text-button");
       cancel.onclick = options.cancel;
       copy.append(cancel);
     }
@@ -44324,15 +44328,15 @@ function discordServerPicture(options) {
 }
 function discordPeople(options) {
   const { server, ui, contacts, bank, casts } = options, page = el("section", "lp-discord-people lp-discord-member-manager");
-  page.setAttribute("aria-label", "People in " + server.name);
+  page.setAttribute("aria-label", "참여자: " + server.name);
   page.append(discordServerPicture({ name: server.name, url: server.imageUrl, ui, upload: () => options.upload?.(), cancel: options.cancelUpload }));
   const tabs = el("div", "lp-discord-member-tabs");
   tabs.setAttribute("role", "group");
-  tabs.setAttribute("aria-label", "Server people views");
+  tabs.setAttribute("aria-label", "서버 참여자 보기");
   const selected = ui.peopleViews?.[server.id] || "members";
-  for (const [view, label] of [["members", "Members"], ["add", "Add people"]]) {
+  for (const [view, label] of [["members", "멤버"], ["add", "사람 추가"]]) {
     const control = button(label + (view === "members" ? " · " + (server.participants?.length || 0) : ""), "lp-discord-member-tab");
-    control.setAttribute("aria-label", label + " in " + server.name);
+    control.setAttribute("aria-label", server.name + " " + label);
     control.setAttribute("aria-pressed", String(view === selected));
     control.dataset.socialFocus = view + ":" + server.id;
     control.onclick = () => {
@@ -44371,13 +44375,13 @@ function discordPeople(options) {
   };
   if (selected === "members") {
     const heading = el("div", "lp-discord-members-heading");
-    heading.append(el("h2", "", "Server members"));
-    const generate = action("Generate people", "Generate people for " + server.name, () => options.generate?.());
+    heading.append(el("h2", "", "서버 멤버"));
+    const generate = action("사람 생성", server.name + " 사람 생성", () => options.generate?.());
     generate.disabled ||= !options.generate;
     heading.append(generate);
     body.append(heading);
     const list = el("ul", "lp-discord-people-list");
-    list.setAttribute("aria-label", server.name + " members");
+    list.setAttribute("aria-label", server.name + " 멤버");
     for (const person of server.participants || []) {
       const item = el("li"), member = disclosure("member:" + person.id, person.name, 0);
       member.group.className = "lp-discord-member-card";
@@ -44386,47 +44390,47 @@ function discordPeople(options) {
       const chevron = el("span", "lp-discord-member-chevron", "›");
       chevron.setAttribute("aria-hidden", "true");
       summary.replaceChildren(options.avatar(person.name, person.actorId, person.avatarUrl), copy, chevron);
-      member.inner.append(el("p", "", person.bio || "No bio yet."));
+      member.inner.append(el("p", "", person.bio || "아직 소개가 없습니다."));
       item.append(member.group);
       list.append(item);
     }
     body.append(list);
     if (!server.participants?.length)
-      body.append(el("p", "lp-discord-member-empty", "A quiet server, for now. Add a cast, invite someone, or generate a few new faces."));
+      body.append(el("p", "lp-discord-member-empty", "아직은 조용한 서버예요. 캐스트를 추가하거나, 누군가를 초대하거나, 새로운 얼굴을 몇 명 생성해 보세요."));
     return page;
   }
-  body.append(el("h2", "", "Bring your people"), el("p", "lp-discord-picker-hint", "Add a whole cast in one click, or choose individual people."));
-  const castSection = disclosure("casts", "Portable casts", casts.length, true);
+  body.append(el("h2", "", "사람 불러오기"), el("p", "lp-discord-picker-hint", "클릭 한 번으로 캐스트 전체를 추가하거나, 개별 인물을 고를 수 있어요."));
+  const castSection = disclosure("casts", "휴대용 캐스트", casts.length, true);
   for (const cast of casts) {
     const entries = bank.filter((entry) => cast.memberIds.includes(entry.id)), added = entries.filter((entry) => server.participants?.some((person) => person.bankId === entry.id)).length;
     const card = el("div", "lp-discord-cast-card"), preview = el("div", "lp-discord-cast-avatars"), copy = el("div", "lp-discord-cast-copy");
     for (const entry of entries.slice(0, 3))
       preview.append(options.avatar(entry.name, undefined, entry.avatarUrl));
-    copy.append(el("strong", "", cast.name), el("small", "", entries.length + " people" + (added ? " · " + added + " already here" : "")));
-    const add = action(added === entries.length ? "Added" : "Add cast", "Add " + cast.name + " cast to " + server.name, () => options.request({ action: "participant", app: "discord", serverId: server.id, castId: cast.id }), !entries.length || added === entries.length);
+    copy.append(el("strong", "", cast.name), el("small", "", entries.length + "명" + (added ? " · " + added + "명은 이미 있음" : "")));
+    const add = action(added === entries.length ? "추가됨" : "캐스트 추가", cast.name + " 캐스트를 " + server.name + "에 추가", () => options.request({ action: "participant", app: "discord", serverId: server.id, castId: cast.id }), !entries.length || added === entries.length);
     card.append(preview, copy, add);
     castSection.inner.append(card);
   }
   if (!casts.length)
-    castSection.inner.append(el("p", "lp-discord-picker-hint", "Your saved portable casts will appear here."));
+    castSection.inner.append(el("p", "lp-discord-picker-hint", "저장한 휴대용 캐스트가 여기에 표시됩니다."));
   body.append(castSection.group);
   const picker = (label, key, entries, bankSource) => {
     const section = disclosure(key, label, entries.length);
     for (const entry of entries) {
       const added = Boolean(server.participants?.some((person) => bankSource ? person.bankId === entry.id : person.actorId === entry.id)), row = el("div", "lp-discord-picker-row"), copy = el("span", "lp-discord-member-copy");
-      copy.append(el("strong", "", entry.name), el("small", "", entry.role || "Pocket contact"));
-      const name = bankSource ? `Add ${entry.name} to ${server.name}` : `Add ${entry.name} from Characters to ${server.name}`;
-      row.append(options.avatar(entry.name, entry.actorId, entry.avatarUrl), copy, action(added ? "Added" : "Add", name, () => options.request({ action: "participant", app: "discord", serverId: server.id, ...bankSource ? { bankEntryId: entry.id } : { accountId: entry.id } }), added));
+      copy.append(el("strong", "", entry.name), el("small", "", entry.role || "Pocket 연락처"));
+      const name = bankSource ? `${entry.name}님을 ${server.name}에 추가` : `캐릭터 목록의 ${entry.name}님을 ${server.name}에 추가`;
+      row.append(options.avatar(entry.name, entry.actorId, entry.avatarUrl), copy, action(added ? "추가됨" : "추가", name, () => options.request({ action: "participant", app: "discord", serverId: server.id, ...bankSource ? { bankEntryId: entry.id } : { accountId: entry.id } }), added));
       section.inner.append(row);
     }
     return section.group;
   };
-  body.append(picker("Characters", "characters", contacts.map((contact) => ({ ...contact, actorId: contact.id })), false), picker("NPC Bank", "bank", bank, true));
-  const manual = disclosure("manual", "Create a person", 0), form = el("form", "lp-discord-person-form");
-  form.setAttribute("aria-label", "Add person to " + server.name);
+  body.append(picker("캐릭터", "characters", contacts.map((contact) => ({ ...contact, actorId: contact.id })), false), picker("NPC 뱅크", "bank", bank, true));
+  const manual = disclosure("manual", "사람 만들기", 0), form = el("form", "lp-discord-person-form");
+  form.setAttribute("aria-label", "사람 추가: " + server.name);
   ui.personDrafts ||= {};
   const draft = ui.personDrafts[server.id] ||= { name: "", bio: "" };
-  for (const [key, label] of [["name", "Person name"], ["bio", "Person bio"]]) {
+  for (const [key, label] of [["name", "이름"], ["bio", "소개"]]) {
     const field = el("label", "lp-social-field"), input = key === "name" ? el("input", "lp-input") : el("textarea", "lp-input");
     input.value = draft[key];
     input.maxLength = key === "name" ? 100 : 280;
@@ -44439,7 +44443,7 @@ function discordPeople(options) {
     field.append(el("span", "", label), input);
     form.append(field);
   }
-  const add = action("Add person", "Add person", () => {});
+  const add = action("사람 추가", "사람 추가", () => {});
   add.type = "submit";
   form.append(add);
   form.onsubmit = (event) => {
@@ -44726,7 +44730,7 @@ function renderSocial(host) {
     identity.append(socialIcon("bird"));
     identity.setAttribute("aria-label", "Twitter");
   }
-  const refresh = actionButton("Refresh feed now", `Refresh ${SOCIAL_NAMES[app]}`, () => {
+  const refresh = actionButton("피드 지금 새로고침", `${SOCIAL_NAMES[app]} 새로고침`, () => {
     ui.settingsOpen = false;
     host.request({ action: "refresh", app, channelId: ui.channelId });
   }, "lp-social-button lp-social-settings-refresh");
@@ -44741,8 +44745,8 @@ function renderSocial(host) {
   });
   gear.setAttribute("aria-expanded", String(Boolean(ui.settingsOpen)));
   gear.setAttribute("aria-controls", settings.id);
-  const quickRefresh = iconAction("refresh", `Refresh ${SOCIAL_NAMES[app]}`, () => host.request({ action: "refresh", app, channelId: ui.channelId }), "lp-social-quick-refresh");
-  quickRefresh.title = "Refresh feed";
+  const quickRefresh = iconAction("refresh", `${SOCIAL_NAMES[app]} 새로고침`, () => host.request({ action: "refresh", app, channelId: ui.channelId }), "lp-social-quick-refresh");
+  quickRefresh.title = "피드 새로고침";
   quickRefresh.hidden = Boolean(ui.dmOpen || ui.serverOpen || ui.peopleOpen || ui.settingsOpen);
   refresh.setAttribute("aria-label", "Refresh feed now");
   refresh.dataset.socialFocus = "Refresh feed now";
@@ -44797,11 +44801,11 @@ function renderSocial(host) {
     toolbar.append(actions);
     content.append(toolbar);
   }
-  const operation = el("div", "lp-social-operation"), status = el("p", "lp-social-status", ui.status || (ui.refreshing ? "Finding new posts in your world…" : ""));
+  const operation = el("div", "lp-social-operation"), status = el("p", "lp-social-status", ui.status || (ui.refreshing ? "세상에서 새로운 게시물을 찾는 중…" : ""));
   status.setAttribute("role", "status");
   operation.hidden = (app === "instagram" || app === "tumblr") && Boolean(ui.dmOpen && !ui.settingsOpen && !ui.refreshing) || app === "tumblr" && Boolean(ui.tumblrView || ui.ownOnly) && !ui.refreshing;
-  const stop = button("Stop", "lp-social-button lp-social-stop");
-  stop.setAttribute("aria-label", `Stop refreshing ${SOCIAL_NAMES[app]}`);
+  const stop = button("중지", "lp-social-button lp-social-stop");
+  stop.setAttribute("aria-label", `${SOCIAL_NAMES[app]} 새로고침 중지`);
   stop.onclick = host.cancel;
   stop.hidden = !ui.refreshing;
   operation.append(status, stop);
@@ -44811,15 +44815,15 @@ function renderSocial(host) {
     error.setAttribute("role", "alert");
     content.append(error);
   }
-  settings.append(el("h2", "", `${SOCIAL_NAMES[app]} settings`), refresh, el("p", "lp-copy", "Choose when your feed updates. Each app keeps its own schedule."));
+  settings.append(el("h2", "", `${SOCIAL_NAMES[app]} 설정`), refresh, el("p", "lp-copy", "피드가 업데이트되는 시점을 선택하세요. 앱마다 일정이 따로 유지됩니다."));
   const savedSettings = socialAppSettings(world, owner, app);
-  const scheduleSection = sectionBlock("Feed updates", "Choose when new posts arrive.");
-  const generationSection = sectionBlock("Generation", "Photos and guest authors");
-  const peopleSection = sectionBlock(app === "discord" ? "Server participants" : "People", app === "discord" ? "Each server keeps its own participant bank." : "Friends, characters, and portable casts");
+  const scheduleSection = sectionBlock("피드 업데이트", "새 게시물이 도착하는 시점을 선택하세요.");
+  const generationSection = sectionBlock("생성", "사진 및 게스트 작성자");
+  const peopleSection = sectionBlock(app === "discord" ? "서버 참여자" : "인물", app === "discord" ? "서버마다 고유한 참여자 목록이 유지됩니다." : "친구, 캐릭터 및 휴대용 캐스트");
   settings.append(scheduleSection.section, generationSection.section, peopleSection.section);
   const modeField = el("label", "lp-field lp-social-field lp-social-setting-field"), mode = el("select", "lp-select");
   modeField.append(el("span", "", "Feed refresh"), mode);
-  for (const [value, label] of [["manual", "Manual"], ["turn", "After each turn"], ["timer", "Automatic"]]) {
+  for (const [value, label] of [["manual", "수동"], ["turn", "매 턴마다"], ["timer", "자동"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = savedSettings.refreshMode === value;
@@ -44881,10 +44885,10 @@ function renderSocial(host) {
     };
     appearance.body.append(label);
     if (world.preferences?.[owner]?.discordTheme === "gradient") {
-      const customize = actionButton("Edit theme gradient", "Edit Discord theme gradient", () => discordGradientEditor(customize, world.preferences?.[owner]?.discordGradient || ["#302659", "#171d37"], (colors) => {
+      const customize = actionButton("테마 그라데이션 수정", "Discord 테마 그라데이션 수정", () => discordGradientEditor(customize, world.preferences?.[owner]?.discordGradient || ["#302659", "#171d37"], (colors) => {
         ui.settingsFocus = "Edit Discord theme gradient";
         host.request({ action: "preferences", app, discordTheme: "gradient", gradient: colors });
-      }, "Discord theme gradient"));
+      }, "Discord 테마 그라데이션"));
       appearance.body.append(customize);
     }
     settings.insertBefore(appearance.section, scheduleSection.section);
@@ -44928,7 +44932,7 @@ function renderSocial(host) {
   }
   const bank = friendGroup("bank", "NPC Bank", host.npcBank?.length || 0, (host.npcBank?.length || 0) <= 6);
   if (!host.npcBank?.length)
-    bank.append(el("p", "lp-copy", "Save people in NPC Bank to invite them into this app."));
+    bank.append(el("p", "lp-copy", "이 앱에 초대하려면 먼저 NPC 뱅크에 인물을 저장하세요."));
   for (const entry of host.npcBank || []) {
     const field = el("label", "lp-social-friend-row"), input = el("input");
     input.type = "checkbox";
@@ -47110,9 +47114,9 @@ class PocketController {
     modal.root.classList.add("lp-media-viewer", "pocket-freeform-confirm");
     const content = el("div", "lp-settings-section");
     content.append(el("p", "lp-copy", `Delete “${session.name}” and its Freeform phone history? This cannot be undone. Roleplay chats copied from it and shared Persona styling will remain available.`));
-    const keep = button("Keep session", "lp-button");
+    const keep = button("세션 유지", "lp-button");
     keep.onclick = () => modal.dismiss();
-    const remove = button("Delete session", "lp-button");
+    const remove = button("세션 삭제", "lp-button");
     remove.onclick = () => {
       this.sessionManageError = "";
       this.sessionManageRequest = this.send("lumiphone:freeform_delete", { sessionId });
@@ -47177,7 +47181,7 @@ class PocketController {
       suppress.addEventListener("change", () => this.updatePreferences({ ...this.preferences, suppressRoleplayTools: suppress.checked }));
       isolate.append(suppress, el("span", "", "Suppress Pocket tools in roleplay"));
       lock.append(isolate, el("p", "lp-copy", "Keeps Freeform phone actions available while disabling Pocket tools and automatic phone context in roleplay chats. Applies across roleplay chats until unchecked."));
-      const manage = button("Manage sessions", "pocket-portal-text-action");
+      const manage = button("세션 관리", "pocket-portal-text-action");
       manage.onclick = () => this.navigatePortal("sessions");
       lock.append(manage);
       this.drawer.root.append(renderPocketPortal("freeform", (view) => this.navigatePortal(view), lock));
@@ -47254,7 +47258,7 @@ class PocketController {
         };
         portraits.append(choice);
       }
-      const cancel = button("Cancel portrait selection", "lumiphone-device-access");
+      const cancel = button("초상화 선택 취소", "lumiphone-device-access");
       cancel.onclick = () => {
         this.portraitChoices = [];
         this.renderDrawerLanding();
@@ -47280,10 +47284,10 @@ class PocketController {
         actions.append(status);
       }
     }
-    const permission = button("Manage access", "lumiphone-device-access");
+    const permission = button("접근 권한 관리", "lumiphone-device-access");
     permission.addEventListener("click", () => this.requestPermissions());
     actions.append(permission);
-    const restore = button("Show launcher", "lumiphone-device-access");
+    const restore = button("홈 화면 보기", "lumiphone-device-access");
     restore.addEventListener("click", async () => {
       await this.ensureWidget();
       this.widget?.setVisible(true);
@@ -47292,7 +47296,7 @@ class PocketController {
     });
     actions.append(restore);
     if (this.state && !this.state.setup.initialized) {
-      const resume = button("Set up Pocket", "lumiphone-device-access");
+      const resume = button("Pocket 설정하기", "lumiphone-device-access");
       resume.addEventListener("click", () => this.showFirstChatSetup(true));
       actions.append(resume);
     }
@@ -50082,7 +50086,7 @@ class PocketController {
       prompt.setAttribute("aria-label", "Set up Pocket");
       prompt.append(el("strong", "", "Make this phone yours"), el("p", "", "Ready when you are. Connect a model and choose how Pocket joins your story."));
       const actions = el("div", "lp-row");
-      const run = button("Run setup", "lp-button");
+      const run = button("설정 실행", "lp-button");
       run.addEventListener("click", () => this.showFirstChatSetup(true));
       const skip = button("Skip", "lp-button lp-button-quiet");
       skip.addEventListener("click", () => {
@@ -50706,7 +50710,7 @@ class PocketController {
     content.append(modes);
     let scope = "conversation";
     const messageInputs = [];
-    const attach = button("Attach to next RP turn", "lp-button lp-button-primary"), selection = el("fieldset", "lp-reference-selection"), choices = el("div", "lp-reference-message-list lp-clipping-list"), count = el("span", "lp-selection-count"), clear = button("Clear selection", "lp-share-clear"), summary = el("p", "lp-copy");
+    const attach = button("다음 RP 턴에 첨부", "lp-button lp-button-primary"), selection = el("fieldset", "lp-reference-selection"), choices = el("div", "lp-reference-message-list lp-clipping-list"), count = el("span", "lp-selection-count"), clear = button("선택 해제", "lp-share-clear"), summary = el("p", "lp-copy");
     selection.append(el("legend", "", "Choose messages"));
     const toolbar = el("div", "lp-clipping-toolbar");
     toolbar.append(count, clear);
@@ -50811,7 +50815,7 @@ ${body}`;
 ` + "─".repeat(48) + `
 
 `);
-    const copy = button("Copy full prompt", "lp-button lp-button-quiet");
+    const copy = button("전체 프롬프트 복사", "lp-button lp-button-quiet");
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(fullPrompt);
@@ -51191,7 +51195,7 @@ ${body}`;
       actions.append(use);
     }
     if (this.pendingNativeSticker) {
-      const pending = this.pendingNativeSticker, use = button("Review sticker", "lp-button");
+      const pending = this.pendingNativeSticker, use = button("스티커 검토", "lp-button");
       use.onclick = () => {
         this.pendingNativeSticker = null;
         modal.dismiss();
@@ -51220,7 +51224,7 @@ ${body}`;
     }
     const chatPhoto = this.chatPhotoSelection;
     if (chatPhoto && this.activeContext().chatId === chatPhoto.context.chatId && this.activeContext().characterId === chatPhoto.context.characterId) {
-      const use = button("Send photo to conversation", "lp-button");
+      const use = button("대화창에 사진 전송", "lp-button");
       use.onclick = () => {
         use.disabled = true;
         const id = requestId("chat_photo");
@@ -51283,9 +51287,9 @@ ${body}`;
       use.onclick = () => this.runGalleryAction(use, "Saving…", "lumiphone:gallery_set_wallpaper", { imageId: item.id, ...selection }, { feedback, complete: () => finish(selection) });
       actions.append(use);
     }
-    const open = button("Open image", "lp-button");
+    const open = button("이미지 열기", "lp-button");
     open.onclick = () => window.open(item.fullUrl || item.url, "_blank", "noopener,noreferrer");
-    const attach = button("Add to current RP chat", "lp-button");
+    const attach = button("현재 RP 채팅에 추가", "lp-button");
     attach.disabled = !this.caps?.sceneSync;
     attach.onclick = () => this.runGalleryAction(attach, "Adding…", "lumiphone:gallery_add_to_chat", { imageId: item.id, imageUrl: item.fullUrl || item.url, filename: item.filename }, { feedback });
     const useAs = button("Use as…", "lp-button");
@@ -51303,7 +51307,7 @@ ${body}`;
       contact.append(new Option("Choose a contact…", ""));
       for (const entry of this.state?.contacts || [])
         contact.append(new Option(entry.name, entry.id));
-      const save = button("Set contact photo", "lp-button lp-button-quiet");
+      const save = button("연락처 사진으로 설정", "lp-button lp-button-quiet");
       save.disabled = true;
       contact.onchange = () => {
         save.disabled = !contact.value;
@@ -51317,11 +51321,11 @@ ${body}`;
     };
     actions.append(useAs, attach, open);
     if (item.canDelete) {
-      const remove = button("Delete photo", "lp-button lp-button-quiet");
+      const remove = button("사진 삭제", "lp-button lp-button-quiet");
       remove.onclick = () => {
         const confirmation = el("div", "lp-camera-sheet-fields");
         confirmation.append(el("p", "lp-copy", "Permanently delete this Pocket photo? Chats, avatars and wallpapers using it may lose their image."));
-        const keep = button("Keep photo", "lp-button"), confirm = button("Permanently delete", "lp-button lp-button-danger"), result = el("p", "lp-wallpaper-result");
+        const keep = button("사진 유지", "lp-button"), confirm = button("영구 삭제", "lp-button lp-button-danger"), result = el("p", "lp-wallpaper-result");
         result.setAttribute("role", "status");
         const sheet = showPocketSheet(remove, "Delete photo?", confirmation);
         keep.onclick = () => sheet?.dismiss();
@@ -51447,7 +51451,7 @@ ${body}`;
       viewfinder.appendChild(placeholder);
     }
     const prompt = el("textarea", "lp-textarea");
-    prompt.placeholder = "Describe the photo or moment…";
+    prompt.placeholder = "사진이나 순간을 묘사하세요…";
     prompt.rows = 2;
     prompt.maxLength = 12000;
     prompt.value = this.cameraDraft.scene;
@@ -51534,7 +51538,7 @@ ${body}`;
     const progress = el("div", "lp-camera-progress", this.cameraProgress || (!this.caps?.imageGen ? "Grant Image Generation permission in Settings" : ""));
     progress.setAttribute("role", "status");
     progress.setAttribute("aria-live", "polite");
-    const optionsDrawer = button("Camera options", "lp-camera-options-chip");
+    const optionsDrawer = button("카메라 옵션", "lp-camera-options-chip");
     const optionFields = el("div", "lp-camera-sheet-fields");
     const modelRow = el("div", "lp-field");
     modelRow.append(el("div", "lp-label", "Checkpoint override"), model);
@@ -51592,7 +51596,7 @@ ${body}`;
         });
         framing.append(fieldBlock(label, slider));
       }
-      const frame = button("Avatar framing", "lp-camera-options-chip");
+      const frame = button("아바타 구도 설정", "lp-camera-options-chip");
       const frameFields = el("div", "lp-camera-sheet-fields");
       frameFields.append(crop, framing);
       frame.addEventListener("click", () => showPocketSheet(frame, "Avatar framing", frameFields));
@@ -51694,10 +51698,10 @@ ${body}`;
   renderNoteEditor(note) {
     const { page, content } = this.page(note ? "Edit Note" : "New Note", note?.mood || "Character journal", { label: "Save", callback: () => save() });
     const title = el("input", "lp-input");
-    title.placeholder = "Title";
+    title.placeholder = "제목";
     title.value = note?.title || "";
     const mood = el("input", "lp-input");
-    mood.placeholder = "Mood or tag";
+    mood.placeholder = "기분 또는 태그";
     mood.value = note?.mood || "";
     const body = el("textarea", "lp-textarea");
     content.classList.add("lp-note-editor");
@@ -51706,7 +51710,7 @@ ${body}`;
     title.setAttribute("aria-label", "Title");
     mood.setAttribute("aria-label", "Mood or tag");
     body.setAttribute("aria-label", "Journal entry");
-    body.placeholder = "Write a memory, thought, or journal entry…";
+    body.placeholder = "기억, 생각, 또는 일기를 적어보세요…";
     body.value = note?.body || "";
     const pinRow = el("label", "lp-row-between lp-card");
     pinRow.append(el("span", "lp-title", "Pin for model memory"));
@@ -51720,7 +51724,7 @@ ${body}`;
     };
     content.append(title, mood, body, pinRow);
     if (note) {
-      const remove = button("Delete note", "lp-button lp-button-danger");
+      const remove = button("메모 삭제", "lp-button lp-button-danger");
       remove.addEventListener("click", () => {
         this.send("lumiphone:delete", { kind: "note", id: note.id });
         this.back();
@@ -51778,7 +51782,7 @@ ${body}`;
     const low = this.field("Low", String(weather.low), "number");
     fields.append(location.label, condition.label, temperature.label, unitLabel, high.label, low.label);
     const details = el("textarea", "lp-textarea");
-    details.placeholder = "Atmosphere and roleplay weather details…";
+    details.placeholder = "분위기 및 롤플레이 날씨 정보…";
     details.value = weather.details;
     if (editing)
       content.append(hero, fields, fieldBlock("Atmosphere", details));
@@ -51884,7 +51888,7 @@ ${body}`;
     whenKind.addEventListener("change", syncTimingPrecision);
     syncTimingPrecision();
     const description = el("textarea", "lp-textarea");
-    description.placeholder = "What happens?";
+    description.placeholder = "어떤 일이 일어나나요?";
     description.value = suggestion?.description || event?.description || "";
     const manualConversation = this.state.conversations.find((c) => c.id === this.manualEventConversationId);
     const manualNames = manualConversation ? [this.state.pocketPersona.displayName, ...conversationActorIds(manualConversation).map((id) => resolvePocketActor(this.state, id)?.name || "")].filter(Boolean) : [];
@@ -51923,7 +51927,7 @@ ${body}`;
     completeRow.append(el("span", "lp-title", "Completed"), completed);
     content.append(title.label, lane.label, whenKindLabel, whenText.label, exactTiming, description, participants, completeRow);
     if (event?.source) {
-      const source = button("Open source conversation", "lp-button lp-button-quiet");
+      const source = button("출처 대화 열기", "lp-button lp-button-quiet");
       source.addEventListener("click", () => this.openPocket({ app: "messages", conversationId: event.source.conversationId, messageId: event.source.messageId }));
       content.appendChild(source);
     }
@@ -51949,7 +51953,7 @@ ${body}`;
       this.back();
     };
     if (event) {
-      const remove = button("Delete event", "lp-button lp-button-danger");
+      const remove = button("이벤트 삭제", "lp-button lp-button-danger");
       remove.addEventListener("click", () => {
         this.send("lumiphone:delete", { kind: "event", id: event.id });
         this.back();
@@ -52069,7 +52073,7 @@ ${body}`;
     unit.value = "60";
     const status = el("p", "lp-copy");
     status.setAttribute("role", "status");
-    const apply = button("Apply timeskip", "lp-button");
+    const apply = button("시간 건너뛰기 적용", "lp-button");
     apply.type = "submit";
     form.append(fieldBlock("Elapsed time", amount), fieldBlock("Time unit", unit), status, apply);
     form.onsubmit = (event) => {
@@ -52159,9 +52163,9 @@ ${body}`;
     prompt.rows = 2;
     caption.value = this.messageDrafts.get(conversationId) || "";
     caption.maxLength = 8000;
-    caption.placeholder = "Add a message with your photo";
+    caption.placeholder = "사진과 함께 보낼 메시지 추가";
     prompt.maxLength = 4000;
-    prompt.placeholder = "What should the photo show?";
+    prompt.placeholder = "사진에 어떤 장면이 담겨야 하나요?";
     const sources = el("div", "lp-attachment-sources"), gallery = button("", "lp-attachment-action"), upload = button("", "lp-attachment-action");
     gallery.append(art('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>'), el("span", "", "Gallery"));
     upload.append(art('<path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>'), el("span", "", "Upload photo"));
@@ -52364,7 +52368,7 @@ ${body}`;
     radius.value = String(conversation.appearance?.radius ?? this.preferences.bubbleRadius);
     padding.value = String(conversation.appearance?.padding ?? this.preferences.bubblePadding);
     content.append(fieldBlock("Bubble corner radius", radius), fieldBlock("Bubble vertical padding", padding));
-    const save = button("Save chat theme", "lp-button");
+    const save = button("채팅 테마 저장", "lp-button");
     save.onclick = () => {
       if (this.activeContext().chatId !== context.chatId || this.activeContext().characterId !== context.characterId) {
         modal.dismiss();
@@ -52746,7 +52750,7 @@ ${body}`;
       progress.append(el("span", "lp-indeterminate"), label);
       world.appendChild(progress);
     }
-    const start = button("Start Pocket", "lp-button");
+    const start = button("Pocket 시작하기", "lp-button");
     start.disabled = !llmReady || !personaReady;
     start.title = !llmReady ? "Pocket needs a working LLM first." : !personaReady ? "Choose the phone owner first." : "";
     start.addEventListener("click", () => {
@@ -52754,7 +52758,7 @@ ${body}`;
       start.textContent = "Starting…";
       this.send("lumiphone:finish_setup", { authorship: mode.value });
     });
-    const later = button("Not now", "lp-button lp-button-quiet");
+    const later = button("나중에", "lp-button lp-button-quiet");
     later.addEventListener("click", () => {
       this.send("lumiphone:dismiss_setup");
       this.setupModalDismiss?.();
@@ -52791,22 +52795,22 @@ ${body}`;
       source.appendChild(option);
     }
     const name = el("input", "lp-input");
-    name.placeholder = "Display name";
+    name.placeholder = "표시 이름";
     name.value = profile.displayName;
     const pronouns = el("input", "lp-input");
-    pronouns.placeholder = "Pronouns";
+    pronouns.placeholder = "대명사";
     pronouns.value = profile.pronouns;
     const role = el("input", "lp-input");
-    role.placeholder = "Role";
+    role.placeholder = "역할";
     role.value = profile.role;
     const personality = el("textarea", "lp-textarea");
-    personality.placeholder = "Personality — stable traits that shape conversation";
+    personality.placeholder = "성격 — 대화의 성격을 형성하는 고정된 특징";
     personality.value = phoneProfile.personality;
     const appearance = el("textarea", "lp-textarea");
-    appearance.placeholder = "Minimal appearance — only a few recognizable details";
+    appearance.placeholder = "외모 요약 — 한눈에 알아볼 수 있는 특징 몇 가지";
     appearance.value = phoneProfile.appearance;
     const textingStyle = el("textarea", "lp-textarea");
-    textingStyle.placeholder = "Texting quirks — lowercase, punctuation, slang/register, emoji/kaomoji habits, fragmentation…";
+    textingStyle.placeholder = "문자 습관 — 소문자, 문장부호, 은어/어조, 이모지 습관, 문장 끊어쓰기 등";
     textingStyle.value = phoneProfile.textingStyle;
     const coreFields = [name, pronouns, role];
     const syncSource = () => {
@@ -52854,7 +52858,7 @@ ${body}`;
       progress.append(el("span", "lp-indeterminate"), label);
       body.appendChild(progress);
     });
-    const save = button("Save phone profile", "lp-button");
+    const save = button("휴대폰 프로필 저장", "lp-button");
     save.addEventListener("click", () => {
       save.disabled = true;
       save.textContent = "Saving…";

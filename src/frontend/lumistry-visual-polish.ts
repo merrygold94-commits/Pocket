@@ -67,7 +67,7 @@ export function polishLumistry(page:HTMLDivElement,h:DatingHost):HTMLDivElement 
     const stamp=d.tools?.published[page.dataset.lumistryCandidate||''];
     // "New" means the most recently published unseen saved person, not online/signup recency.
     if(stamp&&current.every(p=>!d.tools?.published[p.id]||d.tools.published[p.id]<=stamp)){
-        const ribbon=el('span','lumistry-new-ribbon','New to your pool');page.querySelector('.lumistry-hero')?.append(ribbon);
+        const ribbon=el('span','lumistry-new-ribbon','새로 추천된 인연');page.querySelector('.lumistry-hero')?.append(ribbon);
     }
     const background=el('div','lumistry-ambient');background.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)background.append(el('i'));page.prepend(background);
     const notice=page.querySelector('.lumistry-match-notice[data-new="true"]');if(notice){const burst=el('span','lumistry-match-burst');burst.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)burst.append(el('i'));notice.prepend(burst);}
@@ -76,7 +76,7 @@ export function polishLumistry(page:HTMLDivElement,h:DatingHost):HTMLDivElement 
     const leave=page.querySelector<HTMLElement>('[role="alertdialog"]')||page.querySelector<HTMLElement>('[data-draft-warning]');
     if(leave)queueMicrotask(()=>{if(!page.isConnected||leave.closest('dialog'))return;
         const anchor=page.querySelector<HTMLElement>('button')||page;
-        const modal=showPocketSheet(anchor,leave.getAttribute('aria-label')||'Unsaved changes',leave,{closeLabel:'Keep editing',onDismiss:()=>{h.ui.editorLeave=undefined;h.ui.preferenceLeave=undefined;h.ui.filterLeave=undefined;}});
+        const modal=showPocketSheet(anchor,leave.getAttribute('aria-label')||'저장되지 않은 변경 사항',leave,{closeLabel:'계속 편집',onDismiss:()=>{h.ui.editorLeave=undefined;h.ui.preferenceLeave=undefined;h.ui.filterLeave=undefined;}});
         for(const button of leave.querySelectorAll('button'))button.addEventListener('click',()=>modal?.dismiss());
     });
     page.addEventListener('click',event=>{
@@ -85,10 +85,10 @@ export function polishLumistry(page:HTMLDivElement,h:DatingHost):HTMLDivElement 
         if(!b.dataset.confirmAction)return;
         event.preventDefault();event.stopImmediatePropagation();page.querySelector('.lumistry-confirm-sheet')?.remove();
         const sheet=el('section','lp-card lp-stack lumistry-confirm-sheet');sheet.setAttribute('aria-label',`Confirm ${label}`);
-        sheet.append(el('strong','',label+'?'),el('p','',b.dataset.confirmAction==='unmatch'?'This match moves to Past connections and the chat is archived. Any reply being written stops.':'Review this action before continuing. Existing chats and published profiles follow the action’s normal preservation rules.'));
-        const confirm=button('Confirm '+label,'lp-button lp-button-danger'),cancel=button('Keep it','lp-button');
+        sheet.append(el('strong','',label+'?'),el('p','',b.dataset.confirmAction==='unmatch'?'이 매칭은 지난 인연으로 이동하며 채팅은 보관됩니다. 작성 중인 답장은 중단됩니다.':'계속하기 전에 이 작업을 검토하세요. 기존 채팅과 공개된 프로필은 정상적인 보존 규칙을 따릅니다.'));
+        const confirm=button(label+' 확인','lp-button lp-button-danger'),cancel=button('유지','lp-button');
         confirm.addEventListener('click',()=>{if(!b.isConnected)return;modal?.dismiss();b.dataset.confirmOnce='true';b.click();delete b.dataset.confirmOnce;});
-        const modal=showPocketSheet(b,`Confirm ${label}`,sheet,{closeLabel:'Keep it'});sheet.append(confirm);const dialog=sheet.closest('dialog');dialog?.setAttribute('role','alertdialog');
+        const modal=showPocketSheet(b,`${label} 확인`,sheet,{closeLabel:'유지'});sheet.append(confirm);const dialog=sheet.closest('dialog');dialog?.setAttribute('role','alertdialog');
 
     },true);
     return page;

@@ -44,8 +44,8 @@ export function renderDatingNextSteps(h:NextStepsHost):HTMLElement {
  if(!m||!h.valid()){h.ui.toolsOpen=false;return root;}
  const scope=JSON.stringify([h.state.chatId,h.state.characterId,h.owner,h.conversationId]);
  if(h.ui.scope!==scope){h.ui.scope=scope;h.ui.toolsOpen=false;h.ui.planner=undefined;h.ui.pending=undefined;h.ui.note=undefined;}
- const toggle=action(h.ui.toolsOpen?'Close connection tools':'Connection tools',()=>{if(!h.valid()||h.ui.scope!==scope)return;h.ui.toolsOpen=!h.ui.toolsOpen;h.render();});toggle.classList.add('lumistry-chat-tools-toggle');toggle.setAttribute('aria-expanded',String(!!h.ui.toolsOpen));root.append(toggle);
- if(h.ui.toolsOpen){const panel=el('section','lumistry-chat-tools-panel');panel.setAttribute('aria-label','Connection tools');panel.append(renderLoveMeter(h.state,m.p.id,h.action,false,h.visible!==false),renderDatingToolsContent(h));root.append(panel);}
+ const toggle=action(h.ui.toolsOpen?'관계 도구 닫기':'관계 도구',()=>{if(!h.valid()||h.ui.scope!==scope)return;h.ui.toolsOpen=!h.ui.toolsOpen;h.render();});toggle.classList.add('lumistry-chat-tools-toggle');toggle.setAttribute('aria-expanded',String(!!h.ui.toolsOpen));root.append(toggle);
+ if(h.ui.toolsOpen){const panel=el('section','lumistry-chat-tools-panel');panel.setAttribute('aria-label','관계 도구');panel.append(renderLoveMeter(h.state,m.p.id,h.action,false,h.visible!==false),renderDatingToolsContent(h));root.append(panel);}
  return root;
 }
 function renderDatingToolsContent(h: NextStepsHost): HTMLElement {
@@ -83,9 +83,10 @@ function renderDatingToolsContent(h: NextStepsHost): HTMLElement {
         const pending = h.ui.pending;
         const review = el('section', 'lumistry-stage-review');
         review.setAttribute('aria-label', 'Review draft change');
-        review.append(el('p', '', 'Your composer already contains text.'), el('p', '', h.ui.pending));
+        review.append(el('p', '', '입력창에 이미 작성 중인 텍스트가 있습니다.'), el('p', '', h.ui.pending));
+        const actionLabels: Record<string, string> = { 'Add to draft': '작성 중인 내용에 추가', 'Replace draft': '내용 대체', 'Cancel': '취소' };
         for (const label of ['Add to draft', 'Replace draft', 'Cancel'])
-            review.append(action(label, () => {
+            review.append(action(actionLabels[label] || label, () => {
                 if (!h.valid() || h.ui.pending !== pending)
                     return;
                 if (label !== 'Cancel')

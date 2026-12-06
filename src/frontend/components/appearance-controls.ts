@@ -6,7 +6,7 @@ export const ICON_PACKS = {classic:{label:'Classic',background:'#329e6b',glyph:'
 
 export function iconPackPicker(preferences:DevicePreferences,save:(value:DevicePreferences)=>void):HTMLElement {
   const root=el('div','lp-icon-pack-picker'),group=el('div','lp-icon-pack-grid')
-  group.setAttribute('role','group');group.setAttribute('aria-label','Icon packs')
+  group.setAttribute('role','group');group.setAttribute('aria-label','아이콘 팩')
   let draft=structuredClone(preferences)
   const choices:HTMLButtonElement[]=[]
   for(const [id,pack] of Object.entries(ICON_PACKS)) {
@@ -20,7 +20,7 @@ export function iconPackPicker(preferences:DevicePreferences,save:(value:DeviceP
   }
   const colors=el('div','lp-icon-pack-colors')
   root.append(group,colors)
-  for(const [key,title] of [['iconBackground','Custom icon background'],['iconForeground','Custom icon color']] as const) {
+  for(const [key,title] of [['iconBackground','사용자 지정 아이콘 배경'],['iconForeground','사용자 지정 아이콘 색상']] as const) {
     const label=el('label','lp-field',title),input=el('input','lp-color-input');input.type='color';input.value=draft[key]
     input.oninput=()=>{draft[key]=input.value;draft.iconPack='custom';for(const node of choices)node.setAttribute('aria-pressed',String(node===choices.at(-1)));const sample=choices.at(-1)!.querySelector<HTMLElement>('.lp-app-icon-box')!;sample.style.background=draft.iconBackground;sample.style.color=draft.iconForeground;sample.style.setProperty('--preview-icon-bg',draft.iconBackground);save(structuredClone(draft))}
     label.append(input);colors.append(label)

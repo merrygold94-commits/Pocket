@@ -95,18 +95,18 @@ export interface MessagesViewHost {
 }
 
 const PAUSE_COPY = {
-  ended: 'stopped responding.',
-  busy: 'is busy right now.',
-  away: 'went unavailable.',
-  sleeping: 'went offline for the night.',
-  unknown: 'stopped responding.',
+  ended: '응답을 멈췄습니다.',
+  busy: '지금 바쁩니다.',
+  away: '자리를 비웠습니다.',
+  sleeping: '밤 동안 오프라인 상태가 되었습니다.',
+  unknown: '응답을 멈췄습니다.',
 } as const
 
 const LOCAL_COPY = {
-  in_scene: 'is currently with you.',
-  arrived: 'is here now.',
-  took_action: 'continued this in the main conversation.',
-  continued_in_person: 'continued this in person.',
+  in_scene: '현재 당신과 함께 있습니다.',
+  arrived: '지금 도착했습니다.',
+  took_action: '메인 대화에서 이야기를 이어갔습니다.',
+  continued_in_person: '직접 만나 이야기를 이어갔습니다.',
 } as const
 
 function conversationTitle(state: PhoneState, conversation: PocketConversation, deviceOwnerActorId: string): string {
@@ -115,8 +115,8 @@ function conversationTitle(state: PhoneState, conversation: PocketConversation, 
 
 
 function newConversationView(host: MessagesViewHost): HTMLDivElement {
-  if (host.readOnlyDevice) return host.empty('Inspection mode', 'Switch back to the roleplay Persona device to create or send conversations.')
-  const { page, content } = host.page('New Message', 'Choose a contact or start a group')
+  if (host.readOnlyDevice) return host.empty('조회 전용 모드', '대화를 생성하거나 전송하려면 롤플레이 페르소나 기기로 전환하세요.')
+  const { page, content } = host.page('새 메시지', '연락처를 선택하거나 그룹을 시작하세요')
   const search = el('input', 'lp-input')
   search.type = 'search'; search.placeholder = 'Who are we texting?'; search.setAttribute('aria-label', 'Search recipients')
   const startGroup = button('＋ New group', 'lp-button lp-button-primary')

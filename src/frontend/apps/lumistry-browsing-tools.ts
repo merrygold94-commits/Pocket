@@ -9,40 +9,40 @@ import { el, button } from '../shared.js';
 const act = (label: string, fn: () => void) => { const b = button(label, 'lp-button'); b.type = 'button'; b.addEventListener('click', fn); return b; };
 export function browsingTools(h: DatingHost, d: DatingState, available: DatingProfile[]): HTMLElement {
     const box = el('details', 'lumistry-browsing-tools');
-    box.append(el('summary', '', 'More ways to browse'));
+    box.append(el('summary', '', '더 다양하게 둘러보기'));
     const last = d.decisions.at(-1);
     if (last?.status === 'passed' && last.action === 'pass')
-        box.append(act('Undo last Pass', () => h.action('tools_rewind', { profileId: last.profileId })));
-    box.append(act('Pick someone different', () => { const current = available.find(p => p.id === h.ui.discoverPick) || available[0]; const others = available.filter(p => p.id !== current?.id); const p = varietyProfile(others, h.state.roleplayNow || h.state.roleplayClockLabel || h.owner); h.ui.discoverPick = p?.id; h.ui.discoverCollection = 'all'; h.render(); }), act(d.tools?.presentation === 'bio' ? 'Show photos first' : 'Show bio first', () => h.action('tools_presentation', { value: d.tools?.presentation === 'bio' ? 'photo' : 'bio' })), act(d.experiencePreferences?.paused ? 'Resume adult themes' : 'Pause adult themes · text and photos', () => h.action('tools_pause', { paused: !d.experiencePreferences?.paused })));
-    const variety = [...box.querySelectorAll('button')].find(b => b.textContent === 'Pick someone different');
+        box.append(act('마지막 넘기기 취소', () => h.action('tools_rewind', { profileId: last.profileId })));
+    box.append(act('다른 사람 골라보기', () => { const current = available.find(p => p.id === h.ui.discoverPick) || available[0]; const others = available.filter(p => p.id !== current?.id); const p = varietyProfile(others, h.state.roleplayNow || h.state.roleplayClockLabel || h.owner); h.ui.discoverPick = p?.id; h.ui.discoverCollection = 'all'; h.render(); }), act(d.tools?.presentation === 'bio' ? '사진 먼저 보기' : '소개 먼저 보기', () => h.action('tools_presentation', { value: d.tools?.presentation === 'bio' ? 'photo' : 'bio' })), act(d.experiencePreferences?.paused ? '성인 주제 다시 켜기' : '성인 주제 일시 중지 · 글과 사진', () => h.action('tools_pause', { paused: !d.experiencePreferences?.paused })));
+    const variety = [...box.querySelectorAll('button')].find(b => b.textContent === '다른 사람 골라보기');
     if (variety)
         variety.disabled = available.length < 2;
     const mood = el('details');
-    mood.append(el('summary', '', 'Tone for new profiles'));
+    mood.append(el('summary', '', '새 프로필의 톤'));
     const baseline = JSON.stringify(settingsSectionState(d, 'experience'));
     for (const tone of ['grounded', 'balanced', 'chaotic'] as const)
-        mood.append(act(tone === 'grounded' ? 'Calm' : tone === 'balanced' ? 'Balanced' : 'Playful', () => { h.ui.moodReview = { tone, baseline }; h.render(); }));
+        mood.append(act(tone === 'grounded' ? '차분함' : tone === 'balanced' ? '균형' : '장난스러움', () => { h.ui.moodReview = { tone, baseline }; h.render(); }));
     if (h.ui.moodReview) {
         const draft = h.ui.moodReview;
         const review = el('section', 'lp-stack');
-        review.append(el('p', '', `Tone: ${d.generationSettings.experience?.tone || 'balanced'} → ${draft.tone}. Applies to future profile writing. If your saved scope is conversations only, this review also changes it to profiles and conversations. Filters, identity, adult levels and existing people stay saved. Find more remains explicit.`), act('Apply reviewed tone', () => h.action('setup_direct', { group: 'experience', baseline: draft.baseline, value: { experience: { ...normalizeExperience(d.generationSettings.experience), tone: draft.tone, scope: normalizeExperience(d.generationSettings.experience).scope === 'B' ? 'C' : normalizeExperience(d.generationSettings.experience).scope, ...EXPERIENCE_PRESETS[draft.tone] } } })), act('Apply temporarily until I restore', () => h.action('tools_tone', { tone: draft.tone, baseline: JSON.stringify(normalizeExperience(d.generationSettings.experience)) })), act('Cancel tone change', () => { h.ui.moodReview = undefined; h.render(); }));
+        review.append(el('p', '', `톤: ${d.generationSettings.experience?.tone || 'balanced'} → ${draft.tone}. 앞으로 작성되는 프로필에 적용됩니다. 저장된 범위가 대화 전용이면 이 검토에서 프로필과 대화로 함께 바뀝니다. 필터, 신원, 성인 수위, 기존 인물은 그대로 저장됩니다. ‘더 찾기’는 계속 직접 눌러야 시작됩니다.`), act('검토한 톤 적용', () => h.action('setup_direct', { group: 'experience', baseline: draft.baseline, value: { experience: { ...normalizeExperience(d.generationSettings.experience), tone: draft.tone, scope: normalizeExperience(d.generationSettings.experience).scope === 'B' ? 'C' : normalizeExperience(d.generationSettings.experience).scope, ...EXPERIENCE_PRESETS[draft.tone] } } })), act('복원할 때까지 임시 적용', () => h.action('tools_tone', { tone: draft.tone, baseline: JSON.stringify(normalizeExperience(d.generationSettings.experience)) })), act('톤 변경 취소', () => { h.ui.moodReview = undefined; h.render(); }));
         mood.append(review);
     }
     if (d.tools?.temporaryTone)
-        mood.append(act('Restore my previous tone', () => h.action('tools_restore_tone')));
+        mood.append(act('이전 톤으로 복원', () => h.action('tools_restore_tone')));
     box.append(mood);
     const work = el('details'), estimate = discoveryEstimate(d);
-    work.append(el('summary', '', 'What Find more will do'), el('p', '', `${estimate.ready} ${estimate.ready === 1 ? 'profile is' : 'profiles are'} ready; Find more aims for ${estimate.target}. ${estimate.deficit ? `Adding ${estimate.deficit} more usually takes about ${estimate.typicalCalls.join('–')} requests per new profile to your model.` : 'You already have enough ready, so Find more will not add anyone new.'} ${estimate.note}`));
+    work.append(el('summary', '', '‘더 찾기’가 하는 일'), el('p', '', `준비된 프로필 ${estimate.ready}개, ‘더 찾기’의 목표는 ${estimate.target}개입니다. ${estimate.deficit ? `${estimate.deficit}개를 더 추가하려면 새 프로필마다 보통 모델에 약 ${estimate.typicalCalls.join('–')}회 요청합니다.` : '이미 충분히 준비되어 있어 ‘더 찾기’로 새로 추가되는 사람은 없습니다.'} ${estimate.note}`));
     box.append(work);
     const activity = el('details');
-    activity.append(el('summary', '', 'Activity summary'), el('p', '', `${d.profiles.length} saved people · ${d.decisions.filter(x => x.status === 'matched').length} matches · ${d.discoveryJob?.slots.filter(s => s.status === 'failed').length || 0} saved drafts needing attention. Counts describe retained app records, not online presence.`));
+    activity.append(el('summary', '', '활동 요약'), el('p', '', `저장된 사람 ${d.profiles.length}명 · 매치 ${d.decisions.filter(x => x.status === 'matched').length}건 · 확인이 필요한 저장 초안 ${d.discoveryJob?.slots.filter(s => s.status === 'failed').length || 0}개. 이 수치는 앱에 보관된 기록이며 온라인 접속 상태가 아닙니다.`));
     box.append(activity);
     const blocked = d.profiles.filter(p => d.tools?.blocked.includes(p.id));
     if (blocked.length) {
         const restore = el('details');
-        restore.append(el('summary', '', `Blocked dating profiles · ${blocked.length}`), el('p', '', 'Unblocking does not restore a match or ordinary access.'));
+        restore.append(el('summary', '', `차단한 데이팅 프로필 · ${blocked.length}`), el('p', '', '차단을 해제해도 매치나 일반 접근 권한은 복구되지 않습니다.'));
         for (const p of blocked)
-            restore.append(act('Unblock ' + p.alias, () => h.action('tools_unblock', { profileId: p.id })));
+            restore.append(act(p.alias + ' 차단 해제', () => h.action('tools_unblock', { profileId: p.id })));
         box.append(restore);
     }
     return box;

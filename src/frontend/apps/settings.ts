@@ -112,16 +112,16 @@ function themeColorControls(palette: PhonePalette, update: (key: keyof PhonePale
     inputs.set(key, input)
     return node
   }
-  const accent = control('Accent', 'accent')
+  const accent = control('강조 색상', 'accent')
   accent.classList.add('lp-accent-control')
   const body = el('div', 'lp-palette-sections')
-  const bezel = control('Bezel', 'bezel')
+  const bezel = control('베젤', 'bezel')
   bezel.classList.add('lp-palette-bezel')
   body.append(bezel)
   const groups: Array<[string, Array<[string, keyof PhonePalette, string]>]> = [
-    ['Interface', [['Background', 'background', 'UI background'], ['Surface', 'surface', 'UI surface'], ['Text', 'text', 'UI text']]],
-    ['Home', [['Top', 'wallpaperPrimary', 'Home top'], ['Bottom', 'wallpaperSecondary', 'Home bottom']]],
-    ['Chat', [['Top', 'chatPrimary', 'Chat top'], ['Bottom', 'chatSecondary', 'Chat bottom']]],
+    ['인터페이스', [['배경', 'background', 'UI background'], ['표면', 'surface', 'UI surface'], ['텍스트', 'text', 'UI text']]],
+    ['홈 화면', [['상단', 'wallpaperPrimary', 'Home top'], ['하단', 'wallpaperSecondary', 'Home bottom']]],
+    ['채팅 화면', [['상단', 'chatPrimary', 'Chat top'], ['하단', 'chatSecondary', 'Chat bottom']]],
   ]
   for (const [label, entries] of groups) {
     const group = el('section', 'lp-palette-group')
