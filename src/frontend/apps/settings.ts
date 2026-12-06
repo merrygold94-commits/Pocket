@@ -208,7 +208,7 @@ function appearance(host: SettingsViewHost): HTMLDivElement {
   independent.querySelector('button')!.dataset.appearanceFocus='platform-scale'
   const scaleCard = el('section', 'lp-card lp-settings-section'); scaleCard.append(el('div', 'lp-eyebrow', '크기 조절'))
   const presets = el('div', 'lp-row')
-  for (const [label, value] of [['작게', .8], ['기본값', 1], ['크게', 1.2]] as const) { const preset = button(label, 'lp-chip'); preset.setAttribute('aria-pressed', String(settings.uiScale === value)); preset.addEventListener('click', () => commit((next) => { next.uiScale = value })); presets.appendChild(preset) }
+  for (const [label, value] of [['작게', .8], ["기본값", 1], ['크게', 1.2]] as const) { const preset = button(label, 'lp-chip'); preset.setAttribute('aria-pressed', String(settings.uiScale === value)); preset.addEventListener('click', () => commit((next) => { next.uiScale = value })); presets.appendChild(preset) }
   scaleCard.append(
     ...(settings.independentUiScale?[]:[presets]),
     independent,
@@ -477,9 +477,9 @@ function generation(host: SettingsViewHost): HTMLDivElement {
   for (const [value, label] of POCKET_REASONING_OPTIONS) { const option = el('option', '', label); option.value = value; reasoning.append(option) }
   reasoning.value = settings.reasoningEffort || 'off'
   reasoning.addEventListener('change', () => commit(next => { next.reasoningEffort = reasoning.value as DevicePreferences['reasoningEffort'] }))
-  card.append(fieldBlock('추론 강도', reasoning, '메시지 및 Lumistry 채팅을 포함한 Pocket 텍스트 생성에 적용됩니다. '끔' 또는 '낮음'으로 설정하면 짧은 답장이 출력 한도 내에서 잘 생성됩니다. 제공자별로 지원 여부가 다를 수 있습니다.'))
+  card.append(fieldBlock('추론 강도', reasoning, '메시지 및 Lumistry 채팅을 포함한 Pocket 텍스트 생성에 적용됩니다. "끔" 또는 "낮음"으로 설정하면 짧은 답장이 출력 한도 내에서 잘 생성됩니다. 제공자별로 지원 여부가 다를 수 있습니다.'))
   const samplers = el('div', 'lp-settings-section')
-  samplers.append(el('p', 'lp-copy', '재정의 값은 모든 모드의 Pocket 텍스트 생성에 적용됩니다. '기본값'을 선택하면 기존 생성 설정을 유지합니다.'))
+  samplers.append(el('p', 'lp-copy', '재정의 값은 모든 모드의 Pocket 텍스트 생성에 적용됩니다. "기본값"을 선택하면 기존 생성 설정을 유지합니다.'))
   const refreshers: Array<() => void> = []
   const hints: Record<string, number> = { temperature: 1, top_p: 0.95, top_k: 0, min_p: 0, frequency_penalty: 0, presence_penalty: 0, repetition_penalty: 0 }
   for (const [key, label, min, max, step] of SAMPLER_FIELDS) {
