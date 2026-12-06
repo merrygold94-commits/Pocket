@@ -160,7 +160,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     const field = el('label', 'lp-card lp-control-row lp-social-settings-toggle'), input = el('input'); input.type = 'checkbox'; input.checked = savedSettings[key]; input.disabled = Boolean(ui.pending); input.dataset.socialFocus = label; input.onchange = () => { ui.settingsFocus = label; host.request({ action: 'settings', app, [key]: input.checked }) }; field.append(el('span', 'lp-control-label', label), input); generationSection.body.append(field)
   }
   if (app === 'discord') {
-    const appearance = sectionBlock('Appearance', 'Choose a home for your conversations.'), label = el('label', 'lp-field'), select = el('select', 'lp-select')
+    const appearance = sectionBlock('외모', 'Choose a home for your conversations.'), label = el('label', 'lp-field'), select = el('select', 'lp-select')
     label.append(el('span', '', 'Discord theme'), select)
     for (const [value, title] of [['gray', 'Discord gray'], ['amoled', 'AMOLED'], ['gradient', 'Custom gradient']] as const) { const option = el('option', '', title); option.value = value; option.selected = (world.preferences?.[owner]?.discordTheme || 'gray') === value; select.append(option) }
     select.disabled = Boolean(ui.pending); select.dataset.socialFocus = 'Discord theme'; select.onchange = () => { ui.settingsFocus = 'Discord theme'; host.request({ action: 'preferences', app, discordTheme: select.value as 'gray'|'amoled'|'gradient' }) }; appearance.body.append(label)
@@ -177,19 +177,19 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     friends.append(group); return body
   }
   if (host.bankGroups?.length) {
-    const casts = friendGroup('casts', 'Portable casts', host.bankGroups.length)
+    const casts = friendGroup('casts', '휴대용 캐스트', host.bankGroups.length)
     for (const cast of host.bankGroups) casts.append(actionButton(`Add ${cast.name} · ${cast.memberIds.length} people`, `Add portable cast ${cast.name}`, () => host.request({ action: 'settings', app, friendEntryIds: [...new Set([...savedSettings.friendEntryIds, ...cast.memberIds])].slice(0,24) }), 'lp-social-cast-choice'))
   }
   const contacts = state.contacts.filter(contact => contact.id !== owner)
   if (contacts.length) {
-    const characters = friendGroup('characters', 'Characters', contacts.length)
+    const characters = friendGroup('characters', '캐릭터', contacts.length)
     for (const contact of contacts) {
       const id = `actor:${contact.id}`, field = el('label', 'lp-social-friend-row'), input = el('input'); input.type = 'checkbox'; input.checked = savedSettings.friendEntryIds.includes(id); input.disabled = Boolean(ui.pending); input.setAttribute('aria-label', `Include ${contact.name} from Characters`)
       input.onchange = () => { const selected = new Set(savedSettings.friendEntryIds); input.checked ? selected.add(id) : selected.delete(id); host.request({ action: 'settings', app, friendEntryIds: [...selected] }) }
       field.append(accountAvatar(contact.name, contact.id), el('strong', 'lp-social-friend-identity', contact.name), input); characters.append(field)
     }
   }
-  const bank = friendGroup('bank', 'NPC Bank', host.npcBank?.length || 0, (host.npcBank?.length || 0) <= 6)
+  const bank = friendGroup('bank', 'NPC 뱅크', host.npcBank?.length || 0, (host.npcBank?.length || 0) <= 6)
   if (!host.npcBank?.length) bank.append(el('p', 'lp-copy', '이 앱에 초대하려면 먼저 NPC 뱅크에 인물을 저장하세요.'))
   for (const entry of host.npcBank || []) {
     const field = el('label', 'lp-social-friend-row'), input = el('input'); input.type = 'checkbox'; input.checked = savedSettings.friendEntryIds.includes(entry.id); input.disabled = Boolean(ui.pending); input.dataset.socialFocus = `Friend ${entry.id}`; input.setAttribute('aria-label', `Include ${entry.name} from NPC Bank`)
@@ -269,7 +269,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     discordPeople = people; people.hidden = !ui.peopleOpen
   } else {
     const filters = el('div', 'lp-social-filters'); filters.hidden = Boolean(ui.ownOnly); filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', `${SOCIAL_NAMES[app]} feed`)
-    for (const [second, label] of [[false, app === 'tumblr' ? 'Dashboard' : app === 'twitter' ? 'For you' : 'Feed'], [true, app === 'tumblr' ? 'Your blog' : app === 'twitter' ? 'Following' : 'Your posts']] as const) {
+    for (const [second, label] of [[false, app === 'tumblr' ? 'Dashboard' : app === 'twitter' ? 'For you' : '피드'], [true, app === 'tumblr' ? 'Your blog' : app === 'twitter' ? '팔로잉' : 'Your posts']] as const) {
       const selected = app === 'twitter' ? (ui.twitterFeed === 'following') === second : Boolean(ui.ownOnly) === second
       const control = actionButton(label, label, () => { if (app === 'twitter') { ui.twitterFeed = second ? 'following' : 'for-you'; ui.ownOnly = false } else ui.ownOnly = second; ui.threadId = undefined; ui.scrollTop = 0; host.render() }); control.setAttribute('aria-pressed', String(selected)); filters.append(control)
     }
@@ -285,7 +285,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     const options = el('div', 'lp-tumblr-palette-options'); options.setAttribute('role', 'group'); options.setAttribute('aria-label', 'Tumblr palette')
     const names = { 'goth-rave': 'Goth Rave', 'true-blue': 'True Blue', 'dark-mode': 'Dark Mode', pride: 'Pride' }
     for (const theme of TUMBLR_THEMES) { const choice = actionButton(names[theme], names[theme], () => host.request({ action: 'preferences', app, theme })); choice.dataset.palette = theme; choice.setAttribute('aria-pressed', String(socialTumblrTheme(world, owner) === theme)); options.append(choice) }
-    const appearance = sectionBlock('Appearance', 'Choose your Tumblr palette.'); appearance.body.append(options); settings.append(appearance.section)
+    const appearance = sectionBlock('외모', 'Choose your Tumblr palette.'); appearance.body.append(options); settings.append(appearance.section)
   }
   if (showingPreviews && !ui.ownOnly) {
     const notice = el('div', 'lp-social-preview-notice'); notice.append(el('span', '', 'Sample posts · a local preview, outside your roleplay'), actionButton('Hide', 'Hide sample posts', () => { ui.hidePreviews = true; ui.threadId = undefined; host.render() })); content.append(notice)
@@ -337,7 +337,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   }
   const threadPost = platformPosts.find(post => post.id === ui.threadId), thread = threadPost ? rootOf(threadPost) : undefined
   if (thread && !nav) content.append(actionButton('Back to feed', 'Back to social feed', () => { navigateBack() }))
-  if (thread) { page.dataset.socialDiscussion = 'true'; const heading = el('h2', 'lp-social-discussion-heading', app === 'twitter' ? 'Post' : app === 'instagram' ? 'Comments' : 'Notes'); content.append(heading) }
+  if (thread) { page.dataset.socialDiscussion = 'true'; const heading = el('h2', 'lp-social-discussion-heading', app === 'twitter' ? '게시' : app === 'instagram' ? 'Comments' : 'Notes'); content.append(heading) }
   let notesTabs: HTMLElement | undefined
   if (thread && app === 'tumblr') {
     const tabs = el('div', 'lp-tumblr-notes-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Tumblr notes')
@@ -352,8 +352,8 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     context.append(el('strong', '', `@${original.account.handle}`), el('p', '', original.text || original.photo || original.title || 'Photo post')); compose.append(context)
   }
   compose.append(composerTitle)
-  if (reblog) compose.append(actionButton('Cancel', 'Cancel social reply or reblog', () => { ui.replyTo = undefined; ui.reblogOf = undefined; host.render() }))
-  if (reply) { compose.classList.add('lp-social-reply-compose', `lp-${app}-reply-compose`); compose.prepend(accountAvatar(account.name, account.actorId)); composerTitle.append(actionButton('Cancel', 'Cancel reply', () => { ui.replyTo = undefined; ui.composing = false; host.render() }, 'lp-social-reply-cancel')) }
+  if (reblog) compose.append(actionButton('취소', 'Cancel social reply or reblog', () => { ui.replyTo = undefined; ui.reblogOf = undefined; host.render() }))
+  if (reply) { compose.classList.add('lp-social-reply-compose', `lp-${app}-reply-compose`); compose.prepend(accountAvatar(account.name, account.actorId)); composerTitle.append(actionButton('취소', 'Cancel reply', () => { ui.replyTo = undefined; ui.composing = false; host.render() }, 'lp-social-reply-cancel')) }
   if (app === 'tumblr' && !reply) {
     const titleLabel = el('label', 'lp-social-field lp-social-post-title-field'), title = el('input', 'lp-input'); titleLabel.append(el('span', '', 'Title (optional)'), title); title.placeholder = 'Title'; title.value = ui.title || ''; title.maxLength = 160; title.disabled = Boolean(ui.pending); title.oninput = () => { ui.title = title.value }; title.dataset.socialFocus = 'Post title'; compose.append(titleLabel)
   }
@@ -362,7 +362,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   text.value = ui.draft || ''; text.rows = reply ? (app === 'twitter' ? 2 : 1) : app === 'tumblr' ? 4 : 2; text.maxLength = app === 'twitter' ? 280 : 6000; text.placeholder = reply ? app === 'tumblr' ? 'Add a comment' : 'Post your reply' : reblog && app === 'twitter' ? 'Add a comment' : app === 'twitter' ? 'What’s happening in your world?' : app === 'tumblr' ? 'Go on. Make a little post.' : app === 'discord' ? 'Say something to the channel…' : 'A little moment, a little caption…'; text.dataset.socialFocus = 'Social composer'; text.disabled = Boolean(ui.pending)
   mentionPopover.id = requestId('social_mentions'); mentionPopover.hidden = true; mentionPopover.setAttribute('role', 'listbox'); mentionPopover.setAttribute('aria-label', 'Mention someone')
   text.setAttribute('aria-controls', mentionPopover.id); text.setAttribute('aria-autocomplete', 'list'); text.setAttribute('aria-expanded', 'false')
-  const footer = el('div', 'lp-social-compose-footer'), count = el('span', 'lp-social-count', `${text.value.length}/${text.maxLength}`), submit = button(app === 'discord' ? 'Send' : reply ? app === 'tumblr' ? 'Comment' : app === 'instagram' ? 'Post' : 'Reply' : reblog ? app === 'twitter' ? 'Quote' : 'Reblog' : 'Post', 'lp-social-primary'); submit.type = 'submit'
+  const footer = el('div', 'lp-social-compose-footer'), count = el('span', 'lp-social-count', `${text.value.length}/${text.maxLength}`), submit = button(app === 'discord' ? '보내기' : reply ? app === 'tumblr' ? 'Comment' : app === 'instagram' ? '게시' : '답글' : reblog ? app === 'twitter' ? 'Quote' : 'Reblog' : '게시', 'lp-social-primary'); submit.type = 'submit'
   let updateEmotePreview=()=>{}
   let updatePhotoTools = () => {}
   let activeMentionToken: SocialMentionToken | undefined, activeMentionMatches: SocialMentionCandidate[] = [], activeMentionIndex = 0
@@ -379,7 +379,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     if (!activeMentionToken || !activeMentionMatches.length) { closeMentions(); return }
     activeMentionIndex = Math.max(0, Math.min(activeMentionIndex, activeMentionMatches.length - 1))
     for (const [index, person] of activeMentionMatches.entries()) {
-      const option = button('', 'lp-social-mention-option'), optionId = `${mentionPopover.id}_${index}`, identity = el('span', 'lp-social-mention-identity'), source = el('span', 'lp-social-mention-source', person.mentionSource === 'following' ? 'Following' : person.mentionSource === 'friend' ? 'Friend' : 'NPC Bank')
+      const option = button('', 'lp-social-mention-option'), optionId = `${mentionPopover.id}_${index}`, identity = el('span', 'lp-social-mention-identity'), source = el('span', 'lp-social-mention-source', person.mentionSource === 'following' ? '팔로잉' : person.mentionSource === 'friend' ? 'Friend' : 'NPC 뱅크')
       option.id = optionId; option.setAttribute('role', 'option'); option.setAttribute('aria-selected', String(index === activeMentionIndex)); option.dataset.mentionIndex = String(index)
       identity.append(el('strong', '', person.name), el('small', '', `@${person.handle}`)); option.append(accountAvatar(person.name, person.actorId, person.avatarUrl), identity, source)
       option.onmousedown = event => event.preventDefault(); option.onclick = () => chooseMention(person); mentionPopover.append(option)
@@ -444,9 +444,9 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   if(app==='discord'){const preview=el('div','lp-discord-emote-preview');updateEmotePreview=()=>{const refs=messageEmotes(nativeFor({...state,pocketPersonaActorId:owner}),text.value);preview.replaceChildren();preview.hidden=!refs.length;if(refs.length)preview.append(discordEmoteText(text.value,refs))};compose.append(preview);updateEmotePreview()}
   text.onkeydown = event => { if (handleMentionKey(event)) return; if (app === 'discord' && event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!submit.disabled) compose.requestSubmit() } }
   updateSubmit(); footer.append(count, submit); compose.append(footer)
-  if (app === 'discord') { submit.setAttribute('aria-label', 'Send'); submit.replaceChildren(socialIcon('send')); const bar = el('div', 'lp-discord-composer-bar'); bar.append(mentionAnchor, footer); compose.append(bar) }
+  if (app === 'discord') { submit.setAttribute('aria-label', '보내기'); submit.replaceChildren(socialIcon('send')); const bar = el('div', 'lp-discord-composer-bar'); bar.append(mentionAnchor, footer); compose.append(bar) }
   compose.onsubmit = event => { event.preventDefault(); if (!submit.disabled) host.request({ action: reblog ? 'reblog' : 'post', app, text: ui.draft, title: ui.title, photo: ui.photo, tags: (ui.tags || '').split(',').map(tag => tag.trim()).filter(Boolean), imageId: ui.imageId, gif: ui.gif, replyTo: reply?.id, postId: reblog?.id, channelId: ui.channelId }) }
-  const composeShell = el('section', 'lp-social-compose-disclosure'), composeSummary = actionButton(app === 'instagram' ? 'Create a photo post' : app === 'tumblr' ? 'Create a post' : 'What’s happening?', `Write a ${SOCIAL_NAMES[app]} post`, () => { ui.composing = true; ui.focusComposer = true; host.render() }, 'lp-social-new-post')
+  const composeShell = el('section', 'lp-social-compose-disclosure'), composeSummary = actionButton(app === 'instagram' ? 'Create a photo post' : app === 'tumblr' ? 'Create a post' : '무슨 일이 일어나고 있나요?', `Write a ${SOCIAL_NAMES[app]} post`, () => { ui.composing = true; ui.focusComposer = true; host.render() }, 'lp-social-new-post')
   composeSummary.dataset.socialFocus = 'Start social post'; composeShell.append(composeSummary)
   if (app === 'twitter' && !thread && !ui.ownOnly) content.append(composeShell)
   const feed = el('section', 'lp-social-feed'); feed.setAttribute('aria-label', `${SOCIAL_NAMES[app]} ${thread ? 'thread' : 'posts'}`)
@@ -476,7 +476,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     const openDiscussion = actionButton('', `Open discussion for ${label}`, () => { ui.discussionFocus = `Open discussion for ${rootOf(post).account.name}’s post ${rootOf(post).id}`; ui.threadId = rootOf(post).id; ui.replyTo = undefined; ui.reblogOf = undefined; ui.composing = false; if (app === 'tumblr') ui.notesView = post.reblogOf ? 'reblogs' : 'comments'; ui.scrollTop = 0; host.render() }, 'lp-social-open-discussion')
     card.append(openDiscussion)
     if (!preview && !thread && app === 'instagram' && socialCanMessage(world, owner, app, post.account)) heading.append(iconAction('reply', `Message ${post.account.name}`, () => openDm(post.account.id, state.social?.dmThreads?.find(thread => thread.owner === owner && thread.account.id === post.account.id)?.id), 'lp-instagram-message-account'))
-    if (!preview && !thread && post.account.actorId !== owner) { const follow = actionButton(following.includes(post.account.id) ? 'Following' : 'Follow', `${following.includes(post.account.id) ? 'Unfollow' : 'Follow'} ${post.account.name}`, () => host.request({ action: 'follow', app, accountId: post.account.id }), 'lp-social-follow'); follow.setAttribute('aria-pressed', String(following.includes(post.account.id))); if (app === 'twitter') { follow.textContent = following.includes(post.account.id) ? 'Following' : '· Follow'; identity.append(follow) } else heading.append(follow) }
+    if (!preview && !thread && post.account.actorId !== owner) { const follow = actionButton(following.includes(post.account.id) ? '팔로잉' : '팔로우', `${following.includes(post.account.id) ? '언팔로우' : '팔로우'} ${post.account.name}`, () => host.request({ action: 'follow', app, accountId: post.account.id }), 'lp-social-follow'); follow.setAttribute('aria-pressed', String(following.includes(post.account.id))); if (app === 'twitter') { follow.textContent = following.includes(post.account.id) ? '팔로잉' : '· Follow'; identity.append(follow) } else heading.append(follow) }
     if (preview) { actions.append(el('span', 'lp-social-preview-label', 'Sample post · open to preview the discussion')); body.append(actions); card.append(body); return card }
     const like = iconAction('heart', `Like ${label}`, () => host.request({ action: 'like', app, postId: post.id }), 'lp-social-like'); if (post.likedBy.length) like.append(el('span', 'lp-social-action-count', String(post.likedBy.length))); like.setAttribute('aria-pressed', String(post.likedBy.includes(owner))); actions.append(like)
     const replies = platformPosts.filter(item => item.replyTo === post.id).length
@@ -489,7 +489,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   }
   const renderComment = (post: SocialPost) => {
     const preview = post.id.startsWith('preview:'), label = `${post.account.name}’s post ${post.id}`
-    const comment = el('article', `lp-social-comment lp-${app}-comment`); comment.dataset.socialPost = post.id; comment.setAttribute('aria-label', `${app === 'twitter' ? 'Reply' : post.reblogOf ? 'Reblog' : 'Comment'} by ${post.account.name}`); if (preview) comment.dataset.socialPreview = 'true'
+    const comment = el('article', `lp-social-comment lp-${app}-comment`); comment.dataset.socialPost = post.id; comment.setAttribute('aria-label', `${app === 'twitter' ? '답글' : post.reblogOf ? 'Reblog' : 'Comment'} by ${post.account.name}`); if (preview) comment.dataset.socialPreview = 'true'
     const avatar = accountAvatar(post.account.name, post.account.actorId, post.account.avatarUrl), body = el('div', 'lp-social-comment-body'), heading = el('header', 'lp-social-comment-heading')
     heading.append(el('strong', '', app === 'tumblr' ? post.account.handle : post.account.name))
     if (app === 'twitter') heading.append(el('span', '', `@${post.account.handle}`))
@@ -503,7 +503,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     if (!preview) {
       const actions = el('div', 'lp-social-comment-actions'), liked = post.likedBy.includes(owner)
       const like = iconAction('heart', `Like ${label}`, () => host.request({ action: 'like', app, postId: post.id }), 'lp-social-like'); like.setAttribute('aria-pressed', String(liked)); if (post.likedBy.length) like.append(el('span', '', String(post.likedBy.length)))
-      const replyAction = actionButton('Reply', `${app === 'tumblr' ? 'Comment on' : 'Reply to'} ${label}`, () => { ui.replyTo = app === 'tumblr' ? thread!.id : post.id; ui.reblogOf = undefined; ui.composing = true; ui.focusComposer = true; host.render() }, 'lp-social-comment-reply')
+      const replyAction = actionButton('답글', `${app === 'tumblr' ? 'Comment on' : 'Reply to'} ${label}`, () => { ui.replyTo = app === 'tumblr' ? thread!.id : post.id; ui.reblogOf = undefined; ui.composing = true; ui.focusComposer = true; host.render() }, 'lp-social-comment-reply')
       actions.append(replyAction, like)
       if (post.authoredBy === owner) actions.append(iconAction('trash', `Delete ${label}`, () => host.request({ action: 'delete', app, postId: post.id })))
       body.append(actions)
@@ -532,13 +532,13 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   if (app !== 'discord' && !reply && (ui.composing || reblog)) {
     page.dataset.socialView = 'compose'; compose.classList.add(`lp-${app}-new-compose`)
     const editorBar = el('header', 'lp-social-editor-bar'), heading = el('h2', 'lp-social-editor-title', reblog ? app === 'twitter' ? 'Quote post' : 'Reblog' : 'New post')
-    if (app === 'instagram' && !reblog) submit.textContent = 'Share'
+    if (app === 'instagram' && !reblog) submit.textContent = '공유'
     editorBar.append(heading, submit); compose.prepend(editorBar)
     editorBar.after(composerTitle)
     composerTitle.replaceChildren(accountAvatar(account.name, account.actorId), el('strong', '', `@${account.handle}`))
     content.replaceChildren(...(!nav ? [toolbar] : []), compose); settings.hidden = true; content.append(settings)
     quickRefresh.hidden = true; if (inbox) inbox.hidden = true; operation.hidden = !ui.refreshing && (!ui.status || ui.status === 'Saved.')
-    text.placeholder = app === 'tumblr' ? 'Add something, if you’d like' : reblog && app === 'twitter' ? 'Add a comment' : app === 'twitter' ? 'What’s happening?' : 'Write a caption…'
+    text.placeholder = app === 'tumblr' ? 'Add something, if you’d like' : reblog && app === 'twitter' ? 'Add a comment' : app === 'twitter' ? '무슨 일이 일어나고 있나요?' : 'Write a caption…'
     if (app === 'instagram') { const hint = el('p', 'lp-social-photo-hint', 'Choose a photo, then add your caption.'); compose.querySelector('.lp-social-media')?.before(hint) }
     if (ui.error) { const error = el('p', 'lp-social-error', ui.error); error.setAttribute('role', 'alert'); content.prepend(error) }
   }
@@ -595,11 +595,11 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
       dms.append(log)
       if (ui.dmError) { const error = el('p', 'lp-social-error', ui.dmError); error.setAttribute('role', 'alert'); dms.append(error) }
       const form = el('form', dmClass('dm-compose')); form.setAttribute('aria-label', `${SOCIAL_NAMES[app]} message composer`); const label = el('label', 'lp-social-field'), text = el('textarea', 'lp-input'); label.append(el('span', 'lp-social-visually-hidden', 'Message'), text); text.value = ui.dmDraft || ''; text.rows = 1; text.maxLength = 2000; text.placeholder = 'Message…'; text.disabled = Boolean(ui.dmBusy || ui.pending); text.dataset.socialFocus = `${SOCIAL_NAMES[app]} DM composer`
-      const send = button('Send', 'lp-social-primary'); send.setAttribute('aria-label', 'Send message'); send.type = 'submit'; const update = () => { send.disabled = Boolean(ui.dmBusy || ui.pending) || !host.dmSend || !text.value.trim() }; update(); text.oninput = () => { ui.dmDraft = text.value; ui.dmDrafts ||= {}; ui.dmDrafts[target.id] = text.value; update() }; form.onsubmit = event => { event.preventDefault(); if (!send.disabled) host.dmSend?.(target.id, text.value.trim(), thread?.id) }; form.append(label, send); dms.append(form)
+      const send = button('보내기', 'lp-social-primary'); send.setAttribute('aria-label', 'Send message'); send.type = 'submit'; const update = () => { send.disabled = Boolean(ui.dmBusy || ui.pending) || !host.dmSend || !text.value.trim() }; update(); text.oninput = () => { ui.dmDraft = text.value; ui.dmDrafts ||= {}; ui.dmDrafts[target.id] = text.value; update() }; form.onsubmit = event => { event.preventDefault(); if (!send.disabled) host.dmSend?.(target.id, text.value.trim(), thread?.id) }; form.append(label, send); dms.append(form)
       log.onscroll = () => { if (!log.isConnected) return; ui.dmScrollTop ||= {}; ui.dmStickToBottom ||= {}; ui.dmScrollTop[target.id] = log.scrollTop; ui.dmStickToBottom[target.id] = log.scrollHeight - log.scrollTop - log.clientHeight < 48 }
       content.ownerDocument.defaultView?.requestAnimationFrame?.(() => { if (log.isConnected) log.scrollTop = ui.dmStickToBottom?.[target.id] === false ? ui.dmScrollTop?.[target.id] || 0 : log.scrollHeight })
     } else {
-      identity.textContent = app === 'tumblr' ? account.handle : 'Messages'; if (app === 'tumblr') identity.classList.add('lp-tumblr-hub-title'); dms.append(el('h2', dmClass('inbox-heading'), 'Your messages'))
+      identity.textContent = app === 'tumblr' ? account.handle : '메시지'; if (app === 'tumblr') identity.classList.add('lp-tumblr-hub-title'); dms.append(el('h2', dmClass('inbox-heading'), 'Your messages'))
       if (ui.dmError) { const error = el('p', 'lp-social-error', ui.dmError); error.setAttribute('role', 'alert'); dms.append(error) }
       const list = el('div', dmClass('inbox-list')); list.setAttribute('aria-label', 'Private conversations')
       for (const account of accounts.values()) { const existing = threads.find(thread => thread.account.id === account.id), open = actionButton('', `Message ${account.name}`, () => openDm(account.id, existing?.id), dmClass('inbox-account')), copy = el('span'); copy.append(el('strong', '', account.name), el('span', '', existing?.messages.at(-1)?.text || `Say hello to @${account.handle}`)); open.append(accountAvatar(account.name, account.actorId, account.avatarUrl), copy); list.append(open) }

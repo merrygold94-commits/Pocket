@@ -149,17 +149,17 @@ function slider(label: string, value: number, min: number, max: number, step: nu
 }
 
 function categories(host: SettingsViewHost): HTMLDivElement {
-  const { page, content } = host.page('Settings', 'Device-wide preferences')
+  const { page, content } = host.page('설정', 'Device-wide preferences')
   content.classList.add('lp-settings-list')
   const entries = [
     ...(host.freeformSession ? [['freeform', 'Freeform', 'State consolidation, roleplay background, and session controls']] : []),
     ['personalization', 'Personalization', 'Theme, wallpapers, and your Persona'],
-    ['messages', 'Messages', 'Replies, ambient texts, roleplay context'],
+    ['messages', '메시지', 'Replies, ambient texts, roleplay context'],
     ['context', 'Context', 'Sources, prompt review, injection depth, and macros'],
     ['generation', 'Pocket Generation', 'Model source and connection diagnostics'],
     ['jev', 'Tracker judge', 'LLM or TypeSafe Jev decisions'],
     ['camera', 'Camera & Swarm Studio', 'Visual profile and macro diagnostics'],
-    ['notifications', 'Notifications', 'Kinds, previews, push, and sound'],
+    ['notifications', '알림', 'Kinds, previews, push, and sound'],
     ['permissions', 'Permissions', 'Lumiverse capability access'],
     ['data', 'Data & Backup', 'Export, import, and reset'],
   ]
@@ -174,8 +174,8 @@ function categories(host: SettingsViewHost): HTMLDivElement {
 function appearance(host: SettingsViewHost): HTMLDivElement {
   let settings = clone(host.draft)
   const commit = (mutate: (next: DevicePreferences) => void, options?: { persist?: boolean; resize?: boolean }) => { const next = clone(settings); mutate(next); settings = normalizePreferences(next); host.update(settings, options); updatePreview() }
-  const { page, content } = host.page('Appearance', 'Device defaults')
-  const themes = el('section', 'lp-card lp-settings-section'); themes.append(el('div', 'lp-eyebrow', 'Theme'))
+  const { page, content } = host.page('외모', 'Device defaults')
+  const themes = el('section', 'lp-card lp-settings-section'); themes.append(el('div', 'lp-eyebrow', '테마'))
   const inline = el('select', 'lp-select'); inline.setAttribute('aria-label', 'Inline phone appearance')
   for (const [value, label] of [['cards', 'Scene cards'], ['phone', 'Full phone']] as const) {
     const option = el('option', '', label); option.value = value; option.selected = (settings.inlineAppearance || 'cards') === value; inline.append(option)
@@ -271,7 +271,7 @@ function persona(host: SettingsViewHost): HTMLDivElement {
   if (host.freeformSession) { source.value = 'manual'; source.disabled = true }
   const name = el('input', 'lp-input'); name.placeholder = 'Display name'; name.value = profile.displayName
   const pronouns = el('input', 'lp-input'); pronouns.placeholder = 'Pronouns'; pronouns.value = profile.pronouns
-  const role = el('input', 'lp-input'); role.placeholder = 'Role'; role.value = profile.role
+  const role = el('input', 'lp-input'); role.placeholder = '역할'; role.value = profile.role
   const phoneProfile = profile.phoneProfile || { personality: '', appearance: '', textingStyle: '' }
   const personality = el('textarea', 'lp-textarea'); personality.placeholder = 'Personality — stable traits that shape conversation'; personality.value = phoneProfile.personality
   const appearance = el('textarea', 'lp-textarea'); appearance.placeholder = 'Minimal appearance — only recognizable details worth texting about'; appearance.value = phoneProfile.appearance
@@ -279,8 +279,8 @@ function persona(host: SettingsViewHost): HTMLDivElement {
   const canAppear = toggle('Can appear as phone participant', profile.canAppear, () => {}, 'Off by default. The active Persona is never imported as a Contact.')
   const fields = el('div', 'lp-fields')
   fields.append(
-    fieldBlock('Name', name), fieldBlock('Pronouns', pronouns), fieldBlock('Role', role),
-    fieldBlock('Personality', personality), fieldBlock('Minimal appearance', appearance), fieldBlock('Texting quirks', textingStyle),
+    fieldBlock('이름', name), fieldBlock('Pronouns', pronouns), fieldBlock('역할', role),
+    fieldBlock('성격', personality), fieldBlock('외모 요약', appearance), fieldBlock('문자 습관', textingStyle),
     canAppear,
   )
   const syncDisabled = () => {
@@ -342,9 +342,9 @@ function persona(host: SettingsViewHost): HTMLDivElement {
       el('div', 'lp-eyebrow', 'Generated phone profile'),
       el('strong', '', host.personaPreview.displayName),
       el('p', 'lp-copy', [host.personaPreview.pronouns, host.personaPreview.role].filter(Boolean).join(' · ')),
-      generatedPhone.personality ? el('p', 'lp-copy', `Personality: ${generatedPhone.personality}`) : el('span'),
-      generatedPhone.appearance ? el('p', 'lp-copy', `Appearance: ${generatedPhone.appearance}`) : el('span'),
-      generatedPhone.textingStyle ? el('p', 'lp-copy', `Texting: ${generatedPhone.textingStyle}`) : el('span'),
+      generatedPhone.personality ? el('p', 'lp-copy', `성격: ${generatedPhone.personality}`) : el('span'),
+      generatedPhone.appearance ? el('p', 'lp-copy', `외모: ${generatedPhone.appearance}`) : el('span'),
+      generatedPhone.textingStyle ? el('p', 'lp-copy', `문자: ${generatedPhone.textingStyle}`) : el('span'),
     )
     const use = button('Use profile', 'lp-button'); use.addEventListener('click', () => host.send('lumiphone:save_pocket_persona', { persona: host.personaPreview })); preview.appendChild(use); identity.appendChild(preview)
   }
@@ -391,12 +391,12 @@ function persona(host: SettingsViewHost): HTMLDivElement {
   const css = el('textarea', 'lp-textarea lp-code-input'); css.placeholder = host.freeformSession ? 'Session-scoped Pocket CSS' : 'Persona-scoped Pocket CSS'; css.value = current.customCss; css.addEventListener('input', () => commit((item) => { item.customCss = css.value }, false))
   const apply = button(host.freeformSession ? 'Apply session CSS' : 'Apply persona CSS', 'lp-button'); apply.addEventListener('click', () => commit((item) => { item.customCss = css.value }))
   const iconPacks=button('Icon packs','lp-button');iconPacks.dataset.iconPackLauncher='true';iconPacks.onclick=()=>host.chooseIconPack?.('persona')
-  card.append(fieldBlock('Theme', theme), paletteControls.accent, paletteControls.advanced, iconPacks, personaWallpapers, disclosure(host.freeformSession ? 'Session custom CSS' : 'Persona custom CSS', css, apply)); content.appendChild(card); return page
+  card.append(fieldBlock('테마', theme), paletteControls.accent, paletteControls.advanced, iconPacks, personaWallpapers, disclosure(host.freeformSession ? 'Session custom CSS' : 'Persona custom CSS', css, apply)); content.appendChild(card); return page
 }
 
 function messages(host: SettingsViewHost): HTMLDivElement {
   let settings = clone(host.draft); const commit = (mutate: (next: DevicePreferences) => void) => { const next = clone(settings); mutate(next); settings = normalizePreferences(next); host.update(settings) }
-  const { page, content } = host.page('Messages', 'Generation and context bridge')
+  const { page, content } = host.page('메시지', 'Generation and context bridge')
   const voice = el('section', 'lp-card lp-settings-section')
   voice.append(el('div', 'lp-eyebrow', 'Media'), toggle('Allow character voice messages', settings.voiceMessages !== false, value => commit(next => { next.voiceMessages = value }), 'Characters may send a voice message with a readable transcript. Tap Play to hear it with your chosen TTS.'))
   voice.append(ttsSettings(() => settings, commit, host.onCleanup))
@@ -591,14 +591,14 @@ function jevSettings(host: SettingsViewHost): HTMLDivElement {
 
 function notifications(host: SettingsViewHost): HTMLDivElement {
   const settings = host.draft; const commit = (mutate: (next: DevicePreferences) => void) => { const next = clone(settings); mutate(next); host.update(next) }
-  const { page, content } = host.page('Notifications', 'Device-wide behavior'); const card = el('section', 'lp-card lp-settings-section')
+  const { page, content } = host.page('알림', 'Device-wide behavior'); const card = el('section', 'lp-card lp-settings-section')
   card.append(toggle('Message notifications', settings.notifyMessages, (value) => commit((next) => { next.notifyMessages = value })), toggle('Contact notifications', settings.notifyContacts, (value) => commit((next) => { next.notifyContacts = value })), toggle('Tracker notifications', settings.notifyTrackers, (value) => commit((next) => { next.notifyTrackers = value })), toggle('Show notification previews', settings.notificationPreviews, (value) => commit((next) => { next.notificationPreviews = value })), toggle('Notification sounds', settings.notificationSounds, (value) => commit((next) => { next.notificationSounds = value }), 'Reserved for supported host audio surfaces.'), toggle('System push notifications', settings.pushNotifications, (value) => commit((next) => { next.pushNotifications = value })))
   content.appendChild(card); return page
 }
 
 function permissions(host: SettingsViewHost): HTMLDivElement {
   const { page, content } = host.page('Permissions', 'Lumiverse access'); const grid = el('div', 'lp-permission-grid'); const caps = host.capabilities
-  for (const [label, granted] of [['Generation', caps?.generation], ['Model tools', caps?.tools], ['Prompt memory', caps?.interceptor], ['Gallery', caps?.images], ['Remote images', caps?.corsProxy], ['Camera', caps?.imageGen], ['Floating phone', caps?.panels], ['Characters', caps?.characters], ['Personas', caps?.personas], ['Scene sync', caps?.sceneSync], ['Push', caps?.push]] as Array<[string, unknown]>) { const cell = el('div', 'lp-permission', label); cell.dataset.granted = String(Boolean(granted)); grid.appendChild(cell) }
+  for (const [label, granted] of [['Generation', caps?.generation], ['Model tools', caps?.tools], ['Prompt memory', caps?.interceptor], ['갤러리', caps?.images], ['Remote images', caps?.corsProxy], ['카메라', caps?.imageGen], ['Floating phone', caps?.panels], ['캐릭터', caps?.characters], ['Personas', caps?.personas], ['Scene sync', caps?.sceneSync], ['Push', caps?.push]] as Array<[string, unknown]>) { const cell = el('div', 'lp-permission', label); cell.dataset.granted = String(Boolean(granted)); grid.appendChild(cell) }
   const manage = button('Request or update permissions', 'lp-button'); manage.addEventListener('click', () => host.requestPermissions()); content.append(grid, manage); return page
 }
 
@@ -662,7 +662,7 @@ function imageDiagnostics(host: SettingsViewHost): HTMLDivElement {
     const text = JSON.stringify(host.imageDiagnostics || [], null, 2)
     void navigator.clipboard?.writeText(text).catch(() => {})
   }
-  const clear = button('Clear', 'lp-button lp-button-quiet'); clear.onclick = () => host.clearImageDiagnostics?.()
+  const clear = button('지우기', 'lp-button lp-button-quiet'); clear.onclick = () => host.clearImageDiagnostics?.()
   controls.append(refresh, copyAll, clear); content.append(controls)
   content.append(el('p', 'lp-copy', 'Runtime-only diagnostics. Pocket records bridge resolution, the exact sanitized provider payload it sent, completion results, and provider errors. Tokens, cookies, API keys, and huge image blobs are redacted.'))
   if (host.imageDiagnostics == null) {

@@ -48,17 +48,17 @@ function frameArtifact(artifact: HTMLElement, activity: PocketActivity, options:
 }
 
 const ICONS: Record<PocketActivity['kind'], string> = {
-  message: 'Pocket', 'tracker-change': 'Tracker', timeline: 'Timeline', note: 'Journal',
-  contact: 'Contact', image: 'Photo', weather: 'Weather', system: 'Pocket', call: 'Call',
+  message: '메시지', 'tracker-change': '트래커', timeline: '타임라인', note: '일기',
+  contact: '연락처', image: '사진', weather: '날씨', system: 'Pocket', call: '통화',
 }
 
 function presentationLabel(activity: PocketActivity): string {
   switch (activity.presentation?.kind) {
-    case 'sent': return 'Sent'
-    case 'received': return 'Received'
-    case 'observed': return 'Observed'
-    case 'referenced': return 'Referenced'
-    case 'batch': return 'Chat'
+    case 'sent': return '보냄'
+    case 'received': return '받음'
+    case 'observed': return '관찰됨'
+    case 'referenced': return '참조됨'
+    case 'batch': return '대화'
     default: return ICONS[activity.kind]
   }
 }
@@ -83,7 +83,7 @@ function recipientLine(activity: PocketActivity): string {
 
 function observedDeviceLine(activity: PocketActivity): string {
   const recipient = recipientLine(activity)
-  return recipient ? `${recipient}'s phone` : 'Another phone'
+  return recipient ? `${recipient}의 폰` : '다른 폰'
 }
 
 function resolveClockText(activity: PocketActivity, options: ActivityRenderOptions): string {
@@ -147,8 +147,8 @@ function buildBatchArtifact(
 
   const visible = presentation.batchMessages
   const hasVoice = visible.some((item) => item.format === 'voice')
-  const titleText = presentation.conversationTitle || activity.title || 'Group chat'
-  const openAria = `Open ${titleText} in Pocket`
+  const titleText = presentation.conversationTitle || activity.title || '그룹 대화'
+  const openAria = `Pocket에서 ${titleText} 열기`
 
   const primary = hasVoice ? el('div', 'pocket-inline-artifact pocket-inline-chat-transcript') : el('button', 'pocket-inline-artifact pocket-inline-chat-transcript')
   primary.dataset.kind = 'batch'
@@ -262,10 +262,10 @@ function buildMessageArtifact(
     primary.dataset.kind = presentation.kind
     primary.dataset.callStatus = call.status
 
-    const callerName = presentation.senderName || recipientLine(activity) || activity.title || 'Call'
+    const callerName = presentation.senderName || recipientLine(activity) || activity.title || '통화'
     const isObserved = presentation.kind === 'observed'
     const isSent = presentation.kind === 'sent'
-    const displayName = isSent ? `To ${callerName}` : callerName
+    const displayName = isSent ? `${callerName}에게` : callerName
     const durationText = formatCallDuration(call.durationSeconds)
     const ownerLine = observedDeviceLine(activity)
 
@@ -278,12 +278,12 @@ function buildMessageArtifact(
     const headRight = el('span', 'pk-call-chip')
     if (call.status === 'connected') {
       headRight.classList.add('is-live')
-      headRight.textContent = clockTime || 'Live'
+      headRight.textContent = clockTime || '실시간'
     } else if (call.status === 'missed') {
       headRight.classList.add('is-missed')
       headRight.append(pocketIcon('missed'), el('span', '', '부재중'))
     } else {
-      headRight.textContent = durationText || 'Ended'
+      headRight.textContent = durationText || '종료됨'
     }
     head.append(headLeft, headRight)
 
@@ -328,7 +328,7 @@ function buildMessageArtifact(
     foot.append(footChips, footDock)
     standby.append(head, body, foot)
     primary.append(standby)
-    primary.setAttribute('aria-label', `Open ${isObserved ? `${ownerLine} · ` : ''}${callerName} call in Pocket`)
+    primary.setAttribute('aria-label', `Pocket에서 ${isObserved ? `${ownerLine} · ` : ''}${callerName} 통화 열기`)
     primary.addEventListener('click', () => openRoute(activity.route))
 
     const screen = el('div', 'pk-screen')
@@ -340,7 +340,7 @@ function buildMessageArtifact(
 
   if (presentation.kind === 'sent') {
     const recipientName = recipientLine(activity)
-    const openAria = `Open ${recipientName || activity.title} in Pocket`
+    const openAria = `Pocket에서 ${recipientName || activity.title} 열기`
     const primary = isVoice ? el('div', 'pocket-inline-artifact pk-sent-card') : el('button', 'pocket-inline-artifact pk-sent-card')
     primary.dataset.kind = 'sent'
     if (!isVoice) {
@@ -349,12 +349,12 @@ function buildMessageArtifact(
       primary.addEventListener('click', () => openRoute(activity.route))
     } else {
       primary.setAttribute('role', 'region')
-      primary.setAttribute('aria-label', recipientName || 'Sent message')
+      primary.setAttribute('aria-label', recipientName || '보낸 메시지')
     }
 
     primary.append(sceneNav({
-      title: recipientName || 'Messages',
-      subtitle: 'Messages',
+      title: recipientName || '메시지',
+      subtitle: '메시지',
       actionIcon: 'phone',
       asButton: isVoice,
       openAria,
@@ -371,7 +371,7 @@ function buildMessageArtifact(
     if (isVoice) {
       bubble.append(renderInlineVoiceNode({
         text: activity.summary || '',
-        senderName: presentation.senderName || 'You',
+        senderName: presentation.senderName || '나',
         senderActorId: presentation.senderActorId,
       }, options.renderInlineVoice))
     } else {
@@ -379,7 +379,7 @@ function buildMessageArtifact(
     }
     col.append(bubble)
     row.append(col)
-    canvas.append(row, el('span', 'pk-delivery-receipt', clockTime ? `Delivered · ${clockTime}` : 'Delivered'))
+    canvas.append(row, el('span', 'pk-delivery-receipt', clockTime ? `전송됨 · ${clockTime}` : '전송됨'))
     primary.append(canvas)
 
     const screen = el('div', 'pk-screen')
@@ -401,7 +401,7 @@ function buildMessageArtifact(
     const deviceBar = el('div', 'pk-lock-device-bar')
     const ownerPill = el('span', 'pk-lock-owner-pill')
     ownerPill.append(pocketIcon('lock'), el('span', '', observedDeviceLine(activity)))
-    deviceBar.append(ownerPill, el('span', 'pk-lock-clock-mini', clockTime || 'Locked'))
+    deviceBar.append(ownerPill, el('span', 'pk-lock-clock-mini', clockTime || '잠김'))
     lockBody.append(deviceBar)
   }
 
@@ -413,11 +413,11 @@ function buildMessageArtifact(
     primary.addEventListener('click', () => openRoute(activity.route))
   } else {
     primary.setAttribute('role', 'region')
-    primary.setAttribute('aria-label', `Voice message from ${senderName}`)
+    primary.setAttribute('aria-label', `${senderName}님의 음성 메시지`)
   }
 
   const avatarWrap = el('span', 'pk-avatar-wrap')
-  avatarWrap.append(portrait(senderName || 'Messages', 'pocket-inline-avatar', options.avatarUrl, avatarColor(presentation.senderActorId || senderName)))
+  avatarWrap.append(portrait(senderName || '메시지', 'pocket-inline-avatar', options.avatarUrl, avatarColor(presentation.senderActorId || senderName)))
   const appCorner = el('span', 'pk-app-corner-badge')
   appCorner.dataset.app = 'messages'
   appCorner.setAttribute('aria-hidden', 'true')
@@ -426,8 +426,8 @@ function buildMessageArtifact(
 
   const main = el('span', 'pk-notif-main')
   const top = el('span', 'pk-notif-top')
-  // Keep "Messages" before sender in DOM order while visually ordering sender left & meta right.
-  const meta = el('span', 'pk-notif-meta', `Messages${clockTime ? ` · ${clockTime}` : ''}`)
+  // Keep "메시지" before sender in DOM order while visually ordering sender left & meta right.
+  const meta = el('span', 'pk-notif-meta', `메시지${clockTime ? ` · ${clockTime}` : ''}`)
   top.append(meta)
 
   if (isVoice) {
@@ -499,7 +499,7 @@ function buildActivityStack(
     arrow.textContent = '›'
     receipt.append(label, copy, arrow)
 
-    receipt.setAttribute('aria-label', `Open ${activity.presentation?.conversationTitle || activity.title} in Pocket`)
+    receipt.setAttribute('aria-label', `Pocket에서 ${activity.presentation?.conversationTitle || activity.title} 열기`)
     receipt.addEventListener('click', () => openRoute(activity.route))
     stack.appendChild(receipt)
 
@@ -508,7 +508,7 @@ function buildActivityStack(
       const details = document.createElement('details')
       details.className = 'pocket-receipt-details'
       const toggle = document.createElement('summary')
-      toggle.textContent = 'Provenance'
+      toggle.textContent = '출처 정보'
       const summary = document.createElement('span')
       summary.textContent = detail
       details.append(toggle, summary)

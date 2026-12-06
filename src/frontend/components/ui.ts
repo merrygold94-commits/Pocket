@@ -97,7 +97,7 @@ export function showPocketSheet(anchor: HTMLElement, title: string, content: HTM
   const panel = el('div', 'lp-sheet-panel')
   const heading = el('h2', 'lp-title', title)
   dialog.setAttribute('aria-label', title)
-  const close = el('button', 'lp-button lp-sheet-close', options.closeLabel || 'Done'); close.type = 'button'
+  const close = el('button', 'lp-button lp-sheet-close', options.closeLabel || '완료'); close.type = 'button'
   const home = content.parentNode
   const marker = document.createComment('sheet content')
   home?.insertBefore(marker, content)

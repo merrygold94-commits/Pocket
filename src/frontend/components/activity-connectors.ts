@@ -66,8 +66,8 @@ function connector(group: ActivityConnectorEntry[], open: (activity: PocketActiv
   }
   const section = document.createElement('section'); section.className = 'pocket-connector'
   const heading = document.createElement('button'); heading.type = 'button'; heading.className = 'pocket-connector-heading'
-  heading.textContent = first.activity.presentation?.conversationTitle || first.activity.title || 'Messages'
-  heading.setAttribute('aria-label', `Open ${heading.textContent} in Pocket`)
+  heading.textContent = first.activity.presentation?.conversationTitle || first.activity.title || '메시지'
+  heading.setAttribute('aria-label', `Pocket에서 ${heading.textContent} 열기`)
   heading.addEventListener('click', () => open(group.at(-1)!.activity))
   section.append(heading)
   for (const { activity } of group) {

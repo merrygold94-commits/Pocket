@@ -195,7 +195,7 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
 function groupEditor(host: MessagesViewHost, conversation: PocketConversation | null): HTMLDivElement {
   if (host.readOnlyDevice) return host.empty('Inspection mode', 'Switch back to the roleplay Persona device to modify group membership.')
   let saveGroup = () => {}
-  const { page, content } = host.page(conversation ? 'Group Details' : 'New Group', 'Choose at least two contacts', { label: 'Save', callback: () => saveGroup() })
+  const { page, content } = host.page(conversation ? 'Group Details' : 'New Group', 'Choose at least two contacts', { label: '저장', callback: () => saveGroup() })
   const title = el('input', 'lp-input')
   title.placeholder = 'Group name'
   title.value = host.groupDraft?.title ?? conversation?.title ?? ''
@@ -210,7 +210,7 @@ function groupEditor(host: MessagesViewHost, conversation: PocketConversation | 
     count.textContent = `${participants.length} selected · choose at least two people`
     selectedNames.replaceChildren(...participants.map(id => el('span', 'lp-chip', resolvePocketActor(host.state, id)?.name || id)))
     save.disabled = participants.length < 2 || host.groupSaving
-    if (host.groupSaving) save.textContent = 'Saving…'
+    if (host.groupSaving) save.textContent = '저장 중…'
   }
   title.addEventListener('input', remember)
   const search = el('input', 'lp-input'); search.type = 'search'; search.placeholder = 'Search group members'
@@ -297,7 +297,7 @@ function handoffActivity(host: MessagesViewHost, conversation: PocketConversatio
   if (completed) {
     const open = button('Open RP', 'lp-handoff-action'); open.addEventListener('click', () => host.openRoleplay()); primary.appendChild(open)
   } else if (failed) {
-    const retry = button('Retry', 'lp-handoff-action'); retry.addEventListener('click', () => host.continueRelay()); primary.appendChild(retry)
+    const retry = button('다시 시도', 'lp-handoff-action'); retry.addEventListener('click', () => host.continueRelay()); primary.appendChild(retry)
   }
   activity.appendChild(primary)
 
@@ -370,7 +370,7 @@ function referenceAttachment(host: MessagesViewHost, reference: PocketContextRef
   if (reference.status === 'armed') {
     const roleplay = button('Return to roleplay', 'lp-reference-action')
     roleplay.addEventListener('click', () => host.openRoleplay())
-    const cancel = button('Cancel', 'lp-reference-action lp-reference-action-quiet')
+    const cancel = button('취소', 'lp-reference-action lp-reference-action-quiet')
     cancel.addEventListener('click', () => host.cancelReference(reference.id))
     actions.append(roleplay, cancel)
   } else if (reference.status === 'failed') {
@@ -421,8 +421,8 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     const conversations = host.state.conversations.filter((conversation) => !conversation.archived && Boolean(conversation.channel==='dating')===Boolean(dating) && conversationVisibleOnDevice(host.state, conversation, host.deviceOwnerActorId)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
     const selecting = Boolean(host.selectionMode && !host.readOnlyDevice && !dating)
     const inboxMenu = !dating && !host.readOnlyDevice && Boolean(host.setSelectionMode)
-    const { page, content } = host.page('Messages', `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`, !host.readOnlyDevice && (selecting || !inboxMenu) ? {
-      label: selecting ? 'Cancel' : 'New', callback: () => selecting ? host.setSelectionMode?.(false) : host.selectConversation('', 'new-group'),
+    const { page, content } = host.page('메시지', `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`, !host.readOnlyDevice && (selecting || !inboxMenu) ? {
+      label: selecting ? '취소' : 'New', callback: () => selecting ? host.setSelectionMode?.(false) : host.selectConversation('', 'new-group'),
     } : undefined)
     content.classList.add('lp-conversation-list')
     if (inboxMenu && !selecting) {
@@ -523,7 +523,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   menuSheet.appendChild(menuAction('Generation info', () => host.showConversationGenerationInfo(conversation.id)))
   menuSheet.appendChild(menuAction('Outgoing prompt', () => host.showOutgoingPrompt(conversation.id)))
   if (!dating && !host.readOnlyDevice && host.deleteConversations) {
-    const remove = menuAction('Delete conversation', () => host.deleteConversations?.([conversation.id], menuToggle)); menuSheet.append(remove)
+    const remove = menuAction('대화 삭제', () => host.deleteConversations?.([conversation.id], menuToggle)); menuSheet.append(remove)
   }
   menu.append(menuToggle, menuSheet)
   nav.append(back, title, menu)
@@ -613,8 +613,8 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       copy.append(el('strong','',pending?'Developing photo…':'Photo interrupted'),el('span','',pending?'Rendering the shot':message.photo.error||'Photo generation stopped.'))
       status.append(indicator,copy)
       if (!host.readOnlyDevice) {
-        const action=pending?'stop':'retry',control=button(action==='stop'?'Stop':'Retry','lp-message-photo-control')
-        control.type='button';control.setAttribute('aria-label',`${action==='stop'?'Stop':'Retry'} photo from ${message.senderName}`)
+        const action=pending?'stop':'retry',control=button(action==='stop'?'Stop':'다시 시도','lp-message-photo-control')
+        control.type='button';control.setAttribute('aria-label',`${action==='stop'?'Stop':'다시 시도'} photo from ${message.senderName}`)
         control.onclick=()=>host.send('lumiphone:message_photo_control',{conversationId:conversation.id,messageId:message.id,action});status.append(control)
       }
       bubble.append(status)
@@ -625,7 +625,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       tools.addEventListener('click', event => { if ((event.target as HTMLElement).closest('button')) dismissActions?.() }, { capture: true })
       if (message.generation && !host.readOnlyDevice) {
         const retry = button('↻', 'lp-bubble-action')
-        retry.textContent = 'Retry message'; retry.type = 'button'; retry.title = 'Retry'
+        retry.textContent = 'Retry message'; retry.type = 'button'; retry.title = '다시 시도'
         retry.setAttribute('aria-label', `Retry message from ${message.senderName}`)
         retry.addEventListener('click', () => host.send('lumiphone:retry_message', { conversationId: conversation.id, messageId: message.id }))
         tools.appendChild(retry)

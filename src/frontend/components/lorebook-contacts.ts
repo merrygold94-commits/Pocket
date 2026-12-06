@@ -115,7 +115,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
     const form = el('fieldset', 'lp-lorebook-review-grid')
     const selected = new Set(drafts.flatMap((draft, index) => !draft.existingContactId && !draft.matchWarning ? [index] : []))
     const save = button('Save selected contacts', 'lp-button lp-button-primary'), back = button('Change source entries', 'lp-button lp-button-quiet')
-    const updateSave = () => { save.disabled = busy || !selected.size; save.textContent = `Save ${selected.size} selected contact${selected.size === 1 ? '' : 's'}` }
+    const updateSave = () => { save.disabled = busy || !selected.size; save.textContent = `${selected.size} 저장 selected contact${selected.size === 1 ? '' : 's'}` }
     for (const [index, draft] of drafts.entries()) {
       const card = el('fieldset', 'lp-lorebook-person')
       const legend = el('legend', 'lp-title', draft.name); card.append(legend)
@@ -133,14 +133,14 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
         input.value = value; input.maxLength = max; input.oninput = () => update(input.value)
         return fieldBlock(title, input)
       }
-      card.append(field('Name', draft.name, 120, value => { draft.name = value; legend.textContent = value.trim() || 'Unnamed NPC'; addLabel.textContent = `Add ${value.trim() || 'unnamed NPC'}` }), field('Compact profile', draft.identityBrief, 1_200, value => { draft.identityBrief = value }, true))
+      card.append(field('이름', draft.name, 120, value => { draft.name = value; legend.textContent = value.trim() || 'Unnamed NPC'; addLabel.textContent = `Add ${value.trim() || 'unnamed NPC'}` }), field('간단 프로필', draft.identityBrief, 1_200, value => { draft.identityBrief = value }, true))
       const details = el('details', 'lp-lorebook-profile-details'); details.append(el('summary', '', 'Role, aliases & phone profile'))
-      details.append(field('Role', draft.role, 120, value => { draft.role = value }), fieldBlock('Aliases (one per line)', (() => {
+      details.append(field('역할', draft.role, 120, value => { draft.role = value }), fieldBlock('Aliases (one per line)', (() => {
         const aliases = el('textarea', 'lp-textarea'); aliases.value = draft.aliases.join('\n'); aliases.maxLength = 2_880
         aliases.oninput = () => { draft.aliases = aliases.value.split('\n').map(alias => alias.trim()).filter(Boolean) }; return aliases
       })()))
       draft.phoneProfile ||= { personality: '', appearance: '', textingStyle: '' }
-      for (const [key, title, max] of [['personality', 'Personality', 600], ['appearance', 'Appearance', 360], ['textingStyle', 'Texting style', 600]] as const) details.append(field(title, draft.phoneProfile[key], max, value => { draft.phoneProfile![key] = value }, true))
+      for (const [key, title, max] of [['personality', '성격', 600], ['appearance', '외모', 360], ['textingStyle', '문자 스타일', 600]] as const) details.append(field(title, draft.phoneProfile[key], max, value => { draft.phoneProfile![key] = value }, true))
       card.append(details); form.append(card)
     }
     back.onclick = () => { renderSources(); status.textContent = '' }
@@ -152,7 +152,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
         if (closed) return
         const summary = el('section', 'lp-lorebook-result'), ornament = el('span', 'lp-lorebook-progress-symbol', '✦'); ornament.setAttribute('aria-hidden', 'true')
         summary.append(ornament, el('h3', '', 'Contacts ready'), el('p', 'lp-copy', `Added ${result.addedCount || 0} contact${result.addedCount === 1 ? '' : 's'}. Reused ${result.reusedCount || 0} existing profile${result.reusedCount === 1 ? '' : 's'}.`), el('p', 'lp-copy', 'Open a contact to save its reusable identity to NPC Bank.'))
-        status.textContent = ''; const done = button('Done', 'lp-button lp-button-primary'); done.onclick = () => sheet.dismiss(); summary.append(done); stage.replaceChildren(summary); done.focus()
+        status.textContent = ''; const done = button('완료', 'lp-button lp-button-primary'); done.onclick = () => sheet.dismiss(); summary.append(done); stage.replaceChildren(summary); done.focus()
       } catch (error) { if (!closed) fail(error) }
       finally { busy = false; form.disabled = back.disabled = false; updateSave() }
     }

@@ -15,7 +15,7 @@ export function renderBank(h:NativeHost,root:HTMLElement,back:HTMLElement):void 
   const editor=(title:string,...children:Node[])=>{root.append(header(title,subBack(h,['loan_add','bill_add'].includes(panel)?'plans':'home')),scroll(...children));root.classList.add('na-editor')}
   if(['add','pay','transfer'].includes(panel)){
     const incoming=panel==='add',transfer=panel==='transfer',title=incoming?'돈 추가':transfer?'송금':'결제 기록'
-    const amount=input(h,'bank-amount','금액','number'),label=input(h,'bank-label',transfer?'받는 사람':'설명'),category=select(h,'bank-category','카테고리',['Food','Travel','Home','Shopping','Gift','Salary','Transfer','Other'].map(c=>[c,c]),incoming?'Salary':transfer?'Transfer':'Food')
+    const amount=input(h,'bank-amount','금액','number'),label=input(h,'bank-label',transfer?'받는 사람':'설명'),category=select(h,'bank-category','카테고리',['Food','Travel','홈','Shopping','Gift','Salary','Transfer','Other'].map(c=>[c,c]),incoming?'Salary':transfer?'Transfer':'Food')
     amount.classList.add('bk-amount-field');const available=el('div','bk-available');available.append(el('span','','사용 가능 잔액'),el('strong','',money(wallet.balance)))
     editor(title,available,form(h,title,[amount,label,category,...(!incoming?[input(h,'bank-payer','결제자','text','You')]:[])],incoming?'잔액에 추가':transfer?'송금하기':'결제 저장',d=>send('transaction',{amount:Math.abs(Number(d['bank-amount']))*(incoming?1:-1),label:transfer?`${d['bank-label']}에게 송금`:d['bank-label'],category:d['bank-category'],payer:d['bank-payer']||'You'})));return
   }

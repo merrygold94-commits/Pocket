@@ -61,7 +61,7 @@ export function wallpaperImageControl(
   const modes=el('div','lp-wallpaper-modes');if(useDefault)modes.append(useDefault,clear)
   const actions = el('div', 'lp-wallpaper-actions')
   const presets = button('Pocket Wallpapers', 'lp-button lp-button-quiet lp-wallpaper-presets-button')
-  presets.addEventListener('click', () => showWallpaperGallery(presets, current, target.endsWith('chat') ? 'Chat' : 'Home', change))
+  presets.addEventListener('click', () => showWallpaperGallery(presets, current, target.endsWith('chat') ? '채팅' : '홈', change))
   actions.append(presets)
   for (const [mode, text] of [['gallery', '갤러리'], ['upload', '업로드'], ['url', '이미지 URL']] as const) {
     const choose = button(text, 'lp-button lp-button-quiet')

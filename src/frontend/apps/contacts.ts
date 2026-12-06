@@ -71,7 +71,7 @@ function draftPayload(draft: PocketContactDraft): Record<string, unknown> {
 
 function contactEditor(host: ContactsViewHost, contact: PocketContact | null, draft: PocketContactDraft | null = null): HTMLDivElement {
   let saveContact = () => {}
-  const { page, content } = host.page(contact ? '연락처 설정' : draft ? '초안 수정' : '새 연락처', contact?.source.kind || (draft ? '생성된 미리보기 · 저장되지 않음' : 'Pocket NPC'), { label: 'Save', callback: () => saveContact() })
+  const { page, content } = host.page(contact ? '연락처 설정' : draft ? '초안 수정' : '새 연락처', contact?.source.kind || (draft ? '생성된 미리보기 · 저장되지 않음' : 'Pocket NPC'), { label: '저장', callback: () => saveContact() })
   page.classList.add('lp-contact-create')
   const name = el('input', 'lp-input'); name.placeholder = '이름'; name.value = contact?.name || draft?.name || ''
   const role = el('input', 'lp-input'); role.placeholder = '역할'; role.value = contact?.role || draft?.role || ''
@@ -118,7 +118,7 @@ function contactEditor(host: ContactsViewHost, contact: PocketContact | null, dr
   if (contact) {
     const { section, body } = sectionBlock(
       '연락처 사진',
-      contact.sourceAvatarUrl ? 'Uses the linked source image unless you choose a Pocket override.' : 'Choose any Pocket/Lumiverse gallery image as a local override.',
+      contact.sourceAvatarUrl ? 'Pocket에서 재정의하지 않는 한 연결된 원본 이미지를 사용합니다.' : '로컬 이미지로 사용할 Pocket/Lumiverse 갤러리 이미지를 선택하세요.',
       'lp-card lp-contact-photo-editor',
     )
     const actions = actionGroup()
@@ -163,24 +163,24 @@ function contactEditor(host: ContactsViewHost, contact: PocketContact | null, dr
   }
   if (photoCard) content.appendChild(photoCard)
   content.append(
-    fieldBlock('Name', name),
-    fieldBlock('Role', role),
-    fieldBlock('Compact profile', description, 'Stable identity, role, and relationship summary.'),
-    fieldBlock('Personality', personality, 'Stable social and temperamental traits that shape conversation.'),
-    fieldBlock('Minimal appearance', appearance, 'Only recognizable details worth occasional reference in texts.'),
-    fieldBlock('Texting quirks', textingStyle, 'Casing, punctuation, slang/register, dialect when established, emoji or kaomoji habits, abbreviations, and message rhythm.'),
-    fieldBlock('Current scene note', sceneNote, 'Temporary state, objective, or reason they are here.'),
+    fieldBlock('이름', name),
+    fieldBlock('역할', role),
+    fieldBlock('간단 프로필', description, '고정된 신원, 역할, 관계 요약.'),
+    fieldBlock('성격', personality, '대화를 형성하는 고정된 사회적/기질적 특징.'),
+    fieldBlock('외모 요약', appearance, '문자에서 가끔 언급될 만한 한눈에 알아볼 수 있는 특징.'),
+    fieldBlock('문자 습관', textingStyle, '문장부호, 어조, 방언, 이모지 습관, 줄임말, 메시지 리듬 등.'),
+    fieldBlock('현재 장면 메모', sceneNote, '임시 상태, 목적, 여기에 있는 이유.'),
     colorRow, colorModeLabel, relationshipLabel, talkRow, fragmentRow,
     sceneRow, pinRow, relevantRow, remoteRow, ambientHereRow,
   )
   if (contact) {
     if (contact.source.kind === 'character') content.append(identityProfileControls(host.identityProfiles || [], 'character', contact.id, host.send, () => ({ name: name.value, role: role.value, identityBrief: description.value, phoneProfile: { personality: personality.value, appearance: appearance.value, textingStyle: textingStyle.value } })))
     if (contact.avatarOverrideUrl && contact.sourceAvatarUrl) {
-      const sourcePhoto = button('Use source photo', 'lp-button lp-button-quiet')
+      const sourcePhoto = button('원본 사진 사용', 'lp-button lp-button-quiet')
       sourcePhoto.addEventListener('click', () => host.send('lumiphone:set_contact_photo', { contactId: contact.id, useSource: true }))
       content.appendChild(sourcePhoto)
     }
-    const remove = button('Delete contact', 'lp-button lp-button-danger')
+    const remove = button('연락처 삭제', 'lp-button lp-button-danger')
     remove.addEventListener('click', () => { host.send('lumiphone:delete', { kind: 'contact', id: contact.id }); host.select('', 'list') })
     content.appendChild(remove)
   }
@@ -194,37 +194,37 @@ function importView(host: ContactsViewHost): HTMLDivElement {
 function quickGenerateView(host: ContactsViewHost): HTMLDivElement {
   const active=[...host.operations.values()].find(entry=>entry.task==='npc-contact'&&!['complete','error'].includes(entry.phase))
   const draft=host.npcDraft
-  const {page,content}=host.page(draft?'Review contact':'Quick Generate',active?'Writing profile…':draft?'Unsaved profile':'Make someone for this story')
+  const {page,content}=host.page(draft?'연락처 검토':'빠른 생성',active?'프로필 작성 중…':draft?'저장되지 않은 프로필':'이 이야기를 위한 인물 만들기')
   page.classList.add('lp-npc-review')
   if(draft){
     if(draft.avatarUrl){const image=el('img','lp-npc-review-photo');image.src=draft.avatarUrl;image.alt=`${draft.name} portrait`;image.style.objectPosition=`${draft.avatarFocus?.x??50}% ${draft.avatarFocus?.y??50}%`;content.append(image)}
     else {const placeholder=el('div','lp-npc-review-placeholder',draft.name.slice(0,1));placeholder.setAttribute('aria-hidden','true');content.append(placeholder)}
     const heading=el('div','lp-npc-review-heading');heading.append(el('h2','',draft.name),el('p','lp-copy',draft.role))
-    const details=disclosure('Profile details',el('p','lp-copy',draft.identityBrief))
+    const details=disclosure('프로필 상세',el('p','lp-copy',draft.identityBrief))
     if(draft.phoneProfile?.personality)details.append(el('p','lp-copy',draft.phoneProfile.personality))
-    const save=button(draft.avatarUrl?`Save ${draft.name}`:'Save without photo','lp-button lp-button-primary')
+    const save=button(draft.avatarUrl?`${draft.name} 저장`:'사진 없이 저장','lp-button lp-button-primary')
     save.disabled=Boolean(active)||Boolean(host.collectionSaving)
     if(host.collectionSaving)save.textContent='Saving contact…'
     save.onclick=()=>{save.disabled=true;save.textContent='Saving contact…';host.saveCollection('lumiphone:save_contact',{contact:draftPayload(draft)})}
     const portraits=el('div','lp-npc-review-tools');portraits.setAttribute('role','group');portraits.setAttribute('aria-label','Contact portrait')
-    const gallery=button('Gallery','lp-button lp-button-quiet');gallery.disabled=!host.capabilities?.images;gallery.onclick=()=>host.choosePhoto()
-    const upload=button('Upload','lp-button lp-button-quiet');upload.disabled=!host.capabilities?.images;upload.onclick=()=>host.uploadPhoto()
-    const generate=button(draft.avatarUrl?'Retake portrait':'Generate portrait','lp-button lp-button-quiet');generate.disabled=!host.capabilities?.imageGen||Boolean(active);generate.onclick=()=>host.generateDraftPhoto()
+    const gallery=button('갤러리','lp-button lp-button-quiet');gallery.disabled=!host.capabilities?.images;gallery.onclick=()=>host.choosePhoto()
+    const upload=button('업로드','lp-button lp-button-quiet');upload.disabled=!host.capabilities?.images;upload.onclick=()=>host.uploadPhoto()
+    const generate=button(draft.avatarUrl?'초상화 다시 촬영':'초상화 생성','lp-button lp-button-quiet');generate.disabled=!host.capabilities?.imageGen||Boolean(active);generate.onclick=()=>host.generateDraftPhoto()
     portraits.append(gallery,upload,generate)
-    const secondary=el('div','lp-npc-review-tools'),edit=button('Edit profile','lp-directory-link'),retry=button('Regenerate profile','lp-directory-link')
+    const secondary=el('div','lp-npc-review-tools'),edit=button('프로필 수정','lp-directory-link'),retry=button('프로필 재생성','lp-directory-link')
     edit.onclick=()=>host.select('','draft');retry.disabled=Boolean(active)||!host.capabilities?.generation
     retry.onclick=()=>host.send('lumiphone:generate_contact',{description:draft.sourceDescription})
     secondary.append(edit,retry)
-    if(host.previousNpcDraft){const previous=button('Previous version','lp-directory-link');previous.onclick=()=>host.restorePreviousNpcDraft();secondary.append(previous)}
+    if(host.previousNpcDraft){const previous=button('이전 버전','lp-directory-link');previous.onclick=()=>host.restorePreviousNpcDraft();secondary.append(previous)}
     content.append(heading,save,portraits,details,secondary)
   }else{
-    const brief=el('textarea','lp-textarea');brief.value=host.generationBrief;brief.rows=4;brief.maxLength=2000;brief.placeholder='A sleepy florist with a sharp wit…';brief.oninput=()=>host.updateGenerationBrief(brief.value)
-    const generate=button(active?'Generating…':'Generate NPC','lp-button lp-button-primary');generate.disabled=Boolean(active)||!host.capabilities?.generation
+    const brief=el('textarea','lp-textarea');brief.value=host.generationBrief;brief.rows=4;brief.maxLength=2000;brief.placeholder='날카로운 위트를 지닌 졸린 꽃집 주인…';brief.oninput=()=>host.updateGenerationBrief(brief.value)
+    const generate=button(active?'생성 중…':'NPC 생성','lp-button lp-button-primary');generate.disabled=Boolean(active)||!host.capabilities?.generation
     generate.onclick=()=>{if(!brief.value.trim()){brief.focus();return}generate.disabled=true;host.send('lumiphone:generate_contact',{description:brief.value.trim()})}
-    content.append(fieldBlock('Character brief',brief),generate)
-    const manual=button('Create manually','lp-directory-link');manual.onclick=()=>host.select('','new');content.append(manual)
+    content.append(fieldBlock('캐릭터 개요',brief),generate)
+    const manual=button('직접 만들기','lp-directory-link');manual.onclick=()=>host.select('','new');content.append(manual)
   }
-  if(active){const progress=el('div','lp-operation-progress');progress.dataset.operationRequest=active.requestId;progress.dataset.phase=active.phase;progress.setAttribute('role','status');const message=el('strong','',active.message||'Writing profile…');message.dataset.operationMessage='true';progress.append(el('span','lp-indeterminate'),message);content.append(progress)}
+  if(active){const progress=el('div','lp-operation-progress');progress.dataset.operationRequest=active.requestId;progress.dataset.phase=active.phase;progress.setAttribute('role','status');const message=el('strong','',active.message||'프로필 작성 중…');message.dataset.operationMessage='true';progress.append(el('span','lp-indeterminate'),message);content.append(progress)}
   return page
 }
 
@@ -237,36 +237,36 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
   if (host.selectedView === 'new') return contactEditor(host, null)
   if (contact && host.selectedView === 'config') return contactEditor(host, contact)
   if (contact && host.selectedView === 'detail') {
-    const { page, content } = host.page(contact.name, contact.role, { label: 'Edit', callback: () => host.select(contact.id, 'config') })
+    const { page, content } = host.page(contact.name, contact.role, { label: '수정', callback: () => host.select(contact.id, 'config') })
     const hero = el('div', 'lp-card lp-contact-detail')
-    hero.append(avatar(contact), identityBlock({ name: contact.name, description: contact.identityBrief || contact.description || 'No compact identity brief.', prominent: true, centered: true }))
+    hero.append(avatar(contact), identityBlock({ name: contact.name, description: contact.identityBrief || contact.description || '간단한 신원 정보가 없습니다.', prominent: true, centered: true }))
     if (contact.sceneNote) hero.append(el('p', 'lp-scene-note', contact.sceneNote))
     const phoneProfile = contact.phoneProfile
     if (phoneProfile && (phoneProfile.personality || phoneProfile.appearance || phoneProfile.textingStyle)) {
       const profileCard = el('div', 'lp-card lp-contact-phone-profile')
-      profileCard.appendChild(el('div', 'lp-eyebrow', 'Phone profile'))
-      if (phoneProfile.personality) profileCard.appendChild(el('p', 'lp-copy', `Personality: ${phoneProfile.personality}`))
-      if (phoneProfile.appearance) profileCard.appendChild(el('p', 'lp-copy', `Appearance: ${phoneProfile.appearance}`))
-      if (phoneProfile.textingStyle) profileCard.appendChild(el('p', 'lp-copy', `Texting: ${phoneProfile.textingStyle}`))
-      content.appendChild(disclosure('Phone voice & appearance', profileCard))
+      profileCard.appendChild(el('div', 'lp-eyebrow', '휴대폰 프로필'))
+      if (phoneProfile.personality) profileCard.appendChild(el('p', 'lp-copy', `성격: ${phoneProfile.personality}`))
+      if (phoneProfile.appearance) profileCard.appendChild(el('p', 'lp-copy', `외모: ${phoneProfile.appearance}`))
+      if (phoneProfile.textingStyle) profileCard.appendChild(el('p', 'lp-copy', `문자: ${phoneProfile.textingStyle}`))
+      content.appendChild(disclosure('음성 및 외모', profileCard))
     }
     const source = contact.source.kind === 'character' ? 'Linked Character' : contact.source.kind === 'council' ? 'Linked Council member' : `Pocket NPC · ${contact.source.origin}`
     hero.append(el('span', 'lp-eyebrow', `${source} · ${contact.relationship === 'close' ? 'Close connection' : 'Background actor'}`))
     const profileMode = el('select', 'lp-select')
-    for (const [value, label] of [['default', 'Use Context setting'], ['compact', 'Compact profile'], ['full', 'Full profile']]) { const option = el('option', '', label); option.value = value; profileMode.append(option) }
+    for (const [value, label] of [['default', '컨텍스트 설정 사용'], ['compact', '간단 프로필'], ['full', '전체 프로필']]) { const option = el('option', '', label); option.value = value; profileMode.append(option) }
     profileMode.value = contact.contextPolicy.profileMode || 'default'
     profileMode.onchange = () => host.send('lumiphone:set_contact_profile_mode', {contactId:contact.id, mode:profileMode.value})
-    content.append(fieldBlock('Profile used for replies', profileMode))
+    content.append(fieldBlock('답장에 사용할 프로필', profileMode))
     const presence = el('div', 'lp-card')
     presence.append(
-      el('div', 'lp-title', contact.presence.inScene ? 'Here now' : 'Not in current scene'),
-      el('p', 'lp-copy', `${contact.contextPolicy.pinned ? 'Pinned to model context' : 'Included only while in scene'}${contact.presence.lastSceneAt ? ` · last scene ${formatDate(contact.presence.lastSceneAt)}` : ''}`),
-      el('p', 'lp-copy', `${contact.generationPolicy.relevant ? 'Generation-relevant' : 'Excluded from Pocket generation'} · ${contact.messagingPolicy.remoteEligible ? 'Remote-message eligible' : 'No remote messages'}${contact.messagingPolicy.allowAmbientInScene ? ' · ambient override while here' : ''}`),
+      el('div', 'lp-title', contact.presence.inScene ? '현재 장면에 있음' : '현재 장면에 없음'),
+      el('p', 'lp-copy', `${contact.contextPolicy.pinned ? '모델 컨텍스트에 고정됨' : '장면에 있을 때만 포함됨'}${contact.presence.lastSceneAt ? ` · last scene ${formatDate(contact.presence.lastSceneAt)}` : ''}`),
+      el('p', 'lp-copy', `${contact.generationPolicy.relevant ? '생성 시 참조됨' : 'Pocket 생성에서 제외됨'} · ${contact.messagingPolicy.remoteEligible ? '원격 메시지 수신 가능' : '원격 메시지 수신 안 함'}${contact.messagingPolicy.allowAmbientInScene ? ' · ambient override while here' : ''}`),
     )
     const presenceControls = el('div', 'lp-row')
     presenceControls.setAttribute('role', 'group')
     presenceControls.setAttribute('aria-label', 'Current scene presence')
-    for (const [label, inScene] of [['Here', true], ['Away', false]] as const) {
+    for (const [label, inScene] of [['참여 중', true], ['자리 비움', false]] as const) {
       const choice = button(label, 'lp-button lp-button-quiet')
       choice.setAttribute('aria-pressed', String(contact.presence.inScene === inScene))
       choice.disabled = contact.presence.inScene === inScene
@@ -293,7 +293,7 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
         'Stable identity and texting style saved separately from this story.',
         'lp-card',
       )
-      const saveBank = button(bankEntry ? 'Update NPC Bank' : contact.source.bankId ? 'Restore NPC Bank' : 'Save to NPC Bank', 'lp-button lp-button-quiet')
+      const saveBank = button(bankEntry ? 'Update NPC Bank' : contact.source.bankId ? 'Restore NPC Bank' : 'NPC 뱅크에 저장', 'lp-button lp-button-quiet')
       saveBank.addEventListener('click', () => host.send('lumiphone:npc_bank_save', { contactId: contact.id }))
       bankBody.appendChild(saveBank)
       content.appendChild(bankCard)

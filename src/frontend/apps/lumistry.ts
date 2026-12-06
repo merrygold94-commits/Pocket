@@ -345,7 +345,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
     if(h.ui.editorSource!==p){h.ui.editorSource=p;h.ui.editorInitial=profileEditSignature(p);}
     card.addEventListener('submit', e => e.preventDefault());
     const section=h.ui.characterSection||'identity';
-    if(self){const nav=el('nav','lumistry-library-actions');nav.setAttribute('aria-label','Character Studio sections');for(const [id,name] of [['identity','Basics'],['appearance','Appearance'],['details','More details']]){const b=act(name,()=>{h.ui.characterSection=id;h.render();});b.setAttribute('aria-current',section===id?'page':'false');nav.append(b);}card.append(nav);}
+    if(self){const nav=el('nav','lumistry-library-actions');nav.setAttribute('aria-label','Character Studio sections');for(const [id,name] of [['identity','Basics'],['appearance','외모'],['details','More details']]){const b=act(name,()=>{h.ui.characterSection=id;h.render();});b.setAttribute('aria-current',section===id?'page':'false');nav.append(b);}card.append(nav);}
     if(!self||section==='identity'){card.append(el('h2', 'lp-title', self ? 'Your Lumistry profile' : 'Review profile draft'), control('Display name / alias', p.alias, v => p.alias = v), control('Age', String(p.age || ''), v => p.age = Number(v), 'number'), choices('Pronouns', p.pronouns, DATING_OPTIONS.pronouns, v => p.pronouns = v), control('About me', p.bio, v => p.bio = v, 'textarea'));
     const anon = el('label', 'lp-row'), check = el('input');
     check.type = 'checkbox';
@@ -356,7 +356,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
     if(!self||section==='appearance'){
     const looks=el('details','lumistry-editor-appearance');looks.dataset.lumistryDetail='profile-appearance';looks.append(el('summary','','Physical appearance'),el('p','lp-copy','These details guide your photos. Public profile selections and private interests are edited separately.'));
     if(p.person){const labels:Record<string,string>={tags:'Species / overall appearance',skin:'Skin, fur or scales',face:'Face',eyes:'Eyes',hair:'Hair',build:'Build',height:'Height',distinctive:'Distinctive features',usualStyle:'Usual clothing & style'};for(const [key,label] of Object.entries(labels)){if(key==='height'&&!p.person.appearance.height)continue;looks.append(control(label,p.person.appearance[key as keyof typeof p.person.appearance]||'',v=>(p.person!.appearance as Record<string,string>)[key]=v,'textarea'));}}
-    else looks.append(control('Appearance',p.phoneProfile.appearance,v=>p.phoneProfile.appearance=v,'textarea'));
+    else looks.append(control('외모',p.phoneProfile.appearance,v=>p.phoneProfile.appearance=v,'textarea'));
     if(self){looks.open=true;looks.dataset.forceOpen='true';}
     card.append(looks);}
     if (!self)
@@ -717,7 +717,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     const brand = el('span', 'lumistry-brand');
     brand.setAttribute('aria-hidden', 'true');
     brand.append(icon('brand'));
-    nav.append(act('Back', h.back, false, 'chevronLeft'), el('span', 'lp-nav-title', 'Lumistry'), brand);
+    nav.append(act('뒤로', h.back, false, 'chevronLeft'), el('span', 'lp-nav-title', 'Lumistry'), brand);
     page.append(nav);
     if (h.owner !== h.state.pocketPersonaActorId) {
         const entries = Object.entries(h.state.lumistry || {}).filter(([owner, d]) => owner === h.owner || d.profiles.some(p => p.contactId === h.owner));
@@ -893,12 +893,12 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     if (h.ui.busy) {
         const status = el('div', 'lumistry-inline-status');const statusText=el('span','',h.ui.status||'Working…');statusText.dataset.lumistryInlineStatus='';status.append(statusText);
         status.setAttribute('role', 'status');
-        status.append(act('Cancel', () => h.action('cancel'), false, 'x'));
+        status.append(act('취소', () => h.action('cancel'), false, 'x'));
         content.append(status);
     }
     if (h.ui.photoTarget) {
         const p = h.ui.photoTarget, box = el('div', 'lp-card lp-stack');
-        box.append(control('Photo description', h.ui.photoBrief || '', v => h.ui.photoBrief = v, 'textarea'), act('사진 1장 생성', () => h.action('photo', { profileId: p, description: h.ui.photoBrief || '' }), true, 'camera'), act('Back', () => { h.ui.photoTarget = undefined; h.render(); }, false, 'chevronLeft'));
+        box.append(control('Photo description', h.ui.photoBrief || '', v => h.ui.photoBrief = v, 'textarea'), act('사진 1장 생성', () => h.action('photo', { profileId: p, description: h.ui.photoBrief || '' }), true, 'camera'), act('뒤로', () => { h.ui.photoTarget = undefined; h.render(); }, false, 'chevronLeft'));
         content.append(box);
         return page;
     }
@@ -913,7 +913,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         let bankPart:HTMLElement=el('details');
         const settings=h.ui.generationDraft ||= structuredClone(d.generationSettings);
         if(destination==='app') {
-        const label = el('label', 'lp-label', 'Theme'), select = el('select', 'lp-select');
+        const label = el('label', 'lp-label', '테마'), select = el('select', 'lp-select');
         for (const [value, name] of [['sticker', 'Sticker Lab'], ['distillery', 'Distillery'], ['modern', 'Modern']]) {
             const option = el('option', '', name); option.value = value; option.selected = (h.ui.appThemeDraft??d.theme) === value; select.append(option);
         }
@@ -1167,7 +1167,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         const hints=el('div','lumistry-shared-hints');for(const hint of sharedInterestHints(d.self,p))hints.append(el('span','lumistry-tag',hint));if(hints.childElementCount)profile.querySelector('.lumistry-profile-body')?.prepend(hints);
         content.append(profile);
         const swipe = el('div', 'lumistry-actions lumistry-swipe');
-        swipe.append(act('Pass', () => h.action('pass', { profileId: p.id }), false, 'x'), act('Like', () => h.action('like', { profileId: p.id }), true, 'doodle:heart'), act('Super Like', () => h.action('like', { profileId: p.id, super: true }), false, 'doodle:star'));
+        swipe.append(act('Pass', () => h.action('pass', { profileId: p.id }), false, 'x'), act('좋아요', () => h.action('like', { profileId: p.id }), true, 'doodle:heart'), act('Super Like', () => h.action('like', { profileId: p.id, super: true }), false, 'doodle:star'));
         for (const b of swipe.querySelectorAll('button'))
             b.disabled = h.ui.busy;
         page.classList.add('lumistry-discover');

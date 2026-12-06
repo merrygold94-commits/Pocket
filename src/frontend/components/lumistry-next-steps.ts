@@ -84,15 +84,15 @@ function renderDatingToolsContent(h: NextStepsHost): HTMLElement {
         const review = el('section', 'lumistry-stage-review');
         review.setAttribute('aria-label', 'Review draft change');
         review.append(el('p', '', '입력창에 이미 작성 중인 텍스트가 있습니다.'), el('p', '', h.ui.pending));
-        const actionLabels: Record<string, string> = { 'Add to draft': '작성 중인 내용에 추가', 'Replace draft': '내용 대체', 'Cancel': '취소' };
-        for (const label of ['Add to draft', 'Replace draft', 'Cancel'])
+        const actionLabels: Record<string, string> = { 'Add to draft': '작성 중인 내용에 추가', 'Replace draft': '내용 대체', '취소': '취소' };
+        for (const label of ['Add to draft', 'Replace draft', '취소'])
             review.append(action(actionLabels[label] || label, () => {
                 if (!h.valid() || h.ui.pending !== pending)
                     return;
-                if (label !== 'Cancel')
+                if (label !== '취소')
                     h.stage(label === 'Add to draft' ? h.draft() + '\n\n' + pending : pending);
                 h.ui.pending = undefined;
-                if (label !== 'Cancel')
+                if (label !== '취소')
                     h.ui.planner = undefined;
                 h.render();
             }));
@@ -136,7 +136,7 @@ function renderDatingToolsContent(h: NextStepsHost): HTMLElement {
         editor.append(choices);
         const clock = snapshotActivityClock(h.state);
         editor.append(el('p', 'lp-copy', clock.storyAt ? `Story clock: ${clock.storyAt}` : clock.storyTimeLabel ? `Story time: ${clock.storyTimeLabel}` : 'Story calendar unknown. Describe the timing in your own words.'));
-        editor.append(use, action('Cancel', () => {
+        editor.append(use, action('취소', () => {
             if (!h.valid() || h.ui.planner !== v)
                 return;
             h.ui.planner = undefined;

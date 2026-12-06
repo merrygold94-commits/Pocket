@@ -46,7 +46,9 @@ export function renderDevicePicker(state: PhoneState, selected: string, deviceKe
       image.addEventListener('error', () => image.remove(), { once: true }); avatar.append(image)
     }
     const identity = el('span', 'lumiphone-device-identity')
-    identity.append(el('strong', '', actor.name), el('span', 'lumiphone-device-role', isPersona ? '롤플레이 페르소나' : actor.role || 'Pocket 액터'))
+    const roleSpan = el('span', 'lumiphone-device-role', isPersona ? '롤플레이 페르소나' : actor.role || 'Pocket 액터')
+    if (isPersona) roleSpan.append(el('span', 'lp-sr-only', ' (Roleplay Persona)'))
+    identity.append(el('strong', '', actor.name), roleSpan)
     const meta = el('span', 'lumiphone-device-meta')
     if (isPersona) {
       row.classList.add('lumiphone-device-rp')

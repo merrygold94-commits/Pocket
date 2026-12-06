@@ -71,7 +71,7 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     label.id = id + '_label'; section.setAttribute('aria-labelledby', label.id)
     rail.id = id; rail.tabIndex = 0; rail.setAttribute('role', 'region'); rail.setAttribute('aria-label', `${title} app cards`); rail.dataset.storeFocus = `rail:${key}`
     const previous = button('‹', 'lp-store-rail-control'), next = button('›', 'lp-store-rail-control')
-    for (const [control, direction] of [[previous, 'Previous'], [next, 'Next']] as const) { control.setAttribute('aria-label', `${direction} ${title.toLowerCase()} apps`); control.setAttribute('aria-controls', id); control.dataset.storeFocus = `${key}:${direction}`; control.disabled = Boolean(ui.pending) }
+    for (const [control, direction] of [[previous, '이전'], [next, '다음']] as const) { control.setAttribute('aria-label', `${direction} ${title.toLowerCase()} apps`); control.setAttribute('aria-controls', id); control.dataset.storeFocus = `${key}:${direction}`; control.disabled = Boolean(ui.pending) }
     previous.disabled = true
     const update = () => { previous.disabled = Boolean(ui.pending) || rail.scrollLeft < 1; next.disabled = Boolean(ui.pending) || (rail.clientWidth > 0 && rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1) }
     const move = (amount: number) => {
@@ -83,7 +83,7 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     rail.onkeydown = event => {
       if (event.target !== rail || ui.pending) return
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(rail.clientWidth * (event.key === 'ArrowRight' ? .9 : -.9)) }
-      else if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); rail.scrollLeft = event.key === 'Home' ? 0 : rail.scrollWidth }
+      else if (event.key === '홈' || event.key === 'End') { event.preventDefault(); rail.scrollLeft = event.key === '홈' ? 0 : rail.scrollWidth }
     }
     controls.append(previous, next); heading.append(label, controls); section.append(heading, rail); rails.push({ node: rail, key, update }); discovery.append(section)
     return rail

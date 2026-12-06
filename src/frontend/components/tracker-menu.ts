@@ -22,8 +22,8 @@ export function trackerMenu(anchor: HTMLButtonElement, select: (id: string) => v
     const items = [...menu.querySelectorAll('button')], index = items.indexOf(document.activeElement as HTMLButtonElement)
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true) }
     else if (event.key === 'Tab') close(true)
-    else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-      event.preventDefault(); items[event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length]?.focus()
+    else if (['ArrowDown', 'ArrowUp', '홈', 'End'].includes(event.key)) {
+      event.preventDefault(); items[event.key === '홈' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length]?.focus()
     }
   })
   anchor.parentElement!.append(menu); document.addEventListener('pointerdown', outside, true); menu.querySelector('button')?.focus()

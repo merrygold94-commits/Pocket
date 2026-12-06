@@ -187,7 +187,7 @@ export function trackerEditor(host: TrackerViewHost, current: PhoneTracker | nul
     const draft = collect()
     try { validateTrackerConfig(draft) } catch (failure) { error.textContent = failure instanceof Error ? failure.message : String(failure); error.hidden = false; error.scrollIntoView({ block: 'nearest' }); return }
     if (host.saving) return
-    const save = page.querySelector<HTMLButtonElement>('.lp-nav-action:last-child')!; save.disabled = true; save.textContent = 'Saving…'
+    const save = page.querySelector<HTMLButtonElement>('.lp-nav-action:last-child')!; save.disabled = true; save.textContent = '저장 중…'
     host.save({ ...draft, id: current?.id, command: current ? 'configure' : 'create' })
   }
   if (current) { const remove = button('트래커 삭제', 'lp-button lp-button-danger'); remove.disabled = host.pending; remove.addEventListener('click', () => host.send('lumiphone:delete', { kind: 'tracker', id: current.id })); content.append(remove) }
