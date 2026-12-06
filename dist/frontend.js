@@ -22661,7 +22661,7 @@ function acknowledgeFilterSave(ui, saved, scope, completed = false) {
 }
 function filterChips(filters, remove) {
   const box = el("div", "lumistry-filter-chips");
-  box.setAttribute("aria-label", "Active filters");
+  box.setAttribute("aria-label", "활성 필터");
   const items = [["age", `${filters.minAge}–${filters.maxAge}세`], ["distance", filters.distanceMode === "setting" ? "이 세계관 내 전체" : `${filters.maxKm}km 이내`], ...Object.entries(filters.excludedValues || {}).filter(([, v]) => v.length).map(([key, values]) => [key, `Exclude ${fieldLabel(key)}: ${values.join(", ")}`, true]), ...Object.entries(filters.traits?.choices || {}).filter(([, v]) => Object.keys(v).length).map(([key, v]) => [key, `${wishlistLabel(key)}: ${Object.entries(v).slice(0, 3).map(([value, feeling]) => ({ prefer: "Prefer ", open: "Open to ", avoid: "Avoid " })[feeling] + value).join("; ")}${Object.keys(v).length > 3 ? "…" : ""}`]), ...Object.entries(filters.connection || {}).filter(([k, v]) => k !== "version" && !!v).map(([key, value]) => ["connection:" + key, `${key === "sugarRole" ? "My sugar role" : fieldLabel(key)}: ${Array.isArray(value) ? value.join(", ") : typeof value === "object" ? "Selected partner exclusions" : value}`]), ...Object.entries(filters.fields).filter(([, f]) => f.mode !== "any" && f.value.trim()).map(([k, f]) => [k, `${fieldLabel(k)}: ${f.value}${f.mode === "required" ? " · Must have" : " · Preferred"}`])];
   for (const [key, label, excluded] of items) {
     const chip = remove ? button(label + (!excluded && ["age", "distance"].includes(key) ? " ↺" : " ×"), "lp-button lumistry-filter-chip") : el("span", "lumistry-filter-chip", label);
@@ -22743,7 +22743,7 @@ function renderSimpleFilters(h, d, controls) {
   const renderStory = () => {
     const sugarRole = f.connection?.sugarRole || ownSugarRole(d.self);
     const story = el("section", "lumistry-wishlist-story");
-    story.setAttribute("aria-label", "My ideal match");
+    story.setAttribute("aria-label", "나의 이상형");
     story.append(el("small", "", "내가 찾는 이상형"));
     const sentence = el("p");
     const phrase = (key, text) => {
@@ -22773,7 +22773,7 @@ function renderSimpleFilters(h, d, controls) {
       const choices = wishlistChoices(f, key);
       if (!choices.length)
         continue;
-      const groups = [["Essential", choices.filter((c) => c.essential && c.feeling === "prefer")], ["Exclude", choices.filter((c) => c.essential && c.feeling === "avoid")], ["Prefer", choices.filter((c) => !c.essential && c.feeling === "prefer")], ["Prefer to avoid", choices.filter((c) => !c.essential && c.feeling === "avoid")], ["Open to", choices.filter((c) => c.feeling === "open")]];
+      const groups = [["필수", choices.filter((c) => c.essential && c.feeling === "prefer")], ["제외", choices.filter((c) => c.essential && c.feeling === "avoid")], ["선호", choices.filter((c) => !c.essential && c.feeling === "prefer")], ["비선호", choices.filter((c) => !c.essential && c.feeling === "avoid")], ["열려 있음", choices.filter((c) => c.feeling === "open")]];
       const parts = groups.filter(([, rows]) => rows.length).map(([label, rows]) => label + " " + (rows.length > 3 ? rows.slice(0, 3).map((c) => c.value).join(" or ") + ` and ${rows.length - 3} more` : rows.map((c) => c.value).join(" or ")));
       const b = act(wishlistLabel(key) + ": " + parts.join("; "), () => navigate(key));
       b.classList.add("lumistry-wishlist-phrase");
@@ -22797,7 +22797,7 @@ function renderSimpleFilters(h, d, controls) {
     return story;
   };
   let story = renderStory();
-  box.append(el("h2", "lp-title", "Who I want"), story);
+  box.append(el("h2", "lp-title", "이상형 설정"), story);
   const error = el("p", "lumistry-error");
   error.setAttribute("role", "alert");
   const stale = filterSignature(d.filters) !== filterSignature(session.baseline);
@@ -22844,7 +22844,7 @@ function renderSimpleFilters(h, d, controls) {
     const category = el("select", "lp-select");
     category.setAttribute("aria-label", "Picker category");
     for (const name of ["", ...new Set(entries.map((e) => e.group))]) {
-      const o = el("option", "", name || "All categories");
+      const o = el("option", "", name || "모든 카테고리");
       o.value = name;
       category.append(o);
     }
@@ -22869,12 +22869,12 @@ function renderSimpleFilters(h, d, controls) {
       const start = picker.page * 24;
       count.textContent = `${filtered.length} choices · showing ${filtered.length ? start + 1 : 0}–${Math.min(start + 24, filtered.length)}`;
       if (start)
-        pager.append(act("Previous choices", () => {
+        pager.append(act("이전 선택", () => {
           picker.page--;
           draw();
         }));
       if (start + 24 < filtered.length)
-        pager.append(act("Next choices", () => {
+        pager.append(act("다음 선택", () => {
           picker.page++;
           draw();
         }));
@@ -22885,7 +22885,7 @@ function renderSimpleFilters(h, d, controls) {
         count.textContent = entries.length + " available choices";
       }
       for (const entry of (showRows ? filtered : []).slice(start, start + 24)) {
-        const selected = wishlistChoices(f, key).find((c) => c.value === entry.value), b = act(entry.label + (selected ? " · " + (selected.essential ? "Essential " : "") + { prefer: "Prefer", open: "Open to", avoid: "Avoid" }[selected.feeling] : "") + (!entry.active ? " · Inactive" : ""), () => {
+        const selected = wishlistChoices(f, key).find((c) => c.value === entry.value), b = act(entry.label + (selected ? " · " + (selected.essential ? "Essential " : "") + { prefer: "선호", open: "열려 있음", avoid: "Avoid" }[selected.feeling] : "") + (!entry.active ? " · Inactive" : ""), () => {
           picker.value = entry.value;
           session.focus = "choice";
           session.bulk = undefined;
@@ -22930,7 +22930,7 @@ function renderSimpleFilters(h, d, controls) {
       focus.append(el("strong", "", entry.label));
       if (!entry.active)
         focus.append(el("p", "lp-copy", entry.reason || "Inactive in this world. This choice remains saved."));
-      for (const [value, label] of [["prefer", "좋아요"], ["open", "Open"], ["avoid", "Avoid"]]) {
+      for (const [value, label] of [["prefer", "좋아요"], ["open", "열기"], ["avoid", "Avoid"]]) {
         const b = act(label, () => change(entry.value, value, selected?.essential || false));
         b.setAttribute("aria-pressed", String(selected?.feeling === value));
         focus.append(b);
@@ -22951,7 +22951,7 @@ function renderSimpleFilters(h, d, controls) {
     bulk.append(el("summary", "", "일괄 작업"));
     const bulkFeeling = el("select", "lp-select");
     bulkFeeling.setAttribute("aria-label", "Bulk feeling");
-    for (const [v, label] of [["open", "Open to"], ["prefer", "Prefer"], ["avoid", "Prefer to avoid"], ["unspecified", "Clear choices"]]) {
+    for (const [v, label] of [["open", "열려 있음"], ["prefer", "선호"], ["avoid", "비선호"], ["unspecified", "선택 초기화"]]) {
       const o = el("option", "", label);
       o.value = v;
       bulkFeeling.append(o);
@@ -22983,7 +22983,7 @@ function renderSimpleFilters(h, d, controls) {
     }), bulkReview);
     edit.append(search, category, onlyLabel, count, focus, rows, pager);
     if (searchFirst)
-      edit.append(act("Browse suggestions", () => {
+      edit.append(act("추천 둘러보기", () => {
         picker.browsing = true;
         draw();
       }));
@@ -23016,8 +23016,8 @@ function renderSimpleFilters(h, d, controls) {
       const edit = el("section", "lumistry-wishlist-core");
       edit.dataset.wishlistCore = key;
       if (key === "gender") {
-        edit.append(el("strong", "", "Who would you like to meet?"));
-        for (const [value, label] of [["woman", "Women"], ["man", "Men"], ["nonbinary", "Nonbinary"]]) {
+        edit.append(el("strong", "", "어떤 분을 만나고 싶으신가요?"));
+        for (const [value, label] of [["woman", "여성"], ["man", "남성"], ["nonbinary", "논바이너리"]]) {
           const on = wishlistChoices(f, "gender").some((c) => c.value === value && c.feeling === "prefer");
           const b = act(label, () => {
             choose("gender", value, on ? "unspecified" : "prefer", true);
@@ -23026,7 +23026,7 @@ function renderSimpleFilters(h, d, controls) {
           b.setAttribute("aria-pressed", String(on));
           edit.append(b);
         }
-        const everyone = act("Everyone", () => {
+        const everyone = act("모두", () => {
           clearCategory("gender", true);
           refresh();
         });
@@ -23053,8 +23053,8 @@ function renderSimpleFilters(h, d, controls) {
       }
       if (key === "distance") {
         const select = el("select", "lp-select");
-        select.setAttribute("aria-label", "Distance");
-        for (const [value, label] of [["50", "Nearby · within 50 km"], ["setting", "Anywhere in this setting"], ["custom", "Custom distance"]]) {
+        select.setAttribute("aria-label", "거리");
+        for (const [value, label] of [["50", "Nearby · within 50 km"], ["setting", "Anywhere in this setting"], ["custom", "사용자 지정 거리"]]) {
           const o = el("option", "", label);
           o.value = value;
           o.disabled = value === "setting" && !reviewedSettingKey(d);
@@ -23083,12 +23083,12 @@ function renderSimpleFilters(h, d, controls) {
           i.value = String(f.maxKm);
           i.setAttribute("aria-label", "Custom distance (km)");
           i.addEventListener("input", () => f.maxKm = i.value === "" ? NaN : Number(i.value));
-          edit.append(i, act("Update distance", refresh));
+          edit.append(i, act("거리 업데이트", refresh));
         }
       }
       if (key === "intentions") {
         edit.append(el("strong", "", "Which connections interest you?"), el("p", "lp-copy", "Choose any combination. Preferences stay flexible unless essential."));
-        for (const [label, value] of [["Dating", "short-term dating"], ["Long-term", "long-term relationship"], ["Casual", "casual dating"], ["Friendship", "friendship"], ["Sugar relationship", "sugar relationship"]]) {
+        for (const [label, value] of [["데이팅", "short-term dating"], ["진지한 관계", "long-term relationship"], ["가벼운 만남", "casual dating"], ["친구", "friendship"], ["스폰서 관계", "sugar relationship"]]) {
           const selected = wishlistChoices(f, "intentions").find((c) => c.value === value && c.feeling === "prefer");
           const b = act(label, () => {
             choose("intentions", value, selected ? "unspecified" : "prefer", selected?.essential || false);
@@ -23135,7 +23135,7 @@ function renderSimpleFilters(h, d, controls) {
           const select = el("select", "lp-select");
           select.setAttribute("aria-label", wishlistLabel(field));
           for (const v of ["", ...options]) {
-            const o = el("option", "", v || "No requirement");
+            const o = el("option", "", v || "조건 없음");
             o.value = v;
             select.append(o);
           }
@@ -23174,7 +23174,7 @@ function renderSimpleFilters(h, d, controls) {
     edit.append(requirements);
     edit.append(el("h3", "", "외모, 라이프스타일 및 기타"), el("p", "lp-copy", "선호, 열린 마음, 기피 중 선택하세요. 정말 중요한 조건만 필수로 지정하고 나머지는 열어두세요."));
     const add = el("select", "lp-select");
-    add.setAttribute("aria-label", "Add a preference");
+    add.setAttribute("aria-label", "선호 조건 추가");
     const groups = [["외모", ["skinTone", "bodyType", "hairTexture", "eyeColor", "height"]], ["People & life", ["species", "temperament", "preferences", "interests", "occupation", "drinking", "smoking", "parenthood", "childrenPlans", "relationshipStatus", "monogamy", "orientation", "religion"]], ["Adult compatibility", ["sexualRole", "sexualInterests", "libido", "kinks", "boundaries", "dealbreakers"]], ["World & saved choices", [...new Set([...d.worldFields.map((w) => w.key), ...wishlistKeys(f).filter((k) => !Object.hasOwn(DATING_OPTIONS, k) && !["species"].includes(k))])]]];
     const placeholder = el("option", "", "선호 조건 추가…");
     placeholder.value = "";
@@ -23293,7 +23293,7 @@ function renderSimpleFilters(h, d, controls) {
       warning.append(el("p", "", "Saving changed preferences may stop the current creation run. Completed people and saved drafts remain."), act("Save changed filters", () => {
         session.confirmRun = true;
         submit();
-      }), act("Keep editing", () => warning.remove()));
+      }), act("계속 편집", () => warning.remove()));
       box.append(warning);
       return;
     }
@@ -23305,10 +23305,10 @@ function renderSimpleFilters(h, d, controls) {
     const dialog = el("section", "lp-card");
     dialog.setAttribute("role", "alertdialog");
     dialog.setAttribute("aria-label", "Unsaved filter changes");
-    dialog.append(el("p", "", "Your wishlist has unsaved changes."), act("Keep editing", () => {
+    dialog.append(el("p", "", "Your wishlist has unsaved changes."), act("계속 편집", () => {
       h.ui.filterLeave = undefined;
       refresh();
-    }), act("Discard changes", () => {
+    }), act("변경사항 버리기", () => {
       const go = h.ui.filterLeave;
       session.draft = structuredClone(session.baseline);
       h.ui.filterLeave = undefined;
@@ -26940,7 +26940,7 @@ function editor(h, p, self) {
   if (self) {
     const nav = el("nav", "lumistry-library-actions");
     nav.setAttribute("aria-label", "Character Studio sections");
-    for (const [id, name] of [["identity", "Basics"], ["appearance", "외모"], ["details", "More details"]]) {
+    for (const [id, name] of [["identity", "기본 정보"], ["appearance", "외모"], ["details", "상세 정보"]]) {
       const b = act4(name, () => {
         h.ui.characterSection = id;
         h.render();
@@ -26951,7 +26951,7 @@ function editor(h, p, self) {
     card.append(nav);
   }
   if (!self || section === "identity") {
-    card.append(el("h2", "lp-title", self ? "Your Lumistry profile" : "Review profile draft"), control("Display name / alias", p.alias, (v) => p.alias = v), control("Age", String(p.age || ""), (v) => p.age = Number(v), "number"), choices("Pronouns", p.pronouns, DATING_OPTIONS.pronouns, (v) => p.pronouns = v), control("About me", p.bio, (v) => p.bio = v, "textarea"));
+    card.append(el("h2", "lp-title", self ? "Your Lumistry profile" : "Review profile draft"), control("Display name / alias", p.alias, (v) => p.alias = v), control("Age", String(p.age || ""), (v) => p.age = Number(v), "number"), choices("대명사", p.pronouns, DATING_OPTIONS.pronouns, (v) => p.pronouns = v), control("자기소개", p.bio, (v) => p.bio = v, "textarea"));
     const anon = el("label", "lp-row"), check = el("input");
     check.type = "checkbox";
     check.checked = p.anonymous;
@@ -26962,7 +26962,7 @@ function editor(h, p, self) {
   if (!self || section === "appearance") {
     const looks = el("details", "lumistry-editor-appearance");
     looks.dataset.lumistryDetail = "profile-appearance";
-    looks.append(el("summary", "", "Physical appearance"), el("p", "lp-copy", "These details guide your photos. Public profile selections and private interests are edited separately."));
+    looks.append(el("summary", "", "외모 묘사"), el("p", "lp-copy", "These details guide your photos. Public profile selections and private interests are edited separately."));
     if (p.person) {
       const labels = { tags: "Species / overall appearance", skin: "Skin, fur or scales", face: "Face", eyes: "Eyes", hair: "Hair", build: "Build", height: "Height", distinctive: "Distinctive features", usualStyle: "Usual clothing & style" };
       for (const [key, label] of Object.entries(labels)) {
@@ -27044,7 +27044,7 @@ function editor(h, p, self) {
       }
       const a = person.availability;
       if (!self)
-        dossier.append(control("Daily routine", a.routine, (v) => a.routine = v, "textarea"), control("App habits", a.appHabits, (v) => a.appHabits = v, "textarea"), control("Typical reply minimum (seconds)", String(a.minReplySeconds), (v) => a.minReplySeconds = Number(v), "number"), control("Typical reply maximum (seconds)", String(a.maxReplySeconds), (v) => a.maxReplySeconds = Number(v), "number"));
+        dossier.append(control("일상 루틴", a.routine, (v) => a.routine = v, "textarea"), control("앱 사용 습관", a.appHabits, (v) => a.appHabits = v, "textarea"), control("Typical reply minimum (seconds)", String(a.minReplySeconds), (v) => a.minReplySeconds = Number(v), "number"), control("Typical reply maximum (seconds)", String(a.maxReplySeconds), (v) => a.maxReplySeconds = Number(v), "number"));
       privateSection.append(dossier);
     }
     if (!self && p.photoPlan.length) {
@@ -27052,7 +27052,7 @@ function editor(h, p, self) {
       plans.append(el("summary", "", "Individual photo descriptions"));
       p.photoPlan.forEach((plan, i) => {
         const row = el("div", "lp-stack");
-        row.append(el("h3", "lp-title", `Photo ${i + 1}`), control("Caption", plan.caption, (v) => plan.caption = v), control("What the photo shows", plan.description, (v) => plan.description = v, "textarea"), control(plan.visual ? "Fallback prompt (editing switches to custom prompt)" : "Image prompt", plan.prompt, (v) => {
+        row.append(el("h3", "lp-title", `Photo ${i + 1}`), control("캡션", plan.caption, (v) => plan.caption = v), control("What the photo shows", plan.description, (v) => plan.description = v, "textarea"), control(plan.visual ? "Fallback prompt (editing switches to custom prompt)" : "Image prompt", plan.prompt, (v) => {
           plan.prompt = v;
           plan.visual = undefined;
         }, "textarea"));
@@ -27077,7 +27077,7 @@ function editor(h, p, self) {
     card.append(privateSection);
   }
   card.append(el("p", "lp-copy", "Public fields are visible to matches. Private fields are in-character secrets; relevant facts can still be sent to your model/provider as private context. Comma-separate multiple values."));
-  const save = act4(self ? "Save profile" : "Accept NPC", () => {
+  const save = act4(self ? "프로필 저장" : "Accept NPC", () => {
     if (self)
       h.ui.profileDiffPending = publicProfileDiff(datingFor(h.state, h.owner).self, p);
     h.action(self ? "self" : h.ui.editingNpc ? "edit" : "accept", { profile: p, ...self && h.ui.selfBaseline !== undefined ? { baseline: h.ui.selfBaseline } : {} });
@@ -27155,7 +27155,7 @@ function profileCard(h, p, canManage = false) {
     nextHero.classList.add("lumistry-hero");
     if (inventory.length > 1) {
       const pagination = el("div", "lumistry-photo-pagination");
-      pagination.setAttribute("aria-label", "Profile photos");
+      pagination.setAttribute("aria-label", "프로필 사진");
       inventory.forEach((_, i) => {
         const dot = button("", "lumistry-photo-segment");
         dot.setAttribute("aria-label", `Photo ${i + 1} of ${inventory.length}`);
@@ -27164,7 +27164,7 @@ function profileCard(h, p, canManage = false) {
         pagination.append(dot);
       });
       nextHero.append(pagination);
-      for (const [label, offset, cls, ico] of [["Previous photo", -1, "previous", "chevronLeft"], ["Next photo", 1, "next", "chevronRight"]]) {
+      for (const [label, offset, cls, ico] of [["이전 사진", -1, "previous", "chevronLeft"], ["다음 사진", 1, "next", "chevronRight"]]) {
         const arrow = act4(label, () => showPhoto((index + offset + inventory.length) % inventory.length, label), false, ico);
         arrow.classList.add("lumistry-photo-arrow", "lumistry-photo-" + cls);
         arrow.setAttribute("aria-label", label);
@@ -27292,7 +27292,7 @@ function profileCard(h, p, canManage = false) {
       option.value = value;
       item.append(option);
     };
-    addItem("bio", "Bio");
+    addItem("bio", "소개");
     p.person?.prompts.forEach((_q, i) => addItem(`answer:${i}`, `Answer ${i + 1}`));
     p.photoPlan.forEach((_plan, i) => addItem(`caption:${i}`, `Caption ${i + 1}`));
     const rewrite = act4("다시 쓰기 초안 작성", () => {
@@ -27362,7 +27362,7 @@ function connectionActions(h, p, x) {
   if (x.status === "matched" && x.conversationId) {
     card.append(act4("데이트 채팅 열기", () => h.openConversation(x.conversationId), true, "chat"));
     if (h.planDate)
-      card.append(act4("Plan a date", () => h.planDate(x.conversationId)));
+      card.append(act4("데이트 계획하기", () => h.planDate(x.conversationId)));
     card.append(renderAgreedDateSummaries(h.state, h.owner, x.conversationId, (id) => h.openTimeline?.(id)));
     if (p.privateFields.photoOpener && !h.state.conversations.find((c) => c.id === x.conversationId)?.messages.length) {
       const opener = act4("받는 사진 만들기", () => h.action("photo", { profileId: p.id, incoming: true }), false, "camera");
@@ -27380,7 +27380,7 @@ function connectionActions(h, p, x) {
       ordinary.disabled = !agreed || h.ui.busy;
     });
     label.append(check, el("span", "lp-copy", "Both characters have agreed to exchange contact details."));
-    const ordinary = act4("Open ordinary Messages", () => {
+    const ordinary = act4("일반 메시지 열기", () => {
       if (agreed)
         h.action("exchange", { profileId: p.id, confirmed: true });
     }, false, "chat");
@@ -27397,7 +27397,7 @@ function connectionActions(h, p, x) {
   return card;
 }
 function connectionStatus(x) {
-  return x.status === "error" ? "Needs attention" : x.status === "evaluating" ? "Checking interest" : x.status === "pending" ? "Pending" : x.status === "matched" ? "Matched" : title(x.status);
+  return x.status === "error" ? "Needs attention" : x.status === "evaluating" ? "Checking interest" : x.status === "pending" ? "대기 중" : x.status === "matched" ? "매치됨" : title(x.status);
 }
 function matchTile(h, p, x) {
   const tile = button("", "lumistry-match-card");
@@ -27434,7 +27434,7 @@ function inboxRow(h, p, x, cachedConversation) {
     time.dateTime = latest.createdAt;
     top.append(time);
   }
-  const preview = latest ? `${latest.sender === "persona" ? "You: " : ""}${latest.text || (latest.datingPhoto || latest.imageId ? "Photo" : "Message")}` : "You matched. Say hello.";
+  const preview = latest ? `${latest.sender === "persona" ? "You: " : ""}${latest.text || (latest.datingPhoto || latest.imageId ? "Photo" : "메시지")}` : "매치되었습니다. 인사를 건네보세요.";
   copy.append(top, el("span", "lumistry-inbox-preview", preview));
   row.append(avatar, copy);
   const unread = conversationUnreadForDevice(h.state, c, h.owner);
@@ -27456,7 +27456,7 @@ function sectionHeading(titleText, subtitle) {
 function savedProfileControls(h) {
   const box = el("details", "lp-card lp-stack lumistry-saved-profiles");
   box.dataset.lumistryDetail = "saved-profiles";
-  box.append(el("summary", "", "Saved dating profiles"), el("p", "lp-copy", "Keep private reusable copies for your other chats. Load a copy to review it, then Save profile to apply. Matches and conversations stay in their original chat."));
+  box.append(el("summary", "", "저장된 데이팅 프로필"), el("p", "lp-copy", "Keep private reusable copies for your other chats. Load a copy to review it, then Save profile to apply. Matches and conversations stay in their original chat."));
   const refresh = act4(h.ui.savedProfiles ? "Refresh saved copies" : "Browse saved copies", () => h.action("saved_profile_list"));
   refresh.disabled = h.ui.busy;
   box.append(refresh);
@@ -27570,7 +27570,7 @@ function renderLumistryContent(h) {
   }
   const tabs = el("nav", "lumistry-tabs");
   tabs.setAttribute("aria-label", "Lumistry tabs");
-  for (const [key, label, ico] of [["discover", "Discover", "flask"], ["matches", "Matches", "molecule"], ["inbox", "Inbox", "testChat"], ["self", "Me", "beakerPerson"]]) {
+  for (const [key, label, ico] of [["discover", "탐색", "flask"], ["matches", "매치", "molecule"], ["inbox", "받은편지함", "testChat"], ["self", "내 정보", "beakerPerson"]]) {
     const b = act4(label, () => {
       if (profileEditorDirty(h.ui)) {
         h.ui.editorLeave = () => {
@@ -27618,7 +27618,7 @@ function renderLumistryContent(h) {
     h.ui.matchNoticeKey = key;
     notice.dataset.new = String(fresh);
     notice.setAttribute("role", fresh ? "status" : "region");
-    notice.setAttribute("aria-label", "New matches");
+    notice.setAttribute("aria-label", "새 매치");
     notice.setAttribute("aria-live", fresh ? "polite" : "off");
     notice.append(el("strong", "", notices.length > 1 ? `${notices.length} new matches` : notices[0].forced ? "Match created" : "You liked each other."));
     for (const n of notices) {
@@ -27645,7 +27645,7 @@ function renderLumistryContent(h) {
     const warning = el("section", "lp-card lp-stack");
     warning.setAttribute("role", "alertdialog");
     warning.setAttribute("aria-label", "Unsaved profile changes");
-    warning.append(el("h2", "lp-title", "Unsaved changes"), el("p", "lp-copy", "Keep editing or discard this draft. Your saved profile has not changed."), act4("Keep editing", () => {
+    warning.append(el("h2", "lp-title", "Unsaved changes"), el("p", "lp-copy", "Keep editing or discard this draft. Your saved profile has not changed."), act4("계속 편집", () => {
       h.ui.editorLeave = undefined;
       h.render();
     }), act4("Discard changes and leave", () => {
@@ -27662,7 +27662,7 @@ function renderLumistryContent(h) {
     warning.dataset.draftWarning = "true";
     warning.setAttribute("role", "alertdialog");
     warning.setAttribute("aria-label", "Unsaved preferences");
-    warning.append(el("h2", "lp-title", "Unsaved preferences"), el("p", "lp-copy", "Keep editing or discard this draft before leaving. Saved preferences have not changed."), act4("Keep editing", () => {
+    warning.append(el("h2", "lp-title", "Unsaved preferences"), el("p", "lp-copy", "Keep editing or discard this draft before leaving. Saved preferences have not changed."), act4("계속 편집", () => {
       h.ui.preferenceLeave = undefined;
       h.render();
     }), act4("Discard changes and leave", () => {
@@ -27703,7 +27703,7 @@ function renderLumistryContent(h) {
   if (h.ui.tab === "filters") {
     content.append(renderSimpleFilters(h, d, { ageRange, choices, height: (value, change) => heightControl(h, value, change, true) }));
     const extras = el("details");
-    extras.append(el("summary", "", "Your private interests · separate from filters"), act4("My interests", () => {
+    extras.append(el("summary", "", "Your private interests · separate from filters"), act4("내 관심사", () => {
       h.ui.tab = "self";
       h.ui.selfPage = "interests";
       h.render();
@@ -27866,7 +27866,7 @@ function renderLumistryContent(h) {
     if (h.ui.profileBusy)
       status.append(act4(imageChecking ? "Cancel image inspection" : worldReading ? "Cancel world reading" : "Cancel profile generation", () => h.action("cancel_profiles"), false, "x"));
     else
-      status.append(act4("Dismiss", () => {
+      status.append(act4("닫기", () => {
         h.ui.profileStatus = "";
         h.ui.profileError = "";
         h.ui.profileAction = undefined;
@@ -27892,7 +27892,7 @@ function renderLumistryContent(h) {
   }
   if (h.ui.photoTarget) {
     const p = h.ui.photoTarget, box = el("div", "lp-card lp-stack");
-    box.append(control("Photo description", h.ui.photoBrief || "", (v) => h.ui.photoBrief = v, "textarea"), act4("사진 1장 생성", () => h.action("photo", { profileId: p, description: h.ui.photoBrief || "" }), true, "camera"), act4("뒤로", () => {
+    box.append(control("사진 설명", h.ui.photoBrief || "", (v) => h.ui.photoBrief = v, "textarea"), act4("사진 1장 생성", () => h.action("photo", { profileId: p, description: h.ui.photoBrief || "" }), true, "camera"), act4("뒤로", () => {
       h.ui.photoTarget = undefined;
       h.render();
     }, false, "chevronLeft"));
@@ -28088,7 +28088,7 @@ function renderLumistryContent(h) {
         preview.append(el("h2", "lp-title", "Review setting suggestions"), control("World context", h.ui.worldContext || "", (v) => h.ui.worldContext = v, "textarea"));
         for (const w of h.ui.world)
           preview.append(control("Category name", w.label, (v) => w.label = v), control(`${w.label} options`, w.options.join(", "), (v) => w.options = v.split(",").map((x) => x.trim()).filter(Boolean)));
-        preview.append(act4("제안 수락", () => h.action("world_accept", { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, "check"), act4("Discard", () => {
+        preview.append(act4("제안 수락", () => h.action("world_accept", { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, "check"), act4("버리기", () => {
           h.ui.world = undefined;
           h.render();
         }, false, "x"));
@@ -28305,11 +28305,11 @@ function renderLumistryContent(h) {
       return page;
     }
     if (h.ui.selfPage === "type") {
-      content.append(sectionHeading("My Type", "Personal attraction and discovery rules are separate choices."), act4("Back to Me", () => go(""), false, "chevronLeft"), act4("My interests", () => go("interests"), true), el("p", "lp-copy", "Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters."), act4("탐색 필터", () => openPanel(h, "filters")), el("p", "lp-copy", `${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter((f) => f.mode === "required" && f.value).length} strict requirements`));
+      content.append(sectionHeading("My Type", "Personal attraction and discovery rules are separate choices."), act4("Back to Me", () => go(""), false, "chevronLeft"), act4("내 관심사", () => go("interests"), true), el("p", "lp-copy", "Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters."), act4("탐색 필터", () => openPanel(h, "filters")), el("p", "lp-copy", `${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter((f) => f.mode === "required" && f.value).length} strict requirements`));
       return page;
     }
     if (h.ui.selfPage !== "profile") {
-      content.append(sectionHeading("Me", "Make it yours."));
+      content.append(sectionHeading("내 정보", "Make it yours."));
       const hub = el("div", "lumistry-me-grid");
       const destination = (name, summary, fn) => {
         const b = act4("", fn);
@@ -28317,9 +28317,9 @@ function renderLumistryContent(h) {
         b.append(el("strong", "", name), el("span", "lp-copy", summary));
         return b;
       };
-      hub.append(destination("My profile", d.self ? d.self.alias + " · identity, appearance and dating card" : "Create your dating profile", () => go("character")), destination("Who I want", `${d.filters.minAge}–${d.filters.maxAge} · your dating preferences`, () => openPanel(h, "filters")), destination("How it feels", "Tone, adult content and boundaries", () => go("play")));
+      hub.append(destination("내 프로필", d.self ? d.self.alias + " · identity, appearance and dating card" : "데이팅 프로필 만들기", () => go("character")), destination("이상형 설정", `${d.filters.minAge}–${d.filters.maxAge} · your dating preferences`, () => openPanel(h, "filters")), destination("분위기 및 성향", "Tone, adult content and boundaries", () => go("play")));
       const more = el("details", "lumistry-me-more");
-      more.append(el("summary", "", "More"), act4("My interests", () => go("interests")), act4("빠른 설정 · 8가지 선택 항목", () => {
+      more.append(el("summary", "", "더보기"), act4("내 관심사", () => go("interests")), act4("빠른 설정 · 8가지 선택 항목", () => {
         h.ui.setupQuick = true;
         h.ui.settingsPage = "setup";
         openPanel(h, "settings", "setup");
@@ -28329,7 +28329,7 @@ function renderLumistryContent(h) {
     }
   }
   if (h.ui.tab === "self") {
-    content.append(sectionHeading("My profile", "Your identity, appearance and dating card."));
+    content.append(sectionHeading("내 프로필", "Your identity, appearance and dating card."));
     if (h.ui.savedProfileDiff?.length && !h.ui.busy && !h.ui.error) {
       const diff = el("details");
       diff.append(el("summary", "", "Your last profile save · public changes"));
@@ -28338,7 +28338,7 @@ function renderLumistryContent(h) {
       content.append(diff);
     }
     if (d.self && !h.ui.selfEditing && h.ui.selfPage === "profile") {
-      content.append(savedProfileControls(h), act4("My interests", () => {
+      content.append(savedProfileControls(h), act4("내 관심사", () => {
         h.ui.selfPage = "interests";
         h.render();
       }), act4("프로필 수정", () => {
@@ -28364,7 +28364,7 @@ function renderLumistryContent(h) {
       }, false, "chevronLeft"));
     if (h.ui.selfBaseline === undefined)
       h.ui.selfBaseline = profileEditSignature(d.self);
-    h.ui.editor ||= structuredClone(d.self || normalizeDatingProfile({ id: "self", alias: h.state.pocketPersona.displayName || "Anonymous", age: 18, anonymous: false, bio: h.state.pocketPersona.identityBrief || "", pronouns: h.state.pocketPersona.pronouns, fields: {}, phoneProfile: h.state.pocketPersona.phoneProfile || {} }));
+    h.ui.editor ||= structuredClone(d.self || normalizeDatingProfile({ id: "self", alias: h.state.pocketPersona.displayName || "익명", age: 18, anonymous: false, bio: h.state.pocketPersona.identityBrief || "", pronouns: h.state.pocketPersona.pronouns, fields: {}, phoneProfile: h.state.pocketPersona.phoneProfile || {} }));
     if (!d.self && !h.ui.editor.contactId) {
       h.ui.editor.age = 0;
       h.ui.editor.contactId = h.owner;
@@ -28389,10 +28389,10 @@ function renderLumistryContent(h) {
     return page;
   }
   if (h.ui.tab === "generate") {
-    content.append(sectionHeading("Add someone", "Create a new profile or adapt an existing contact."));
+    content.append(sectionHeading("인물 추가", "Create a new profile or adapt an existing contact."));
     const box = el("div", "lp-card lp-stack"), select = el("select", "lp-select");
     select.setAttribute("aria-label", "New NPC or existing contact");
-    const newOption = el("option", "", "Create a new NPC");
+    const newOption = el("option", "", "새 NPC 만들기");
     newOption.value = "";
     select.append(newOption);
     for (const c of h.state.contacts) {
@@ -28402,7 +28402,7 @@ function renderLumistryContent(h) {
       select.append(o);
     }
     select.addEventListener("change", () => h.ui.contactId = select.value);
-    const generate = act4("Generate profile draft", () => h.action("generate", { description: h.ui.description, contactId: h.ui.contactId || undefined }), true, "flask");
+    const generate = act4("프로필 초안 생성", () => h.action("generate", { description: h.ui.description, contactId: h.ui.contactId || undefined }), true, "flask");
     generate.disabled = h.ui.profileBusy || !h.generation || !d.self;
     box.append(select, control("Describe the person or profile", h.ui.description, (v) => h.ui.description = v, "textarea"), generate, el("p", "lp-copy", "Existing contacts need an established age of at least 18. New NPCs are saved only after you accept their draft."));
     content.append(box);
@@ -28411,16 +28411,16 @@ function renderLumistryContent(h) {
   if (h.ui.tab === "discover") {
     const toolbar = el("div", "lumistry-discovery-toolbar"), actions = el("div", "lumistry-toolbar-actions");
     const options = el("details", "lumistry-options");
-    options.append(el("summary", "", "More"));
+    options.append(el("summary", "", "더보기"));
     const menu = el("div", "lumistry-options-menu");
     menu.append(act4("고급 설정", () => openPanel(h, "settings"), false, "sliders"), act4("프로필 추가", () => {
       openPanel(h, "generate");
     }, false, "plus"), act4("넘긴 프로필 복원", () => h.action("reset_passes"), false, "refresh"));
     options.append(menu);
-    actions.append(act4("Wishlist", () => {
+    actions.append(act4("위시리스트", () => {
       openPanel(h, "filters");
     }, false, "sliders"), options);
-    toolbar.append(sectionHeading("Discover", "See who catches your eye."), actions);
+    toolbar.append(sectionHeading("탐색", "See who catches your eye."), actions);
     content.append(toolbar);
     if (!d.self) {
       content.append(empty("person", "Create your profile in Me to start discovering people."), sampleProfile());
@@ -28428,7 +28428,7 @@ function renderLumistryContent(h) {
     }
     const available = discoverProfiles(d), incoming = available.filter((p) => hasPriorLike(p, d));
     const collections = el("div", "lumistry-actions");
-    for (const [key, label] of [["all", "Discover"], ["liked", `Liked you · ${incoming.length}`], ["saved", `Saved · ${available.filter((p) => d.tools?.shortlist.includes(p.id)).length}`]]) {
+    for (const [key, label] of [["all", "탐색"], ["liked", `Liked you · ${incoming.length}`], ["saved", `Saved · ${available.filter((p) => d.tools?.shortlist.includes(p.id)).length}`]]) {
       const b = act4(label, () => {
         h.ui.discoverCollection = key;
         h.render();
@@ -28440,7 +28440,7 @@ function renderLumistryContent(h) {
     const profiles = h.ui.discoverCollection === "liked" ? incoming : h.ui.discoverCollection === "saved" ? available.filter((p) => d.tools?.shortlist.includes(p.id)) : available;
     const tools = browsingTools(h, d, available);
     const pool = el("div", "lumistry-pool-status");
-    const find = act4("Find more", () => h.action("discover"), true, "refresh");
+    const find = act4("더 찾아보기", () => h.action("discover"), true, "refresh");
     find.disabled = Boolean(h.ui.profileBusy) || !h.generation;
     pool.append(find);
     const finding = h.ui.profileBusy && h.ui.profileAction === "discover" && !h.ui.profileError;
@@ -28510,7 +28510,7 @@ function renderLumistryContent(h) {
       profile.querySelector(".lumistry-profile-body")?.prepend(hints);
     content.append(profile);
     const swipe = el("div", "lumistry-actions lumistry-swipe");
-    swipe.append(act4("Pass", () => h.action("pass", { profileId: p.id }), false, "x"), act4("좋아요", () => h.action("like", { profileId: p.id }), true, "doodle:heart"), act4("Super Like", () => h.action("like", { profileId: p.id, super: true }), false, "doodle:star"));
+    swipe.append(act4("패스", () => h.action("pass", { profileId: p.id }), false, "x"), act4("좋아요", () => h.action("like", { profileId: p.id }), true, "doodle:heart"), act4("슈퍼 라이크", () => h.action("like", { profileId: p.id, super: true }), false, "doodle:star"));
     for (const b of swipe.querySelectorAll("button"))
       b.disabled = h.ui.busy;
     page.classList.add("lumistry-discover");
@@ -28530,7 +28530,7 @@ function renderLumistryContent(h) {
     const p = d.profiles.find((p) => p.id === h.ui.selectedProfileId), x = decisions.find((x) => x.profileId === p?.id);
     if (p && x) {
       const layout = el("div", "lumistry-connections-layout"), side = el("nav", "lumistry-connections-sidebar"), detail = el("section", "lp-stack");
-      side.setAttribute("aria-label", "Your connections");
+      side.setAttribute("aria-label", "나의 인연");
       for (const decision of decisions) {
         const person = profilesById.get(decision.profileId);
         if (person)
@@ -28549,7 +28549,7 @@ function renderLumistryContent(h) {
   if (h.ui.tab === "inbox") {
     const conversationsById = new Map(h.state.conversations.map((c) => [c.id, c]));
     const matched = decisions.filter((x) => x.status === "matched" && x.conversationId).map((decision) => ({ decision, time: Date.parse(conversationsById.get(decision.conversationId)?.updatedAt || "") || 0 })).sort((a, b) => b.time - a.time).map((x) => x.decision);
-    content.append(sectionHeading("Inbox", "A little chemistry starts with a hello."));
+    content.append(sectionHeading("받은편지함", "A little chemistry starts with a hello."));
     const list = el("div", "lumistry-inbox-list");
     for (const x of matched) {
       const p = profilesById.get(x.profileId);
@@ -28561,8 +28561,8 @@ function renderLumistryContent(h) {
     }
     content.append(list.childElementCount ? list : empty("chat", "No conversations yet. Your matches will appear here."));
   } else {
-    content.append(sectionHeading("Your connections", "People you matched with, and likes you sent."));
-    for (const [label, statuses] of [["Matches", ["matched"]], ["Likes sent", ["pending", "evaluating", "error"]], ["Past connections", ["declined", "unmatched"]]]) {
+    content.append(sectionHeading("나의 인연", "People you matched with, and likes you sent."));
+    for (const [label, statuses] of [["매치", ["matched"]], ["보낸 좋아요", ["pending", "evaluating", "error"]], ["지난 인연", ["declined", "unmatched"]]]) {
       const group = decisions.filter((x) => statuses.includes(x.status) && profilesById.has(x.profileId));
       if (!group.length)
         continue;
@@ -28690,7 +28690,7 @@ function attachmentMenu(anchor, items, dismissed = () => {}) {
   const host = anchor.closest(".lp-compose-stack") || anchor.parentElement, menu = el("div", "lp-attach-menu"), id = "attach-" + uuid();
   menu.id = id;
   menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", "Attach to conversation");
+  menu.setAttribute("aria-label", "대화에 첨부");
   anchor.setAttribute("aria-expanded", "true");
   anchor.setAttribute("aria-controls", id);
   anchor.setAttribute("aria-haspopup", "menu");
@@ -28728,9 +28728,9 @@ function attachmentMenu(anchor, items, dismissed = () => {}) {
       close(true);
     } else if (event.key === "Tab")
       close(true);
-    else if (["ArrowUp", "ArrowDown", "홈", "End"].includes(event.key)) {
+    else if (["ArrowUp", "ArrowDown", "홈", "종료"].includes(event.key)) {
       event.preventDefault();
-      buttons[event.key === "홈" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length]?.focus();
+      buttons[event.key === "홈" ? 0 : event.key === "종료" ? buttons.length - 1 : (index + (event.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length]?.focus();
     }
   };
   host.append(menu);
@@ -30630,7 +30630,7 @@ function renderStickerLibrary(h, root, back) {
 }
 function stickerTray(options) {
   const tray = el("section", "st-chat-tray");
-  tray.setAttribute("aria-label", "Stickers");
+  tray.setAttribute("aria-label", "스티커");
   const head = el("header");
   head.append(el("strong", "", "스티커"), tool("스티커 보관함 관리", "add", options.manage), tool("스티커 닫기", "close", options.close));
   tray.append(head);
@@ -30680,11 +30680,11 @@ function renderBank(h, root, back) {
   };
   if (["add", "pay", "transfer"].includes(panel)) {
     const incoming = panel === "add", transfer = panel === "transfer", title = incoming ? "돈 추가" : transfer ? "송금" : "결제 기록";
-    const amount = input2(h, "bank-amount", "금액", "number"), label = input2(h, "bank-label", transfer ? "받는 사람" : "설명"), category = select4(h, "bank-category", "카테고리", ["Food", "Travel", "홈", "Shopping", "Gift", "Salary", "Transfer", "Other"].map((c) => [c, c]), incoming ? "Salary" : transfer ? "Transfer" : "Food");
+    const amount = input2(h, "bank-amount", "금액", "number"), label = input2(h, "bank-label", transfer ? "받는 사람" : "설명"), category = select4(h, "bank-category", "카테고리", ["식비", "교통/여행", "홈", "쇼핑", "선물", "급여", "이체", "기타"].map((c) => [c, c]), incoming ? "급여" : transfer ? "이체" : "식비");
     amount.classList.add("bk-amount-field");
     const available = el("div", "bk-available");
     available.append(el("span", "", "사용 가능 잔액"), el("strong", "", money(wallet.balance)));
-    editor(title, available, form(h, title, [amount, label, category, ...!incoming ? [input2(h, "bank-payer", "결제자", "text", "You")] : []], incoming ? "잔액에 추가" : transfer ? "송금하기" : "결제 저장", (d) => send("transaction", { amount: Math.abs(Number(d["bank-amount"])) * (incoming ? 1 : -1), label: transfer ? `${d["bank-label"]}에게 송금` : d["bank-label"], category: d["bank-category"], payer: d["bank-payer"] || "You" })));
+    editor(title, available, form(h, title, [amount, label, category, ...!incoming ? [input2(h, "bank-payer", "결제자", "text", "나")] : []], incoming ? "잔액에 추가" : transfer ? "송금하기" : "결제 저장", (d) => send("transaction", { amount: Math.abs(Number(d["bank-amount"])) * (incoming ? 1 : -1), label: transfer ? `${d["bank-label"]}에게 송금` : d["bank-label"], category: d["bank-category"], payer: d["bank-payer"] || "나" })));
     return;
   }
   if (panel === "transaction") {
@@ -30699,7 +30699,7 @@ function renderBank(h, root, back) {
     for (const [a, b] of [["카테고리", tx.category], ["결제자", tx.payer], ["계좌", wallet.currency]])
       fields.append(el("dt", "", a), el("dd", "", b));
     detail.append(fields);
-    if (!["Loan", "Bill", "Stream"].includes(tx.category))
+    if (!["대출", "청구서", "스트리밍"].includes(tx.category))
       detail.append(textButton("이 거래 취소", () => send("transaction_delete", { id: tx.id }), "na-button na-danger"));
     editor("거래", detail);
     return;
@@ -30751,7 +30751,7 @@ function renderBank(h, root, back) {
     progress.value = loan.principal - loan.remaining;
     progress.setAttribute("aria-label", "대출 상환율");
     summary.append(progress, textButton("할부금 납부", () => send("loan_pay", { id: loan.id, mode: "installment" }, "plans"), "na-button na-primary"), textButton("전액 상환", () => send("loan_pay", { id: loan.id, mode: "full" }, "plans")));
-    editor(loan.name, summary, form(h, "중도 상환", [input2(h, "early-amount", "납부 금액", "number"), input2(h, "early-payer", "결제자", "text", "You")], "중도 상환하기", (d) => send("loan_pay", { id: loan.id, mode: "early", amount: d["early-amount"], payer: d["early-payer"] }, "plans")));
+    editor(loan.name, summary, form(h, "중도 상환", [input2(h, "early-amount", "납부 금액", "number"), input2(h, "early-payer", "결제자", "text", "나")], "중도 상환하기", (d) => send("loan_pay", { id: loan.id, mode: "early", amount: d["early-amount"], payer: d["early-payer"] }, "plans")));
     return;
   }
   if (panel === "plans") {
@@ -31429,11 +31429,11 @@ function renderPocketTwitch(h, root, back) {
   if (panel === "channel" || panel === "start") {
     root.classList.add("na-editor");
     root.append(header(panel === "start" ? "방송 시작" : "내 채널", subBack(h, "browse")));
-    const preview = streamArt(h.ui.drafts["stream-category"] || "Just chatting", ""), body = scroll(preview);
+    const preview = streamArt(h.ui.drafts["stream-category"] || "저스트 채팅", ""), body = scroll(preview);
     if (panel === "channel")
       body.append(form(h, "채널 정보", [input2(h, "stream-nick", "채널 닉네임", "text", data.twitchNick || h.state.pocketPersona.displayName)], "채널 이름 저장", (d) => action("nick", { nick: d["stream-nick"] }, () => go(h, "browse"))));
     else
-      body.append(form(h, "방송 설정", [input2(h, "stream-title", "방송 제목"), input2(h, "stream-category", "카테고리", "text", "Just chatting")], "방송 시작", (d) => action("start", { title: d["stream-title"], category: d["stream-category"] }, () => {
+      body.append(form(h, "방송 설정", [input2(h, "stream-title", "방송 제목"), input2(h, "stream-category", "카테고리", "text", "저스트 채팅")], "방송 시작", (d) => action("start", { title: d["stream-title"], category: d["stream-category"] }, () => {
         delete h.ui.selected.stream;
         go(h, "live");
       })));
@@ -31590,7 +31590,7 @@ function renderPocketTwitch(h, root, back) {
   }
   if (!streams.length) {
     const welcome = el("section", "tw-first-visit");
-    welcome.append(streamArt("Just chatting", ""), el("h2", "", panel === "following" ? "내 사람들을 한곳에서" : "다음으로 좋아할 채널을 찾아보세요"), el("p", "", panel === "following" ? "채널을 팔로우하면 여기에 모아 볼 수 있어요." : "우리 장면 속 방송을 둘러보세요."), textButton("라이브 방송 찾기", () => action("discover"), "tw-follow"));
+    welcome.append(streamArt("저스트 채팅", ""), el("h2", "", panel === "following" ? "내 사람들을 한곳에서" : "다음으로 좋아할 채널을 찾아보세요"), el("p", "", panel === "following" ? "채널을 팔로우하면 여기에 모아 볼 수 있어요." : "우리 장면 속 방송을 둘러보세요."), textButton("라이브 방송 찾기", () => action("discover"), "tw-follow"));
     channels.append(welcome);
   }
   body.append(channels);
@@ -32291,7 +32291,7 @@ function buildVoicePill(options) {
   const setPlaying = (playing) => {
     root.classList.toggle("is-playing", playing);
     playButton.setAttribute("aria-pressed", String(playing));
-    playButton.setAttribute("aria-label", `${playing ? "Stop" : "Play"} voice message from ${senderName}`);
+    playButton.setAttribute("aria-label", `${playing ? "중지" : "재생"} voice message from ${senderName}`);
     playButton.replaceChildren(pocketIcon(playing ? "pause" : "play"));
   };
   setTranscriptOpen(Boolean(options.expanded));
@@ -33085,14 +33085,14 @@ function showWallpaperGallery(anchor, wallpaper, targetLabel, apply) {
       card.setAttribute("aria-pressed", String(card.dataset.wallpaperId === item.id));
   };
   const collNames = { All: "전체", Patterns: "패턴", Gradients: "그라데이션", Scenes: "장면" };
-  for (const collection of ["All", "Patterns", "Gradients", "Scenes"]) {
+  for (const collection of ["전체", "Patterns", "Gradients", "Scenes"]) {
     const filter = button(collNames[collection] || collection, "lp-chip");
-    filter.setAttribute("aria-pressed", String(collection === "All"));
+    filter.setAttribute("aria-pressed", String(collection === "전체"));
     filter.addEventListener("click", () => {
       for (const chip of filters.querySelectorAll("button"))
         chip.setAttribute("aria-pressed", String(chip === filter));
       for (const card of grid.querySelectorAll("[data-collection]"))
-        card.hidden = collection !== "All" && card.dataset.collection !== collection;
+        card.hidden = collection !== "전체" && card.dataset.collection !== collection;
     });
     filters.append(filter);
   }
@@ -33392,9 +33392,9 @@ function themeColorControls(palette, update) {
   bezel.classList.add("lp-palette-bezel");
   body.append(bezel);
   const groups = [
-    ["인터페이스", [["배경", "background", "UI background"], ["표면", "surface", "UI surface"], ["텍스트", "text", "UI text"]]],
-    ["홈 화면", [["상단", "wallpaperPrimary", "Home top"], ["하단", "wallpaperSecondary", "Home bottom"]]],
-    ["채팅 화면", [["상단", "chatPrimary", "Chat top"], ["하단", "chatSecondary", "Chat bottom"]]]
+    ["인터페이스", [["배경", "background", "UI 배경"], ["표면", "surface", "UI 표면"], ["텍스트", "text", "UI 텍스트"]]],
+    ["홈 화면", [["상단", "wallpaperPrimary", "홈 상단"], ["하단", "wallpaperSecondary", "홈 하단"]]],
+    ["채팅 화면", [["상단", "chatPrimary", "채팅 상단"], ["하단", "chatSecondary", "채팅 하단"]]]
   ];
   for (const [label, entries] of groups) {
     const group = el("section", "lp-palette-group");
@@ -33405,7 +33405,7 @@ function themeColorControls(palette, update) {
     group.append(el("h3", "lp-palette-heading", label), grid);
     body.append(group);
   }
-  const advanced = disclosure("Advanced theme colors", body);
+  const advanced = disclosure("고급 테마 색상", body);
   advanced.classList.add("lp-palette-disclosure");
   return {
     accent,
@@ -33439,19 +33439,19 @@ function slider(label, value, min, max, step, format, update, detail = "") {
   return node;
 }
 function categories2(host) {
-  const { page, content } = host.page("설정", "Device-wide preferences");
+  const { page, content } = host.page("설정", "기기 전체 환경설정");
   content.classList.add("lp-settings-list");
   const entries = [
-    ...host.freeformSession ? [["freeform", "Freeform", "State consolidation, roleplay background, and session controls"]] : [],
-    ["personalization", "Personalization", "Theme, wallpapers, and your Persona"],
-    ["messages", "메시지", "Replies, ambient texts, roleplay context"],
-    ["context", "Context", "Sources, prompt review, injection depth, and macros"],
-    ["generation", "Pocket Generation", "Model source and connection diagnostics"],
-    ["jev", "Tracker judge", "LLM or TypeSafe Jev decisions"],
-    ["camera", "Camera & Swarm Studio", "Visual profile and macro diagnostics"],
-    ["notifications", "알림", "Kinds, previews, push, and sound"],
-    ["permissions", "Permissions", "Lumiverse capability access"],
-    ["data", "Data & Backup", "Export, import, and reset"]
+    ...host.freeformSession ? [["freeform", "자유 모드 (Freeform)", "상태 통합, 롤플레이 배경 및 세션 제어"]] : [],
+    ["personalization", "개인화", "테마, 배경화면 및 내 페르소나"],
+    ["messages", "메시지", "답장, 주변 문자, 롤플레이 컨텍스트"],
+    ["context", "컨텍스트", "소스, 프롬프트 검토, 주입 깊이 및 매크로"],
+    ["generation", "Pocket 생성", "모델 소스 및 연결 진단"],
+    ["jev", "트래커 판정", "LLM 또는 TypeSafe Jev 판정"],
+    ["camera", "카메라 및 Swarm Studio", "비주얼 프로필 및 매크로 진단"],
+    ["notifications", "알림", "알림 종류, 미리보기, 푸시 및 소리"],
+    ["permissions", "권한", "Lumiverse 기능 접근 권한"],
+    ["data", "데이터 및 백업", "내보내기, 가져오기 및 초기화"]
   ];
   for (const [id, label, detail] of entries) {
     const open = button("", "lp-card lp-settings-category");
@@ -33473,12 +33473,12 @@ function appearance(host) {
     host.update(settings, options);
     updatePreview();
   };
-  const { page, content } = host.page("외모", "Device defaults");
+  const { page, content } = host.page("외모", "기기 기본값");
   const themes = el("section", "lp-card lp-settings-section");
   themes.append(el("div", "lp-eyebrow", "테마"));
   const inline = el("select", "lp-select");
-  inline.setAttribute("aria-label", "Inline phone appearance");
-  for (const [value, label] of [["cards", "Scene cards"], ["phone", "Full phone"]]) {
+  inline.setAttribute("aria-label", "인라인 휴대폰 표시 방식");
+  for (const [value, label] of [["cards", "장면 카드"], ["phone", "전체 휴대폰"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = (settings.inlineAppearance || "cards") === value;
@@ -33487,7 +33487,7 @@ function appearance(host) {
   inline.addEventListener("change", () => commit((next) => {
     next.inlineAppearance = inline.value === "phone" ? "phone" : "cards";
   }));
-  content.append(fieldBlock("Phone events in prose", inline), el("p", "lp-copy", "Choose compact scene cards or a miniature phone. This does not change who can write your character."));
+  content.append(fieldBlock("산문 내 휴대폰 이벤트", inline), el("p", "lp-copy", "간결한 장면 카드 또는 미니 휴대폰 중 선택합니다. 캐릭터 작성 권한에는 영향을 주지 않습니다."));
   const themeRow = el("div", "lp-theme-grid");
   for (const [name, wallpaper] of [["midnight", "moonrise"], ["porcelain", "coastal"], ["rose", "sunset"], ["forest", "forest"], ["pink", "pink-hearts"], ["custom", ""]]) {
     const dot = button("", "lp-theme-preview");
@@ -33500,7 +33500,7 @@ function appearance(host) {
     miniature.append(el("span", "", "9:41"), el("span", "lp-theme-miniature-dock", "● ● ●"));
     dot.append(miniature);
     if (name === "custom")
-      dot.append(el("span", "lp-theme-custom-label", "Custom"));
+      dot.append(el("span", "lp-theme-custom-label", "사용자 지정"));
     const selected = el("span", "lp-theme-selected", "✓");
     selected.setAttribute("aria-hidden", "true");
     dot.append(selected);
@@ -33520,28 +33520,28 @@ function appearance(host) {
     next.colors[key] = value;
   }));
   const wallpapers = el("section", "lp-card lp-settings-section");
-  wallpapers.append(el("div", "lp-eyebrow", "Wallpaper images"), wallpaperImageControl("Home wallpaper", "device-home", settings.homeWallpaper, host.resolvedWallpapers.deviceHome, {
+  wallpapers.append(el("div", "lp-eyebrow", "배경화면 이미지"), wallpaperImageControl("홈 배경화면", "device-home", settings.homeWallpaper, host.resolvedWallpapers.deviceHome, {
     choose: host.chooseImage,
     change: (wallpaper) => commit((next) => {
       next.homeWallpaper = wallpaper;
     })
-  }), wallpaperImageControl("Chat wallpaper", "device-chat", settings.chatWallpaper, host.resolvedWallpapers.deviceChat, {
+  }), wallpaperImageControl("채팅 배경화면", "device-chat", settings.chatWallpaper, host.resolvedWallpapers.deviceChat, {
     choose: host.chooseImage,
     change: (wallpaper) => commit((next) => {
       next.chatWallpaper = wallpaper;
     })
   }));
-  const independent = toggle2("Independent mobile and desktop scale", settings.independentUiScale, (value) => {
+  const independent = toggle2("모바일 및 데스크톱 배율 개별 설정", settings.independentUiScale, (value) => {
     commit((next) => {
       next.independentUiScale = value;
     });
     host.rerender();
-  }, "Use separate interface sizes on mobile and desktop. Turning off restores the shared size.");
+  }, "모바일과 데스크톱에서 인터페이스 크기를 따로 설정합니다. 끄면 공통 크기로 돌아갑니다.");
   independent.querySelector("button").dataset.appearanceFocus = "platform-scale";
   const scaleCard = el("section", "lp-card lp-settings-section");
-  scaleCard.append(el("div", "lp-eyebrow", "Sizing"));
+  scaleCard.append(el("div", "lp-eyebrow", "크기 조절"));
   const presets = el("div", "lp-row");
-  for (const [label, value] of [["Compact", 0.8], ["Default", 1], ["Large", 1.2]]) {
+  for (const [label, value] of [["작게", 0.8], ["기본값", 1], ["크게", 1.2]]) {
     const preset = button(label, "lp-chip");
     preset.setAttribute("aria-pressed", String(settings.uiScale === value));
     preset.addEventListener("click", () => commit((next) => {
@@ -33549,19 +33549,19 @@ function appearance(host) {
     }));
     presets.appendChild(preset);
   }
-  scaleCard.append(...settings.independentUiScale ? [] : [presets], independent, ...settings.independentUiScale ? [slider("Mobile interface size", settings.mobileUiScale, 0.7, 1.3, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
+  scaleCard.append(...settings.independentUiScale ? [] : [presets], independent, ...settings.independentUiScale ? [slider("모바일 인터페이스 크기", settings.mobileUiScale, 0.7, 1.3, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
     next.mobileUiScale = value;
-  })), slider("Desktop interface size", settings.desktopUiScale, 0.7, 1.3, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
+  })), slider("데스크톱 인터페이스 크기", settings.desktopUiScale, 0.7, 1.3, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
     next.desktopUiScale = value;
-  }))] : [], ...settings.independentUiScale ? [] : [slider("Interface size", settings.uiScale, 0.7, 1.3, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
+  }))] : [], ...settings.independentUiScale ? [] : [slider("인터페이스 크기", settings.uiScale, 0.7, 1.3, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
     next.uiScale = value;
-  }), "Scales Pocket primitives and density on desktop and mobile. It never shrinks the mobile viewport.")], slider("Desktop phone offset", settings.desktopPhoneOffset, 0, 160, 4, (value) => `${value}px`, (value) => commit((next) => {
+  }), "데스크톱과 모바일의 Pocket 요소 크기와 밀도를 조절합니다. 모바일 화면 영역을 줄이지는 않습니다.")], slider("데스크톱 휴대폰 여백", settings.desktopPhoneOffset, 0, 160, 4, (value) => `${value}px`, (value) => commit((next) => {
     next.desktopPhoneOffset = value;
-  }, { resize: true }), "Adds empty space between the desktop phone and its docked edge."), slider("Desktop phone size", settings.handsetScale, 0.8, 1.25, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
+  }, { resize: true }), "데스크톱 휴대폰과 화면 가장자리 사이에 여백을 추가합니다."), slider("데스크톱 휴대폰 크기", settings.handsetScale, 0.8, 1.25, 0.05, (value) => `${Math.round(value * 100)}%`, (value) => commit((next) => {
     next.handsetScale = value;
-  }, { resize: true }), "Controls only the physical 9:18.4 handset on desktop."));
+  }, { resize: true }), "데스크톱의 9:18.4 비율 휴대폰 기기 크기만 조절합니다."));
   const motion = el("section", "lp-card lp-settings-section");
-  motion.append(el("div", "lp-eyebrow", "Motion"));
+  motion.append(el("div", "lp-eyebrow", "모션"));
   const animation = el("select", "lp-select");
   for (const value of ["spring", "slide", "fade", "none"]) {
     const option = el("option", "", value[0].toUpperCase() + value.slice(1));
@@ -33572,14 +33572,14 @@ function appearance(host) {
   animation.addEventListener("change", () => commit((next) => {
     next.animation = animation.value;
   }));
-  motion.append(fieldBlock("Animation", animation), slider("Animation duration", settings.animationDurationMs, 0, 700, 20, (value) => `${value} ms`, (value) => commit((next) => {
+  motion.append(fieldBlock("애니메이션", animation), slider("애니메이션 지속 시간", settings.animationDurationMs, 0, 700, 20, (value) => `${value} ms`, (value) => commit((next) => {
     next.animationDurationMs = value;
-  })), toggle2("Reduce motion", settings.reducedMotion, (value) => commit((next) => {
+  })), toggle2("동작 줄이기", settings.reducedMotion, (value) => commit((next) => {
     next.reducedMotion = value;
   })));
   const dockSide = el("select", "lp-input");
-  dockSide.setAttribute("aria-label", "Desktop phone side");
-  for (const [value, label] of [["left", "Left"], ["right", "Right"]]) {
+  dockSide.setAttribute("aria-label", "데스크톱 휴대폰 위치");
+  for (const [value, label] of [["left", "왼쪽"], ["right", "오른쪽"]]) {
     const option = el("option", "", label);
     option.value = value;
     dockSide.append(option);
@@ -33588,19 +33588,19 @@ function appearance(host) {
   dockSide.addEventListener("change", () => commit((next) => {
     next.desktopDockSide = dockSide.value === "right" ? "right" : "left";
   }));
-  content.append(fieldBlock("Desktop phone side", dockSide), el("p", "lp-copy", "Choose which side of the chat the desktop handset opens on. Mobile stays full-screen."));
-  const scrolling = toggle2("Native touch scrolling", resolvePocketTouchScrollMode(settings.nativeTouchScrollMode) === "native", (value) => commit((next) => {
+  content.append(fieldBlock("데스크톱 휴대폰 위치", dockSide), el("p", "lp-copy", "데스크톱에서 휴대폰이 채팅창의 어느 쪽에 열릴지 선택합니다. 모바일은 항상 전체 화면입니다."));
+  const scrolling = toggle2("네이티브 터치 스크롤", resolvePocketTouchScrollMode(settings.nativeTouchScrollMode) === "native", (value) => commit((next) => {
     next.nativeTouchScrollMode = value ? "native" : "guarded";
   }), "On by default on iPhone. Turn off to restore the scroll guard. Requires the Lumiverse Spindle touch scroll API; this choice can be saved before the mobile widget opens.");
   const custom = el("section", "lp-card lp-settings-section");
-  custom.append(el("div", "lp-eyebrow", "Advanced custom CSS"), el("p", "lp-copy", "Scoped separately to this Pocket surface and its inline artifacts. Stable hooks include data-pocket-app, data-pocket-thread, data-message-id, data-settings-category, and data-setting."));
+  custom.append(el("div", "lp-eyebrow", "고급 사용자 지정 CSS"), el("p", "lp-copy", "Scoped separately to this Pocket surface and its inline artifacts. Stable hooks include data-pocket-app, data-pocket-thread, data-message-id, data-settings-category, and data-setting."));
   const css = el("textarea", "lp-textarea lp-code-input");
   css.value = settings.customCss;
   css.placeholder = ".lp-bubble { border-radius: 12px; }";
   css.addEventListener("input", () => commit((next) => {
     next.customCss = css.value;
   }, { persist: false }));
-  const apply = button("Apply custom CSS", "lp-button");
+  const apply = button("사용자 지정 CSS 적용", "lp-button");
   apply.addEventListener("click", () => commit((next) => {
     next.customCss = css.value;
   }));
@@ -33625,17 +33625,17 @@ function appearance(host) {
       choice.setAttribute("aria-pressed", String(choice.dataset.theme === settings.theme));
     themeRow.querySelector('button[title="custom"]')?.style.setProperty("--theme-color", settings.colors.accent);
   };
-  const iconPacks = button("Icon packs", "lp-button");
+  const iconPacks = button("아이콘 팩", "lp-button");
   iconPacks.dataset.iconPackLauncher = "true";
   iconPacks.onclick = () => host.chooseIconPack?.();
-  content.append(preview, themes, paletteControls.accent, paletteControls.advanced, iconPacks, wallpapers, scaleCard, motion, scrolling, disclosure("Custom CSS", custom));
+  content.append(preview, themes, paletteControls.accent, paletteControls.advanced, iconPacks, wallpapers, scaleCard, motion, scrolling, disclosure("사용자 지정 CSS", custom));
   return page;
 }
 function persona(host) {
   const profile = host.state.pocketPersona;
-  const { page, content } = host.page("Persona & Device", profile.displayName || host.activePersona?.name || "Pocket profile");
+  const { page, content } = host.page("페르소나 및 기기", profile.displayName || host.activePersona?.name || "Pocket 프로필");
   const authorship = el("select", "lp-select");
-  authorship.setAttribute("aria-label", "Character authorship");
+  authorship.setAttribute("aria-label", "캐릭터 작성 방식");
   for (const [value, label] of [["roleplay", "Roleplay — I write my side"], ["impersonation", "Impersonation — AI can write my side too"]]) {
     const option = el("option", "", label);
     option.value = value;
@@ -33643,11 +33643,11 @@ function persona(host) {
     authorship.append(option);
   }
   authorship.addEventListener("change", () => host.send("lumiphone:set_authorship", { authorship: authorship.value }));
-  content.append(fieldBlock("Who writes your character?", authorship), el("p", "lp-copy", "Applies to this chat. Manual sends inside Pocket are always available."));
+  content.append(fieldBlock("내 캐릭터를 누가 작성하나요?", authorship), el("p", "lp-copy", "Applies to this chat. Manual sends inside Pocket are always available."));
   const identity = el("section", "lp-card lp-settings-section");
-  identity.append(el("div", "lp-eyebrow", "Who is using this phone?"));
+  identity.append(el("div", "lp-eyebrow", "이 휴대폰을 누가 사용하나요?"));
   const source = el("select", "lp-select");
-  for (const [value, label] of [["lumiverse", "Follow Lumiverse Persona"], ["manual", "Use Pocket profile"]]) {
+  for (const [value, label] of [["lumiverse", "Lumiverse 페르소나 따르기"], ["manual", "Pocket 프로필 사용"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = profile.source === value || profile.source === "generated" && value === "manual";
@@ -33658,10 +33658,10 @@ function persona(host) {
     source.disabled = true;
   }
   const name = el("input", "lp-input");
-  name.placeholder = "Display name";
+  name.placeholder = "표시 이름";
   name.value = profile.displayName;
   const pronouns = el("input", "lp-input");
-  pronouns.placeholder = "Pronouns";
+  pronouns.placeholder = "대명사";
   pronouns.value = profile.pronouns;
   const role = el("input", "lp-input");
   role.placeholder = "역할";
@@ -33676,9 +33676,9 @@ function persona(host) {
   const textingStyle = el("textarea", "lp-textarea");
   textingStyle.placeholder = "Texting quirks — casing, punctuation, slang/register, emoji/kaomoji habits, message length…";
   textingStyle.value = phoneProfile.textingStyle;
-  const canAppear = toggle2("Can appear as phone participant", profile.canAppear, () => {}, "Off by default. The active Persona is never imported as a Contact.");
+  const canAppear = toggle2("휴대폰 대화 참여자로 표시 가능", profile.canAppear, () => {}, "기본값은 꺼짐입니다. 활성 페르소나는 연락처로 가져오지 않습니다.");
   const fields = el("div", "lp-fields");
-  fields.append(fieldBlock("이름", name), fieldBlock("Pronouns", pronouns), fieldBlock("역할", role), fieldBlock("성격", personality), fieldBlock("외모 요약", appearance), fieldBlock("문자 습관", textingStyle), canAppear);
+  fields.append(fieldBlock("이름", name), fieldBlock("대명사", pronouns), fieldBlock("역할", role), fieldBlock("성격", personality), fieldBlock("외모 요약", appearance), fieldBlock("문자 습관", textingStyle), canAppear);
   const syncDisabled = () => {
     const disabled = source.value === "lumiverse";
     for (const control of [name, pronouns, role])
@@ -33689,9 +33689,9 @@ function persona(host) {
   syncDisabled();
   const actions = el("div", "lp-row");
   const personaOperation = [...host.operations.values()].find((entry) => entry.task === "persona-profile" && entry.phase !== "complete" && entry.phase !== "error");
-  const describe = button(personaOperation ? "Enriching…" : "Enrich with LLM", "lp-button lp-button-quiet");
+  const describe = button(personaOperation ? "Enriching…" : "LLM으로 프로필 보강", "lp-button lp-button-quiet");
   describe.disabled = !host.capabilities?.generation || Boolean(personaOperation);
-  const stop = button("Stop enrichment", "lp-button lp-button-danger");
+  const stop = button("보강 중지", "lp-button lp-button-danger");
   stop.hidden = !personaOperation;
   if (personaOperation) {
     stop.dataset.operationStop = personaOperation.requestId;
@@ -33720,7 +33720,7 @@ function persona(host) {
     actions.append(stop);
     mountPersonaProgress(requestId);
   });
-  const save = button("Save profile", "lp-button");
+  const save = button("프로필 저장", "lp-button");
   save.addEventListener("click", () => host.send("lumiphone:save_pocket_persona", {
     followLumiverse: source.value === "lumiverse",
     persona: {
@@ -33745,8 +33745,8 @@ function persona(host) {
     const preview = el("section", "lp-card lp-settings-section");
     preview.dataset.pocketPersonaPreview = "true";
     const generatedPhone = host.personaPreview.phoneProfile || { personality: "", appearance: "", textingStyle: "" };
-    preview.append(el("div", "lp-eyebrow", "Generated phone profile"), el("strong", "", host.personaPreview.displayName), el("p", "lp-copy", [host.personaPreview.pronouns, host.personaPreview.role].filter(Boolean).join(" · ")), generatedPhone.personality ? el("p", "lp-copy", `성격: ${generatedPhone.personality}`) : el("span"), generatedPhone.appearance ? el("p", "lp-copy", `외모: ${generatedPhone.appearance}`) : el("span"), generatedPhone.textingStyle ? el("p", "lp-copy", `문자: ${generatedPhone.textingStyle}`) : el("span"));
-    const use = button("Use profile", "lp-button");
+    preview.append(el("div", "lp-eyebrow", "생성된 휴대폰 프로필"), el("strong", "", host.personaPreview.displayName), el("p", "lp-copy", [host.personaPreview.pronouns, host.personaPreview.role].filter(Boolean).join(" · ")), generatedPhone.personality ? el("p", "lp-copy", `성격: ${generatedPhone.personality}`) : el("span"), generatedPhone.appearance ? el("p", "lp-copy", `외모: ${generatedPhone.appearance}`) : el("span"), generatedPhone.textingStyle ? el("p", "lp-copy", `문자: ${generatedPhone.textingStyle}`) : el("span"));
+    const use = button("프로필 사용", "lp-button");
     use.addEventListener("click", () => host.send("lumiphone:save_pocket_persona", { persona: host.personaPreview }));
     preview.appendChild(use);
     identity.appendChild(preview);
@@ -33766,8 +33766,8 @@ function persona(host) {
     base.value = baseId;
     base.dataset.appearanceScope = "base";
     base.onchange = () => host.send("lumiphone:freeform_appearance", { basePersonaId: base.value, independent: session.independentStyling === true });
-    content.append(fieldBlock("Base Persona styling", base, "Shared styling follows this Persona ID. Editing it updates every phone following the same base."));
-    const independent = toggle2("Independent session styling", session.independentStyling === true, (value) => host.send("lumiphone:freeform_appearance", { basePersonaId: base.value, independent: value }), "Decouple this session’s theme, wallpapers, and CSS from the base Persona. Turn off to follow the base again.");
+    content.append(fieldBlock("기본 페르소나 스타일", base, "Shared styling follows this Persona ID. Editing it updates every phone following the same base."));
+    const independent = toggle2("독립 세션 스타일", session.independentStyling === true, (value) => host.send("lumiphone:freeform_appearance", { basePersonaId: base.value, independent: value }), "Decouple this session’s theme, wallpapers, and CSS from the base Persona. Turn off to follow the base again.");
     independent.querySelector("button").dataset.appearanceScope = "independent";
     content.append(independent);
   }
@@ -33789,7 +33789,7 @@ function persona(host) {
     theme.value = value.theme;
   };
   const card = el("section", "lp-card lp-settings-section");
-  card.append(el("div", "lp-eyebrow", host.freeformSession ? "Session appearance" : "Persona appearance"), toggle2(`Enable for ${active.name}`, current.enabled, (value) => commit((item) => {
+  card.append(el("div", "lp-eyebrow", host.freeformSession ? "세션 외관" : "페르소나 외관"), toggle2(`Enable for ${active.name}`, current.enabled, (value) => commit((item) => {
     item.enabled = value;
   }), "Appearance only; connections and notifications remain device-wide."));
   const theme = el("select", "lp-select");
@@ -33844,7 +33844,7 @@ function persona(host) {
   apply.addEventListener("click", () => commit((item) => {
     item.customCss = css.value;
   }));
-  const iconPacks = button("Icon packs", "lp-button");
+  const iconPacks = button("아이콘 팩", "lp-button");
   iconPacks.dataset.iconPackLauncher = "true";
   iconPacks.onclick = () => host.chooseIconPack?.("persona");
   card.append(fieldBlock("테마", theme), paletteControls.accent, paletteControls.advanced, iconPacks, personaWallpapers, disclosure(host.freeformSession ? "Session custom CSS" : "Persona custom CSS", css, apply));
@@ -33859,22 +33859,22 @@ function messages(host) {
     settings = normalizePreferences(next);
     host.update(settings);
   };
-  const { page, content } = host.page("메시지", "Generation and context bridge");
+  const { page, content } = host.page("메시지", "생성 및 컨텍스트 브리지");
   const voice = el("section", "lp-card lp-settings-section");
-  voice.append(el("div", "lp-eyebrow", "Media"), toggle2("Allow character voice messages", settings.voiceMessages !== false, (value) => commit((next) => {
+  voice.append(el("div", "lp-eyebrow", "미디어"), toggle2("캐릭터 음성 메시지 허용", settings.voiceMessages !== false, (value) => commit((next) => {
     next.voiceMessages = value;
   }), "Characters may send a voice message with a readable transcript. Tap Play to hear it with your chosen TTS."));
   voice.append(ttsSettings(() => settings, commit, host.onCleanup));
-  voice.append(toggle2("Allow character picture generation", settings.characterPictures === true, (value) => commit((next) => {
+  voice.append(toggle2("캐릭터 사진 생성 허용", settings.characterPictures === true, (value) => commit((next) => {
     next.characterPictures = value;
   }), "Characters may generate and send photos in direct and group chats. Uses your Camera image generation connection."));
   content.append(voice);
   const replies = el("section", "lp-card lp-settings-section");
-  replies.append(el("div", "lp-eyebrow", "Reply behavior"), toggle2("Decide on a reply after user DMs", settings.autoReplyAfterSend, (value) => commit((next) => {
+  replies.append(el("div", "lp-eyebrow", "답장 동작"), toggle2("사용자 DM 후 답장 여부 결정", settings.autoReplyAfterSend, (value) => commit((next) => {
     next.autoReplyAfterSend = value;
   })), el("p", "lp-copy", "When someone is on the way, 20 seconds without typing or a new phone message continues the main roleplay. Continue to arrival starts it immediately; idle time does not mark them Here."));
   const cadence = el("select", "lp-select");
-  for (const [value, label] of [["instant", "Instant"], ["quick", "Quick"], ["natural", "Natural"], ["relaxed", "Relaxed"]]) {
+  for (const [value, label] of [["instant", "즉시"], ["quick", "빠르게"], ["natural", "자연스럽게"], ["relaxed", "여유롭게"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = settings.replyCadence === value;
@@ -33883,9 +33883,9 @@ function messages(host) {
   cadence.addEventListener("change", () => commit((next) => {
     next.replyCadence = cadence.value;
   }));
-  replies.append(fieldBlock("Outgoing message grace", cadence), el("p", "lp-copy", "Messages sent during this window form one burst and receive one reply decision. Typing or focusing the composer holds the decision."));
+  replies.append(fieldBlock("발신 메시지 대기 시간", cadence), el("p", "lp-copy", "Messages sent during this window form one burst and receive one reply decision. Typing or focusing the composer holds the decision."));
   const ambient = el("select", "lp-select");
-  for (const [value, label] of [["off", "Off"], ["sparse", "Sparse"], ["normal", "Normal"]]) {
+  for (const [value, label] of [["off", "끔"], ["sparse", "가끔"], ["normal", "보통"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = settings.ambientMessaging === value;
@@ -33894,14 +33894,14 @@ function messages(host) {
   ambient.addEventListener("change", () => commit((next) => {
     next.ambientMessaging = ambient.value;
   }));
-  replies.append(fieldBlock("Ambient messages", ambient), el("p", "lp-copy", "Controls how eager enrolled ambient chats are. In normal roleplay, opt a specific profile in from Contacts under Here/Away; in Freeform, opt the whole session in under Settings → Freeform. Sparse is conservative with longer cooldowns; Normal allows ordinary check-ins, follow-ups, questions, memes, and chatter."));
+  replies.append(fieldBlock("주변 자동 메시지", ambient), el("p", "lp-copy", "Controls how eager enrolled ambient chats are. In normal roleplay, opt a specific profile in from Contacts under Here/Away; in Freeform, opt the whole session in under Settings → Freeform. Sparse is conservative with longer cooldowns; Normal allows ordinary check-ins, follow-ups, questions, memes, and chatter."));
   const ambientInterval = el("input", "lp-input");
   ambientInterval.type = "number";
   ambientInterval.min = "1";
   ambientInterval.max = "240";
   ambientInterval.step = "1";
   ambientInterval.value = String(settings.ambientScheduleMinutes);
-  ambientInterval.setAttribute("aria-label", "Ambient check interval (minutes)");
+  ambientInterval.setAttribute("aria-label", "주변 메시지 확인 간격 (분)");
   ambientInterval.disabled = settings.ambientMessaging === "off" || !settings.ambientScheduleEnabled;
   ambientInterval.addEventListener("change", () => {
     const value = Math.min(240, Math.max(1, Math.round(Number(ambientInterval.value) || 30)));
@@ -33910,7 +33910,7 @@ function messages(host) {
       next.ambientScheduleMinutes = value;
     });
   });
-  const ambientScheduler = toggle2("Scheduled ambient checks", settings.ambientScheduleEnabled, (value) => {
+  const ambientScheduler = toggle2("예약된 주변 메시지 확인", settings.ambientScheduleEnabled, (value) => {
     commit((next) => {
       next.ambientScheduleEnabled = value;
     });
@@ -33919,14 +33919,14 @@ function messages(host) {
   ambient.addEventListener("change", () => {
     ambientInterval.disabled = ambient.value === "off" || !settings.ambientScheduleEnabled;
   });
-  replies.append(ambientScheduler, fieldBlock("Ambient check interval (real minutes)", ambientInterval));
-  replies.append(toggle2("Show post-turn sync status", settings.showReconciliationStatus, (value) => commit((next) => {
+  replies.append(ambientScheduler, fieldBlock("주변 메시지 확인 간격 (실제 분)", ambientInterval));
+  replies.append(toggle2("턴 종료 후 동기화 상태 표시", settings.showReconciliationStatus, (value) => commit((next) => {
     next.showReconciliationStatus = value;
   }), "Cosmetic only. Pocket still reconciles world state after eligible roleplay turns when this is hidden."));
   const context = el("section", "lp-card lp-settings-section");
-  context.append(el("div", "lp-eyebrow", "Roleplay context"));
+  context.append(el("div", "lp-eyebrow", "롤플레이 컨텍스트"));
   const mode = el("select", "lp-select");
-  for (const [value, label] of [["off", "Off"], ["recent", "Recent RP"], ["story", "Story context"], ["smart", "Smart"]]) {
+  for (const [value, label] of [["off", "끔"], ["recent", "최근 RP"], ["story", "스토리 컨텍스트"], ["smart", "스마트"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = settings.roleplayContextMode === value;
@@ -33951,10 +33951,10 @@ function messages(host) {
     option.value = conversation.id;
     previewSelect.appendChild(option);
   }
-  const preview = button("Preview effective context", "lp-button lp-button-quiet");
+  const preview = button("적용 컨텍스트 미리보기", "lp-button lp-button-quiet");
   preview.disabled = !host.state.conversations.length;
   preview.addEventListener("click", () => host.send("lumiphone:preview_context", { conversationId: previewSelect.value }));
-  context.append(mode, explanation, slider("Recent roleplay messages", settings.recentRoleplayMessages, 0, 20, 1, String, (value) => commit((next) => {
+  context.append(mode, explanation, slider("최근 롤플레이 메시지", settings.recentRoleplayMessages, 0, 20, 1, String, (value) => commit((next) => {
     next.recentRoleplayMessages = value;
   }), "Bounded committed host-chat context used by Recent RP and deterministic Smart mode."), previewSelect, preview);
   if (host.contextPreview) {
@@ -33964,12 +33964,12 @@ function messages(host) {
     details.appendChild(el("summary", "", `Effective context · ~${diagnostic.estimatedTokens} tokens`));
     const stats = el("div", "lp-context-stats");
     for (const [label, value] of [
-      ["Actor identity", `${diagnostic.actorIdentityChars} chars`],
-      ["Scene snapshot", `${diagnostic.sceneSnapshot.chars} chars · ${diagnostic.sceneSnapshot.stale ? "stale" : "current"} · turn ${diagnostic.sceneSnapshot.sourceMessageIndex}`],
-      ["Phone thread", `${diagnostic.phoneThread.count} messages · ${diagnostic.phoneThread.chars}/${diagnostic.phoneThread.budget} chars`],
-      ["Recent RP", `${diagnostic.recentRoleplay.count} messages · ${diagnostic.recentRoleplay.chars}/${diagnostic.recentRoleplay.budget} chars`],
-      ["Story", `${diagnostic.story.count} facts · ${diagnostic.story.chars}/${diagnostic.story.budget} chars`],
-      ["Total", `${diagnostic.totalChars} chars`]
+      ["인물 정체성", `${diagnostic.actorIdentityChars} chars`],
+      ["장면 스냅샷", `${diagnostic.sceneSnapshot.chars} chars · ${diagnostic.sceneSnapshot.stale ? "stale" : "current"} · turn ${diagnostic.sceneSnapshot.sourceMessageIndex}`],
+      ["휴대폰 대화 스레드", `${diagnostic.phoneThread.count} messages · ${diagnostic.phoneThread.chars}/${diagnostic.phoneThread.budget} chars`],
+      ["최근 RP", `${diagnostic.recentRoleplay.count} messages · ${diagnostic.recentRoleplay.chars}/${diagnostic.recentRoleplay.budget} chars`],
+      ["스토리", `${diagnostic.story.count} facts · ${diagnostic.story.chars}/${diagnostic.story.budget} chars`],
+      ["합계", `${diagnostic.totalChars} chars`]
     ])
       stats.appendChild(row(label, value));
     const anchors = el("p", "lp-copy", `Authoritative latest: ${diagnostic.authoritativeLatest.id || "none"} (#${diagnostic.authoritativeLatest.index}) · Included latest: ${diagnostic.includedLatest.id || "none"} (#${diagnostic.includedLatest.index})`);
@@ -33977,9 +33977,9 @@ function messages(host) {
     if (diagnostic.freshnessWarning)
       details.appendChild(el("p", "lp-warning", diagnostic.freshnessWarning));
     const advanced = el("details");
-    advanced.append(el("summary", "", "Exact sanitized assembled block"));
+    advanced.append(el("summary", "", "정제된 최종 조립 블록"));
     const exact = el("pre", "lp-context-exact", diagnostic.assembled);
-    const copy = button("Copy", "lp-button lp-button-quiet");
+    const copy = button("복사", "lp-button lp-button-quiet");
     copy.addEventListener("click", () => void navigator.clipboard.writeText(diagnostic.assembled));
     advanced.append(exact, copy);
     details.appendChild(advanced);
@@ -33996,10 +33996,10 @@ function generation(host) {
     settings = next;
     host.update(next);
   };
-  const { page, content } = host.page("Pocket Generation", "Text model source");
+  const { page, content } = host.page("Pocket 생성", "텍스트 모델 소스");
   const card = el("section", "lp-card lp-settings-section");
   const mode = el("select", "lp-select");
-  for (const [value, label] of [["roleplay", "Follow roleplay model"], ["sidecar", "Pocket sidecar"]]) {
+  for (const [value, label] of [["roleplay", "롤플레이 모델 따라가기"], ["sidecar", "Pocket 보조 모델"]]) {
     const option = el("option", "", label);
     option.value = value;
     option.selected = settings.generationMode === value;
@@ -34042,27 +34042,27 @@ function generation(host) {
   const effectiveModel = settings.generationMode === "sidecar" && settings.sidecarModelOverride ? `${settings.sidecarModelOverride} (override)` : effective?.model || "model not set";
   const effectiveCard = el("div", "lp-generation-effective");
   effectiveCard.dataset.pocketGenerationEffective = "true";
-  effectiveCard.append(el("strong", "", effective?.name || "No effective connection"), el("span", "lp-copy", effective ? `${effective.provider} · ${effectiveModel}` : "Configure a Lumiverse LLM connection."));
-  const test = button("Test Pocket generation", "lp-button");
+  effectiveCard.append(el("strong", "", effective?.name || "유효한 연결 없음"), el("span", "lp-copy", effective ? `${effective.provider} · ${effectiveModel}` : "Lumiverse LLM 연결을 먼저 설정하세요."));
+  const test = button("Pocket 생성 테스트", "lp-button");
   test.dataset.pocketGenerationTest = "true";
   test.disabled = !host.capabilities?.generation;
   test.addEventListener("click", () => host.send("lumiphone:test_generation", { generationMode: mode.value, sidecarConnectionId: connections.value, sidecarModelOverride: settings.sidecarModelOverride }));
-  card.append(toggle2("Automatic retry", settings.automaticGenerationRetry, (value) => commit((next) => {
+  card.append(toggle2("자동 재시도", settings.automaticGenerationRetry, (value) => commit((next) => {
     next.automaticGenerationRetry = value;
   }), "Retry once when output is cut short. Turn off to retry manually."));
-  const diagnostic = el("p", "lp-copy", "Not tested yet.");
+  const diagnostic = el("p", "lp-copy", "아직 테스트하지 않았습니다.");
   diagnostic.dataset.pocketGenerationDiagnostic = "true";
   const run = [...host.generation?.history || []].reverse().find((entry) => entry.task === "connection-test");
   if (run)
-    diagnostic.textContent = run.status === "started" ? "● Testing…" : run.status === "completed" ? `✓ Success · ${run.latencyMs ?? 0} ms · ${run.connectionName} / ${run.model}` : `Failed · ${run.error || "Unknown provider error"}`;
-  card.append(fieldBlock("Generation mode", mode), fieldBlock("Connection profile", connections), controlRow("Model override", modelMount), el("p", "lp-copy", "Leave blank to use the model configured on the selected connection profile."), effectiveCard, test, diagnostic);
+    diagnostic.textContent = run.status === "started" ? "● Testing…" : run.status === "completed" ? `✓ Success · ${run.latencyMs ?? 0} ms · ${run.connectionName} / ${run.model}` : `Failed · ${run.error || "알 수 없는 제공자 오류"}`;
+  card.append(fieldBlock("생성 모드", mode), fieldBlock("연결 프로필", connections), controlRow("모델 재정의", modelMount), el("p", "lp-copy", "Leave blank to use the model configured on the selected connection profile."), effectiveCard, test, diagnostic);
   const activeConnectionId = settings.generationMode === "sidecar" ? settings.sidecarConnectionId : host.generation?.connections.find((entry) => entry.isDefault)?.id || effective?.id || "";
   const tokenLimit = el("input", "lp-input");
   tokenLimit.type = "number";
   tokenLimit.min = "128";
   tokenLimit.max = "262144";
   tokenLimit.step = "1";
-  tokenLimit.placeholder = "Pocket defaults";
+  tokenLimit.placeholder = "Pocket 기본값";
   tokenLimit.disabled = !activeConnectionId;
   tokenLimit.value = settings.generationConnectionMaxTokens?.[activeConnectionId] ? String(settings.generationConnectionMaxTokens[activeConnectionId]) : "";
   tokenLimit.onchange = () => {
@@ -34081,7 +34081,7 @@ function generation(host) {
   const tokenHelp = el("p", "lp-copy", "Saved for this connection. Includes hidden thinking tokens, even when reasoning is Off. Blank keeps Pocket’s task defaults.");
   tokenHelp.id = "lp-generation-token-help";
   tokenLimit.setAttribute("aria-describedby", tokenHelp.id);
-  card.append(fieldBlock("Output token limit", tokenLimit), tokenHelp);
+  card.append(fieldBlock("출력 토큰 제한", tokenLimit), tokenHelp);
   const reasoning = el("select", "lp-select");
   for (const [value, label] of POCKET_REASONING_OPTIONS) {
     const option = el("option", "", label);
@@ -34092,7 +34092,7 @@ function generation(host) {
   reasoning.addEventListener("change", () => commit((next) => {
     next.reasoningEffort = reasoning.value;
   }));
-  card.append(fieldBlock("Reasoning effort", reasoning, "Applies to Pocket text generation, including Messages and Lumistry chats. Off or Low helps keep short replies within their output budget. Provider support varies. Lumistry profile authoring has separate controls."));
+  card.append(fieldBlock("추론 강도", reasoning, "Applies to Pocket text generation, including Messages and Lumistry chats. Off or Low helps keep short replies within their output budget. Provider support varies. Lumistry profile authoring has separate controls."));
   const samplers = el("div", "lp-settings-section");
   samplers.append(el("p", "lp-copy", "Overrides apply to Pocket text generation in either mode. Default keeps existing generation settings. Provider support varies."));
   const refreshers = [];
@@ -34106,12 +34106,12 @@ function generation(host) {
     input.step = String(step);
     input.dataset.pocketSampler = key;
     const value = el("span", "lp-copy");
-    const reset = button("Default", "lp-button lp-button-quiet");
+    const reset = button("기본값", "lp-button lp-button-quiet");
     reset.setAttribute("aria-label", `Use default for ${label}`);
     const refresh = () => {
       const saved = settings.samplerOverrides?.[key];
       input.value = String(saved ?? hints[key]);
-      value.textContent = saved === undefined ? "Default" : String(saved);
+      value.textContent = saved === undefined ? "기본값" : String(saved);
       reset.disabled = saved === undefined;
     };
     const head = el("div", "lp-row-between");
@@ -34134,7 +34134,7 @@ function generation(host) {
     refreshers.push(refresh);
     refresh();
   }
-  const reset = button("Use sampler defaults", "lp-button lp-button-quiet");
+  const reset = button("샘플러 기본값 사용", "lp-button lp-button-quiet");
   reset.addEventListener("click", () => {
     commit((next) => {
       next.samplerOverrides = {};
@@ -34143,9 +34143,9 @@ function generation(host) {
       refresh();
   });
   samplers.append(reset);
-  card.appendChild(disclosure("Sampler overrides", samplers));
+  card.appendChild(disclosure("샘플러 재정의", samplers));
   if (!host.state.setup.initialized && host.resumeSetup) {
-    const resume = button("Continue Pocket setup", "lp-button");
+    const resume = button("Pocket 설정 계속하기", "lp-button");
     resume.addEventListener("click", host.resumeSetup);
     card.append(resume);
   }
@@ -34160,26 +34160,26 @@ function camera(host) {
     settings = next;
     host.update(next, { persist });
   };
-  const { page, content } = host.page("Camera & Swarm Studio", "Visual profile");
+  const { page, content } = host.page("카메라 및 Swarm Studio", "비주얼 프로필");
   const swarm = el("section", "lp-card lp-settings-section");
-  swarm.append(el("div", "lp-eyebrow", "Swarm Studio"), toggle2("Sync active profile", settings.useSwarmProfile, (value) => {
+  swarm.append(el("div", "lp-eyebrow", "Swarm Studio"), toggle2("활성 프로필 동기화", settings.useSwarmProfile, (value) => {
     const next = clone(settings);
     next.useSwarmProfile = value;
     settings = next;
     host.update(next, { persist: false });
     host.send("lumiphone:save_preferences", { preferences: next });
   }));
-  const characterPositive = toggle2("Include character positive base", settings.includeStudioCharacterPositive, (value) => commit((next) => {
+  const characterPositive = toggle2("캐릭터 긍정 프롬프트 기본 포함", settings.includeStudioCharacterPositive, (value) => commit((next) => {
     next.includeStudioCharacterPositive = value;
   }));
   const characterPositiveHelp = el("p", "lp-copy", "Pocket only. Adds the bound Studio character positive prompt to character-bearing Pocket photos without changing Studio’s own auto-print setting.");
-  const status = el("p", "lp-copy", host.swarmProfile?.status === "connected" ? `Connected · ${host.swarmProfile.checkpoint || "profile macros resolved"}` : host.swarmProfile?.status === "error" ? `Error · ${host.swarmProfile.error}` : host.swarmProfile?.status === "disabled" ? "Swarm profile sync is disabled." : "Swarm Studio macros were not detected for this character/persona.");
+  const status = el("p", "lp-copy", host.swarmProfile?.status === "connected" ? `Connected · ${host.swarmProfile.checkpoint || "profile macros resolved"}` : host.swarmProfile?.status === "error" ? `Error · ${host.swarmProfile.error}` : host.swarmProfile?.status === "disabled" ? "Swarm 프로필 동기화가 비활성화되어 있습니다." : "이 캐릭터/페르소나에 대한 Swarm Studio 매크로가 감지되지 않았습니다.");
   status.dataset.pocketSwarmStatus = "true";
   status.dataset.status = host.swarmProfile?.status || "not-detected";
-  const refresh = button("Refresh profile", "lp-button");
+  const refresh = button("프로필 새로고침", "lp-button");
   refresh.addEventListener("click", () => host.send("lumiphone:get_swarm_profile"));
   const diagnostics = el("details", "lp-swarm-diagnostics");
-  diagnostics.appendChild(el("summary", "", "Macro diagnostics"));
+  diagnostics.appendChild(el("summary", "", "매크로 진단"));
   for (const name of ["char_base", "persona_base", "swarm_negative", "swarm_preset", "swarm_checkpoint", "swarm_aspect", "swarm_loras"]) {
     const field = host.swarmProfile?.fields?.[name];
     const row = el("div", "lp-swarm-macro");
@@ -34189,36 +34189,36 @@ function camera(host) {
     row.dataset.pocketSwarmMacro = name;
     diagnostics.appendChild(row);
   }
-  const diagnosticLog = button("Generation diagnostics", "lp-button lp-button-quiet");
+  const diagnosticLog = button("생성 진단", "lp-button lp-button-quiet");
   diagnosticLog.addEventListener("click", () => host.navigate("image-diagnostics"));
   swarm.append(characterPositive, characterPositiveHelp, status, refresh, diagnostics, diagnosticLog);
   const defaults = el("section", "lp-card lp-settings-section");
-  defaults.append(el("div", "lp-eyebrow", "Camera defaults"), el("p", "lp-copy", "Leave connection and checkpoint blank to use Lumiverse’s native presets, workflow and LoRA stack. Saved overrides apply to every Pocket photo unless changed in Camera."));
-  const native = button("Lumiverse image settings", "lp-button lp-button-quiet");
+  defaults.append(el("div", "lp-eyebrow", "카메라 기본값"), el("p", "lp-copy", "연결 및 체크포인트를 비워두면 Lumiverse 기본 프리셋, 워크플로 및 LoRA 스택을 사용합니다. 저장된 재정의 값은 카메라에서 변경하지 않는 한 모든 Pocket 사진에 적용됩니다."));
+  const native = button("Lumiverse 이미지 설정", "lp-button lp-button-quiet");
   native.addEventListener("click", () => host.send("lumiphone:open_native_image_settings"));
-  defaults.append(native, toggle2("Enhance photo description", settings.sceneEnhancer, (value) => commit((next) => {
+  defaults.append(native, toggle2("사진 설명 향상", settings.sceneEnhancer, (value) => commit((next) => {
     next.sceneEnhancer = value;
   })));
   const manual = el("section", "lp-card lp-settings-section");
-  manual.append(el("div", "lp-eyebrow", "Prompt & provider overrides"));
+  manual.append(el("div", "lp-eyebrow", "프롬프트 및 제공자 재정의"));
   const positive = el("textarea", "lp-textarea");
-  positive.placeholder = "Positive / character style";
+  positive.placeholder = "긍정 / 캐릭터 스타일";
   positive.value = settings.manualVisualProfile.positive;
   const negative = el("textarea", "lp-textarea");
-  negative.placeholder = "Negative prompt";
+  negative.placeholder = "부정 프롬프트";
   negative.value = settings.manualVisualProfile.negative;
   let modelValue = settings.manualVisualProfile.model;
   const model = el("div", "lp-model-combobox");
   const connection = el("select", "lp-select");
   connection.dataset.pocketImageConnection = "true";
-  connection.append(new Option("Follow Lumiverse", ""));
+  connection.append(new Option("Lumiverse 설정 따르기", ""));
   for (const entry of host.imageConnections || [])
     connection.append(new Option(entry.name, entry.id));
   if (settings.manualVisualProfile.connectionId && !(host.imageConnections || []).some((entry) => entry.id === settings.manualVisualProfile.connectionId))
-    connection.append(new Option("Saved connection", settings.manualVisualProfile.connectionId));
+    connection.append(new Option("저장된 연결", settings.manualVisualProfile.connectionId));
   connection.value = settings.manualVisualProfile.connectionId;
   const modelField = el("div", "lp-field");
-  modelField.append(controlRow("Checkpoint override", model));
+  modelField.append(controlRow("체크포인트 재정의", model));
   let stopModel;
   const mountModel = () => {
     stopModel?.();
@@ -34238,7 +34238,7 @@ function camera(host) {
     }, false);
     mountModel();
   });
-  const follow = button("Follow Lumiverse defaults", "lp-button lp-button-quiet");
+  const follow = button("Lumiverse 기본값 따르기", "lp-button lp-button-quiet");
   follow.addEventListener("click", () => {
     connection.value = "";
     modelValue = "";
@@ -34248,18 +34248,18 @@ function camera(host) {
     });
     mountModel();
   });
-  const saveDefaults = button("Save camera defaults", "lp-button");
+  const saveDefaults = button("카메라 기본값 저장", "lp-button");
   saveDefaults.addEventListener("click", () => commit((next) => {
     next.manualVisualProfile.connectionId = connection.value;
     next.manualVisualProfile.model = modelValue.trim();
   }));
-  defaults.append(fieldBlock("Image connection", connection), modelField, saveDefaults, follow);
+  defaults.append(fieldBlock("이미지 연결", connection), modelField, saveDefaults, follow);
   const loras = el("textarea", "lp-textarea");
   loras.placeholder = "LoRA stack: name | weight";
   loras.value = settings.manualVisualProfile.loras.map((item) => `${item.name} | ${item.weight}`).join(`
 `);
   const parameters = el("textarea", "lp-textarea lp-code-input");
-  parameters.placeholder = "Provider parameters JSON";
+  parameters.placeholder = "제공자 매개변수 JSON";
   parameters.value = Object.keys(settings.manualVisualProfile.parameters).length ? JSON.stringify(settings.manualVisualProfile.parameters, null, 2) : "";
   for (const control of [positive, negative, loras, parameters])
     control.addEventListener("input", () => commit((next) => {
@@ -34268,7 +34268,7 @@ function camera(host) {
       next.manualVisualProfile.model = modelValue;
       next.manualVisualProfile.connectionId = connection.value;
     }, false));
-  const apply = button("Apply manual profile", "lp-button");
+  const apply = button("수동 프로필 적용", "lp-button");
   apply.addEventListener("click", () => {
     let parsed = {};
     try {
@@ -34294,15 +34294,15 @@ function camera(host) {
     });
   });
   manual.append(positive, negative, loras, parameters, apply);
-  content.append(defaults, swarm, disclosure("Advanced manual overrides", manual));
+  content.append(defaults, swarm, disclosure("고급 수동 재정의", manual));
   return page;
 }
 function jevSettings(host) {
   const settings = normalizeJevSettings(host.draft.jev);
-  const { page, content } = host.page("Tracker judge", "LLM connections or TypeSafe Jev");
+  const { page, content } = host.page("트래커 판정", "LLM 연결 또는 TypeSafe Jev");
   const card = el("section", "lp-card lp-settings-section");
   const provider = el("select", "lp-select");
-  for (const [value, label] of [["llm", "Lumiverse LLM connection"], ["typesafe", "TypeSafe Jev API"]]) {
+  for (const [value, label] of [["llm", "Lumiverse LLM 연결"], ["typesafe", "TypeSafe Jev API"]]) {
     const option = el("option", "", label);
     option.value = value;
     provider.append(option);
@@ -34320,11 +34320,11 @@ function jevSettings(host) {
   const key = el("input", "lp-input");
   key.type = "password";
   key.autocomplete = "new-password";
-  key.placeholder = host.jevKeyConfigured ? "A key is saved; enter a replacement" : "Enter your TypeSafe API key";
-  const keyStatus = el("p", "lp-copy", host.jevKeyConfigured ? "API key saved on the host." : "No TypeSafe API key saved.");
+  key.placeholder = host.jevKeyConfigured ? "A key is saved; enter a replacement" : "TypeSafe API 키 입력";
+  const keyStatus = el("p", "lp-copy", host.jevKeyConfigured ? "호스트에 API 키가 저장되었습니다." : "저장된 TypeSafe API 키가 없습니다.");
   keyStatus.dataset.pocketJevKeyStatus = "true";
   keyStatus.setAttribute("role", "status");
-  const saveKey = button("Save API key");
+  const saveKey = button("API 키 저장");
   saveKey.addEventListener("click", () => {
     if (!key.value.trim()) {
       host.showError("Enter your TypeSafe API key.");
@@ -34333,9 +34333,9 @@ function jevSettings(host) {
     host.send("lumiphone:jev_save_key", { apiKey: key.value.trim() });
     key.value = "";
   });
-  const clearKey = button("Remove API key", "lp-button lp-button-quiet");
+  const clearKey = button("API 키 삭제", "lp-button lp-button-quiet");
   clearKey.addEventListener("click", () => host.send("lumiphone:jev_save_key", { apiKey: "" }));
-  native.append(fieldBlock("TypeSafe model", model, "Default: jev-latest."), fieldBlock("TypeSafe API key", key, "Stored per user on the host, excluded from Pocket exports."), keyStatus, saveKey, clearKey);
+  native.append(fieldBlock("TypeSafe 모델", model, "Default: jev-latest."), fieldBlock("TypeSafe API 키", key, "Stored per user on the host, excluded from Pocket exports."), keyStatus, saveKey, clearKey);
   const llm = el("p", "lp-copy", "Uses the connection and model selected in Pocket’s Connection tab, including sidecar models such as nano or OpenRouter. LLM confidence is an estimate; TypeSafe supplies its own confidence.");
   const sync = () => {
     native.hidden = provider.value !== "typesafe";
@@ -34345,8 +34345,8 @@ function jevSettings(host) {
   };
   provider.addEventListener("change", sync);
   sync();
-  card.append(el("p", "lp-copy", "Judging sends the last six story messages and selected tracker targets to your chosen provider. Low-confidence or failed results keep current values."), fieldBlock("Provider", provider), controlRow("Enable tracker judge", enabled), controlRow("Evaluate after story turns", automatic), llm, native);
-  const apply = button("Save judge settings");
+  card.append(el("p", "lp-copy", "Judging sends the last six story messages and selected tracker targets to your chosen provider. Low-confidence or failed results keep current values."), fieldBlock("제공자", provider), controlRow("트래커 판정 활성화", enabled), controlRow("스토리 턴 이후 평가", automatic), llm, native);
+  const apply = button("판정 설정 저장");
   apply.addEventListener("click", () => {
     if (provider.value === "typesafe" && !/^jev-[a-zA-Z0-9._-]+$/.test(model.value.trim())) {
       host.showError("Enter a TypeSafe Jev model ID, such as jev-latest.");
@@ -34356,7 +34356,7 @@ function jevSettings(host) {
     next.jev = normalizeJevSettings({ provider: provider.value, enabled: enabled.checked, autoAfterTurn: automatic.checked, model: model.value });
     host.update(next);
   });
-  const evaluate = button("Evaluate trackers", "lp-button lp-button-quiet");
+  const evaluate = button("트래커 평가 실행", "lp-button lp-button-quiet");
   evaluate.addEventListener("click", () => host.send("lumiphone:jev_evaluate"));
   card.append(apply, evaluate);
   content.append(card);
@@ -34369,45 +34369,45 @@ function notifications(host) {
     mutate(next);
     host.update(next);
   };
-  const { page, content } = host.page("알림", "Device-wide behavior");
+  const { page, content } = host.page("알림", "기기 전체 동작");
   const card = el("section", "lp-card lp-settings-section");
-  card.append(toggle2("Message notifications", settings.notifyMessages, (value) => commit((next) => {
+  card.append(toggle2("메시지 알림", settings.notifyMessages, (value) => commit((next) => {
     next.notifyMessages = value;
-  })), toggle2("Contact notifications", settings.notifyContacts, (value) => commit((next) => {
+  })), toggle2("연락처 알림", settings.notifyContacts, (value) => commit((next) => {
     next.notifyContacts = value;
-  })), toggle2("Tracker notifications", settings.notifyTrackers, (value) => commit((next) => {
+  })), toggle2("트래커 알림", settings.notifyTrackers, (value) => commit((next) => {
     next.notifyTrackers = value;
-  })), toggle2("Show notification previews", settings.notificationPreviews, (value) => commit((next) => {
+  })), toggle2("알림 미리보기 표시", settings.notificationPreviews, (value) => commit((next) => {
     next.notificationPreviews = value;
-  })), toggle2("Notification sounds", settings.notificationSounds, (value) => commit((next) => {
+  })), toggle2("알림 소리", settings.notificationSounds, (value) => commit((next) => {
     next.notificationSounds = value;
-  }), "Reserved for supported host audio surfaces."), toggle2("System push notifications", settings.pushNotifications, (value) => commit((next) => {
+  }), "Reserved for supported host audio surfaces."), toggle2("시스템 푸시 알림", settings.pushNotifications, (value) => commit((next) => {
     next.pushNotifications = value;
   })));
   content.appendChild(card);
   return page;
 }
 function permissions(host) {
-  const { page, content } = host.page("Permissions", "Lumiverse access");
+  const { page, content } = host.page("권한", "Lumiverse 접근 권한");
   const grid = el("div", "lp-permission-grid");
   const caps = host.capabilities;
-  for (const [label, granted] of [["Generation", caps?.generation], ["Model tools", caps?.tools], ["Prompt memory", caps?.interceptor], ["갤러리", caps?.images], ["Remote images", caps?.corsProxy], ["카메라", caps?.imageGen], ["Floating phone", caps?.panels], ["캐릭터", caps?.characters], ["Personas", caps?.personas], ["Scene sync", caps?.sceneSync], ["Push", caps?.push]]) {
+  for (const [label, granted] of [["생성", caps?.generation], ["모델 도구", caps?.tools], ["프롬프트 메모리", caps?.interceptor], ["갤러리", caps?.images], ["원격 이미지", caps?.corsProxy], ["카메라", caps?.imageGen], ["플로팅 휴대폰", caps?.panels], ["캐릭터", caps?.characters], ["페르소나", caps?.personas], ["장면 동기화", caps?.sceneSync], ["푸시", caps?.push]]) {
     const cell = el("div", "lp-permission", label);
     cell.dataset.granted = String(Boolean(granted));
     grid.appendChild(cell);
   }
-  const manage = button("Request or update permissions", "lp-button");
+  const manage = button("권한 요청 또는 업데이트", "lp-button");
   manage.addEventListener("click", () => host.requestPermissions());
   content.append(grid, manage);
   return page;
 }
 function data(host) {
-  const { page, content } = host.page("Data & Backup", "This roleplay and this device");
+  const { page, content } = host.page("데이터 및 백업", "현재 롤플레이 및 이 기기");
   const card = el("section", "lp-card lp-settings-section");
   card.append(el("p", "lp-copy", "Exports include this roleplay phone and device preferences. Imports are validated into the current chat/character scope."));
-  const exportButton = button("Export current phone");
+  const exportButton = button("현재 휴대폰 내보내기");
   exportButton.addEventListener("click", () => host.send("lumiphone:export_data"));
-  const importButton = button("Import into current phone");
+  const importButton = button("현재 휴대폰으로 가져오기");
   const file = el("input");
   file.type = "file";
   file.accept = "application/json,.json";
@@ -34425,17 +34425,17 @@ function data(host) {
       file.value = "";
     }
   });
-  const resetCurrent = button("Reset this roleplay phone", "lp-button lp-button-danger");
+  const resetCurrent = button("이 롤플레이 휴대폰 초기화", "lp-button lp-button-danger");
   resetCurrent.addEventListener("click", () => {
     if (window.confirm("Reset the phone for only this chat and character?"))
       host.send("lumiphone:reset_current");
   });
-  const resetAll = button("Reset all roleplay phones", "lp-button lp-button-danger");
+  const resetAll = button("모든 롤플레이 휴대폰 초기화", "lp-button lp-button-danger");
   resetAll.addEventListener("click", () => {
     if (window.confirm("Delete every Pocket chat/character state? Device preferences will remain."))
       host.send("lumiphone:reset_all_roleplay");
   });
-  const resetPrefs = button("Reset device preferences", "lp-button lp-button-danger");
+  const resetPrefs = button("기기 환경설정 초기화", "lp-button lp-button-danger");
   resetPrefs.addEventListener("click", () => {
     if (window.confirm("Reset Pocket device preferences? Roleplay data will remain."))
       host.send("lumiphone:reset_preferences");
@@ -34453,16 +34453,16 @@ function freeformSettings(host) {
     settings = normalizePreferences(next);
     host.update(settings);
   };
-  const { page, content } = host.page("Freeform", session.personaName);
+  const { page, content } = host.page("자유 모드 (Freeform)", session.personaName);
   const stateCard = el("section", "lp-card lp-settings-section");
-  stateCard.append(el("div", "lp-eyebrow", "State consolidation"), el("p", "lp-copy", "Freeform has no host story-turn sync, so Pocket periodically folds committed phone conversations into durable Journal, Timeline, and model-writable tracker state. Ordinary chatter is ignored."));
-  stateCard.append(toggle2("Auto-consolidate Freeform state", settings.freeformAutoConsolidate, (value) => commit((next) => {
+  stateCard.append(el("div", "lp-eyebrow", "상태 통합"), el("p", "lp-copy", "Freeform has no host story-turn sync, so Pocket periodically folds committed phone conversations into durable Journal, Timeline, and model-writable tracker state. Ordinary chatter is ignored."));
+  stateCard.append(toggle2("자유 모드 상태 자동 통합", settings.freeformAutoConsolidate, (value) => commit((next) => {
     next.freeformAutoConsolidate = value;
   }), "Runs only in Freeform. Normal roleplay keeps its existing post-turn reconciliation."));
-  stateCard.append(slider("Consolidate every", settings.freeformConsolidateTurns, 1, 20, 1, (value) => `${value} completed turn${value === 1 ? "" : "s"}`, (value) => commit((next) => {
+  stateCard.append(slider("통합 주기", settings.freeformConsolidateTurns, 1, 20, 1, (value) => `${value} completed turn${value === 1 ? "" : "s"}`, (value) => commit((next) => {
     next.freeformConsolidateTurns = value;
   }), "Counts completed generated reply requests, not raw bubbles, so a group burst still counts as one turn."));
-  stateCard.append(toggle2("Consolidate when leaving Freeform", settings.freeformConsolidateOnClose, (value) => commit((next) => {
+  stateCard.append(toggle2("자유 모드 종료 시 통합", settings.freeformConsolidateOnClose, (value) => commit((next) => {
     next.freeformConsolidateOnClose = value;
   }), "Flushes pending committed messages when the Pocket surface closes or leaves this Freeform session."));
   const checkpoint = host.state.freeformConsolidation;
@@ -34471,21 +34471,21 @@ function freeformSettings(host) {
   stateCard.append(el("p", checkpoint?.status === "error" ? "lp-warning" : "lp-copy", status));
   if (checkpoint?.lastSummary)
     stateCard.append(el("p", "lp-copy", `Last result: ${checkpoint.lastSummary}`));
-  const consolidate = button(checkpoint?.status === "working" ? "Consolidating…" : "Consolidate now", "lp-button");
+  const consolidate = button(checkpoint?.status === "working" ? "Consolidating…" : "지금 통합", "lp-button");
   consolidate.disabled = checkpoint?.status === "working" || pending === 0;
   consolidate.onclick = () => host.send("lumiphone:freeform_consolidate");
   stateCard.append(consolidate);
   const contextCard = el("section", "lp-card lp-settings-section");
-  contextCard.append(el("div", "lp-eyebrow", "Roleplay background"));
-  contextCard.append(slider("Freeform roleplay context", settings.freeformRoleplayMessages, 0, 40, 1, (value) => value ? `${value} messages` : "Off", (value) => commit((next) => {
+  contextCard.append(el("div", "lp-eyebrow", "롤플레이 배경"));
+  contextCard.append(slider("자유 모드 롤플레이 컨텍스트", settings.freeformRoleplayMessages, 0, 40, 1, (value) => value ? `${value} messages` : "끔", (value) => commit((next) => {
     next.freeformRoleplayMessages = value;
   }), "Let this Freeform session read recent messages from your currently active Lumiverse roleplay chat. Off keeps Freeform independent. Requires Chats and Chat Mutation access; background context only, without changing that chat."));
   const sessionCard = el("section", "lp-card lp-settings-section");
-  sessionCard.append(el("div", "lp-eyebrow", "Session"));
+  sessionCard.append(el("div", "lp-eyebrow", "세션"));
   const name = el("input", "lp-input");
   name.value = session.name;
   name.maxLength = 80;
-  const rename = button("Save session name", "lp-button");
+  const rename = button("세션 이름 저장", "lp-button");
   rename.onclick = () => {
     if (!name.value.trim()) {
       host.showError("Enter a session name.");
@@ -34493,27 +34493,27 @@ function freeformSettings(host) {
     }
     host.renameFreeform?.(name.value.trim());
   };
-  const change = button("Lock & switch session", "lp-button lp-button-quiet");
+  const change = button("잠금 및 세션 전환", "lp-button lp-button-quiet");
   change.onclick = () => host.chooseFreeform?.();
-  const ambientSession = toggle2("Ambient chats for this session", session.ambientEnabled === true, (value) => {
+  const ambientSession = toggle2("이 세션의 주변 채팅", session.ambientEnabled === true, (value) => {
     session.ambientEnabled = value;
     host.send("lumiphone:freeform_ambient", { enabled: value });
   }, "Enroll this Freeform session in ambient DMs and real-time scheduled notifications. The session keeps its bound Persona even while another Pocket thread is open.");
-  sessionCard.append(fieldBlock("Session name", name), rename, change, ambientSession);
+  sessionCard.append(fieldBlock("세션 이름", name), rename, change, ambientSession);
   const start = el("section", "lp-card lp-settings-section");
-  start.append(el("h3", "lp-title", "Take it into the story"), el("p", "lp-copy", "Create or open a chat in Lumiverse, then copy this Pocket into that chat. Your Freeform session and the chat keep separate histories from here on. You will choose whether to keep or replace that chat’s base Pocket."));
-  const copy = button("Start a chat from this session", "lp-button");
+  start.append(el("h3", "lp-title", "스토리로 가져오기"), el("p", "lp-copy", "Create or open a chat in Lumiverse, then copy this Pocket into that chat. Your Freeform session and the chat keep separate histories from here on. You will choose whether to keep or replace that chat’s base Pocket."));
+  const copy = button("이 세션으로 채팅 시작", "lp-button");
   copy.onclick = () => host.copyFreeformToChat?.();
   start.append(copy);
   content.append(stateCard, contextCard, sessionCard, start);
   return page;
 }
 function imageDiagnostics(host) {
-  const { page, content } = host.page("Image diagnostics", "Recent Pocket image requests");
+  const { page, content } = host.page("이미지 진단", "최근 Pocket 이미지 요청");
   const controls = el("div", "lp-row lp-image-diagnostic-actions");
-  const refresh = button("Refresh", "lp-button");
+  const refresh = button("새로고침", "lp-button");
   refresh.onclick = () => host.loadImageDiagnostics?.();
-  const copyAll = button("Copy all", "lp-button lp-button-quiet");
+  const copyAll = button("전체 복사", "lp-button lp-button-quiet");
   copyAll.onclick = () => {
     const text = JSON.stringify(host.imageDiagnostics || [], null, 2);
     navigator.clipboard?.writeText(text).catch(() => {});
@@ -34543,7 +34543,7 @@ function imageDiagnostics(host) {
     if (entry.payload !== undefined) {
       const json = JSON.stringify(entry.payload, null, 2);
       const pre = el("pre", "lp-image-diagnostic-json", json);
-      const copy = button("Copy payload", "lp-button lp-button-quiet");
+      const copy = button("페이로드 복사", "lp-button lp-button-quiet");
       copy.onclick = () => {
         navigator.clipboard?.writeText(json).catch(() => {});
       };
@@ -34554,32 +34554,32 @@ function imageDiagnostics(host) {
   return page;
 }
 function contextSettings(host) {
-  const { page, content } = host.page("Sources & scenario", "Used in Roleplay and Freeform");
+  const { page, content } = host.page("소스 및 시나리오", "롤플레이 및 자유 모드에서 사용");
   let settings = clone(host.draft);
   const commit = (key, value) => {
     settings = { ...settings, [key]: value };
     host.update(settings);
   };
-  content.append(toggle2("Prefer full character profiles", settings.preferFullProfiles, (value) => commit("preferFullProfiles", value), "Use the linked character definition rather than only the compact phone brief. Larger profiles use more context. Each contact can override this default."));
-  content.append(toggle2("Enable lorebooks", settings.enableLorebooks, (value) => commit("enableLorebooks", value), "Requires World Books access. Roleplay uses host-activated lore. Freeform scans constant and literal-keyword entries from global books and books attached to its Persona and participants; host regex/vector and timed activation are unavailable there."));
-  const access = button("Manage lorebook access", "lp-button lp-button-quiet");
+  content.append(toggle2("전체 캐릭터 프로필 우선 사용", settings.preferFullProfiles, (value) => commit("preferFullProfiles", value), "Use the linked character definition rather than only the compact phone brief. Larger profiles use more context. Each contact can override this default."));
+  content.append(toggle2("로어북 활성화", settings.enableLorebooks, (value) => commit("enableLorebooks", value), "Requires World Books access. Roleplay uses host-activated lore. Freeform scans constant and literal-keyword entries from global books and books attached to its Persona and participants; host regex/vector and timed activation are unavailable there."));
+  const access = button("로어북 접근 관리", "lp-button lp-button-quiet");
   access.onclick = () => host.requestPermissions();
   content.append(access);
-  const logs = button("Lorebook retrieval log", "lp-button");
+  const logs = button("로어북 검색 로그", "lp-button");
   logs.onclick = () => host.navigate("lore-log");
   content.append(logs);
   const scenario = el("textarea", "lp-textarea");
   scenario.value = host.state.contextScenario || "";
   scenario.maxLength = 12000;
-  const save = button("Save scenario", "lp-button");
+  const save = button("시나리오 저장", "lp-button");
   save.onclick = () => host.send("lumiphone:save_context_scenario", { scenario: scenario.value });
-  content.append(fieldBlock("Custom scenario", scenario, "Saved only for this Pocket session or chat. Leave blank to clear it."), save);
+  content.append(fieldBlock("사용자 지정 시나리오", scenario, "Saved only for this Pocket session or chat. Leave blank to clear it."), save);
   return page;
 }
 function renderSettingsView(host) {
   if (host.section === "lore-log") {
-    const { page, content } = host.page("Lorebook retrieval log", "Recent retrievals for this Pocket");
-    const refresh = button("Refresh retrieval log", "lp-button");
+    const { page, content } = host.page("로어북 검색 로그", "이 Pocket의 최근 검색 기록");
+    const refresh = button("검색 로그 새로고침", "lp-button");
     refresh.onclick = () => host.loadLoreLogs?.();
     content.append(refresh);
     if (host.loreLogs == null)
@@ -34619,8 +34619,8 @@ function renderSettingsView(host) {
   if (!host.section)
     return categories2(host);
   if (host.section === "personalization") {
-    const { page, content } = host.page("Personalization", "Make Pocket yours");
-    for (const [id, title, help] of [["appearance", "Device appearance", "Theme and wallpapers used by default"], ["persona", "Persona & phone identity", "Profile and optional appearance for your own phone"]]) {
+    const { page, content } = host.page("개인화", "나만의 Pocket 꾸미기");
+    for (const [id, title, help] of [["appearance", "기기 외관", "기본으로 사용되는 테마 및 배경화면"], ["persona", "페르소나 및 휴대폰 신원", "내 휴대폰의 프로필 및 선택적 외관 설정"]]) {
       const row = button("", "lp-card lp-settings-category");
       const copy = el("span");
       copy.append(el("strong", "", title), el("span", "lp-copy", help));
@@ -34810,8 +34810,8 @@ function renderTrackerDesign(card, t, state, p) {
     });
     return list;
   };
-  const nextPhase = () => t.kind === "state" && phaseIndex >= 0 && phaseIndex + 1 < phaseCount ? `Next: ${t.states[phaseIndex + 1]}` : "Final milestone";
-  const clockSource = t.updateMode === "automatic" ? t.clock === "real" ? "Real time" : "Story time" : "Manual";
+  const nextPhase = () => t.kind === "state" && phaseIndex >= 0 && phaseIndex + 1 < phaseCount ? `Next: ${t.states[phaseIndex + 1]}` : "최종 마일스톤";
+  const clockSource = t.updateMode === "automatic" ? t.clock === "real" ? "실제 시간" : "스토리 시간" : "수동";
   const rate = `${t.ratePerHour > 0 ? "+" : ""}${Number(t.ratePerHour.toFixed(2))}${t.unit} / hour`;
   const bandLabels = (className) => {
     const labels = el("div", className);
@@ -34825,12 +34825,12 @@ function renderTrackerDesign(card, t, state, p) {
   };
   if (design === "relationship") {
     const dossier = panel("lp-bond-dossier"), pair = el("div", "lp-dossier-pair"), other = resolvePocketActor(state, t.target.id);
-    const subjects = [{ name: state.pocketPersona.displayName || "You", image: state.pocketPersona.avatarUrl }, { name: other?.name || t.target.label || "Unassigned", image: other?.avatarUrl }];
+    const subjects = [{ name: state.pocketPersona.displayName || "나", image: state.pocketPersona.avatarUrl }, { name: other?.name || t.target.label || "미지정", image: other?.avatarUrl }];
     subjects.forEach((subject, index) => {
       if (index) {
         const bridge = el("div", "lp-bond-bridge"), badge = el("span", "lp-bond-link");
-        badge.append(trackerVector("0 0 24 24", '<path d="m10 14 4-4m-7 7-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m1-1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/>'), el("span", "", "Bond"));
-        bridge.append(badge, el("span", "lp-bond-filament"), el("small", "", "Affinity resonance"));
+        badge.append(trackerVector("0 0 24 24", '<path d="m10 14 4-4m-7 7-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m1-1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/>'), el("span", "", "유대감"));
+        bridge.append(badge, el("span", "lp-bond-filament"), el("small", "", "호감도 공명"));
         pair.append(bridge);
       }
       const person = el("div", "lp-dossier-person"), avatar = el("span", "lp-dossier-avatar", subject.name.slice(0, 2).toUpperCase());
@@ -34850,7 +34850,7 @@ function renderTrackerDesign(card, t, state, p) {
     body.append(ranges);
   } else if (design === "health") {
     const display = panel("lp-biomonitor");
-    display.append(meta("Lead II · ECG", "Health trace"), trackerVector("0 0 300 80", '<path d="M0 45h50l5-25 7 50 8-60 8 50 7-15h55l5-23 7 46 8-56 8 46 7-13h55l5-21 7 43 8-52 8 42 7-12h35"/>', "lp-ekg-wave"), limits());
+    display.append(meta("Lead II · ECG", "체력 기록"), trackerVector("0 0 300 80", '<path d="M0 45h50l5-25 7 50 8-60 8 50 7-15h55l5-23 7 46 8-56 8 46 7-13h55l5-21 7 43 8-52 8 42 7-12h35"/>', "lp-ekg-wave"), limits());
     const segments = p.rail();
     segments.classList.add("lp-biomonitor-segments");
     segments.replaceChildren(...designBars(12, Math.round(p.percent / 100 * 12), "lp-biomonitor-bars").childNodes);
@@ -34859,21 +34859,21 @@ function renderTrackerDesign(card, t, state, p) {
     const hearth = panel("lp-hearth-panel"), dial = el("div", "lp-hearth-dial"), mask = `hearth-${uuid()}`;
     dial.append(trackerVector("0 0 100 100", `<defs><mask id="${mask}"><circle cx="50" cy="50" r="40" fill="none" stroke="white" stroke-width="9" pathLength="100" stroke-dasharray="22 3" transform="rotate(-90 50 50)"/></mask></defs><circle cx="50" cy="50" r="40" stroke="#431407" stroke-width="8" mask="url(#${mask})"/><circle cx="50" cy="50" r="40" stroke="#ea580c" stroke-width="8" pathLength="100" stroke-dasharray="${p.percent} 100" transform="rotate(-90 50 50)" mask="url(#${mask})"/><path d="M11.3 1.046A1 1 0 0 1 12 2v5h4a1 1 0 0 1 .82 1.573l-7 10A1 1 0 0 1 8 18v-5H4a1 1 0 0 1-.82-1.573l7-10a1 1 0 0 1 1.12-.38Z" transform="translate(34 30) scale(1.7)" fill="#fb923c" stroke="none"/>`));
     const copy = el("div", "lp-hearth-copy");
-    copy.append(caption("Current level"), p.reading());
+    copy.append(caption("현재 수치"), p.reading());
     if (t.updateMode === "automatic")
       copy.append(el("p", "lp-instrument-copy", `Changes at ${rate.toLowerCase()} on ${clockSource.toLowerCase()}.`));
     hearth.append(dial, copy);
-    body.append(hearth, meta(t.updateMode === "automatic" ? `Rate: ${rate}` : "Manual updates", clockSource), semanticMeter());
+    body.append(hearth, meta(t.updateMode === "automatic" ? `Rate: ${rate}` : "수동 업데이트", clockSource), semanticMeter());
   } else if (design === "tension") {
     const graph = panel("lp-seismograph");
-    graph.append(meta("Seismic threat detector", p.status));
+    graph.append(meta("위협 감지기", p.status));
     const trace = trackerVector("0 0 200 50", '<path d="M0 25h20l15-3 10 8 10-20 10 35 10-40 10 43 10-28 15 5h15l10-10 10 23 10-30 10 34 10-17h25"/>', "lp-threat-trace");
     trace.style.setProperty("--threat-amplitude", String(0.15 + p.percent / 100 * 0.85));
     graph.append(trace);
     body.append(graph, p.reading(), designBars(4, Math.ceil(p.percent / 25), "lp-threat-tiers"), semanticMeter());
   } else if (design === "sanity") {
     const glass = panel("lp-lucidity-glass"), readout = p.reading(), metric = el("div", "lp-lucidity-metric");
-    metric.append(p.value, caption("Lucidity"));
+    metric.append(p.value, caption("명료도"));
     readout.prepend(metric);
     const d = "M0 30h45l25-18 25 36 30-28 30 22 30-27 30 23 35-13 50 5";
     const fracture = trackerVector("0 0 300 60", `<path d="${d}" stroke="#ec4899" stroke-width="2.5" opacity=".65"/><path d="${d}" stroke="#22d3ee" stroke-width="2.5" opacity=".65" transform="translate(2 -2)"/><path d="${d}" stroke="#fff" stroke-width="1.8"/>`, "lp-lucidity-fracture");
@@ -34893,8 +34893,8 @@ function renderTrackerDesign(card, t, state, p) {
     const lean = el("div", "lp-faction-lean");
     if (t.value > 0)
       p.value.prepend("+");
-    lean.append(p.value, p.stage(), caption("Current lean"));
-    poles.append(heraldry("low", t.alignment?.lowLabel || "Outlaw", t.min), lean, heraldry("high", t.alignment?.highLabel || "Paragon", t.max));
+    lean.append(p.value, p.stage(), caption("현재 성향"));
+    poles.append(heraldry("low", t.alignment?.lowLabel || "무법자", t.min), lean, heraldry("high", t.alignment?.highLabel || "모범", t.max));
     const neutral = Math.max(0, Math.min(100, (0 - t.min) / Math.max(0.00001, t.max - t.min) * 100)), rail = p.rail();
     rail.classList.add("lp-alignment-rail");
     rail.style.setProperty("--alignment-origin", `${neutral}%`);
@@ -34926,18 +34926,18 @@ function renderTrackerDesign(card, t, state, p) {
     } else if (design === "orbit" || design === "waypoint") {
       const map = panel(`lp-${design}-map`);
       map.append(phases(design));
-      body.append(map, phaseSummary(design === "orbit" ? "Current milestone" : "Active stage"), meta(nextPhase(), `${phaseNumber} / ${phaseCount}`));
+      body.append(map, phaseSummary(design === "orbit" ? "현재 마일스톤" : "활성 단계"), meta(nextPhase(), `${phaseNumber} / ${phaseCount}`));
     } else if (design === "world") {
       const recon = panel("lp-world-recon"), radar = el("div", "lp-recon-radar");
       radar.setAttribute("aria-hidden", "true");
       radar.append(el("span", "lp-radar-quadrant"), el("i", "lp-recon-blip"));
       const posture = el("div", "lp-world-posture");
-      posture.append(caption("Planetary posture"), el("strong", "", t.state));
+      posture.append(caption("행성 상태"), el("strong", "", t.state));
       const latest = t.history.at(-1);
       if (latest?.reason)
         posture.append(el("p", "lp-instrument-copy", latest.reason));
       recon.append(radar, posture);
-      body.append(recon, phases("world"), meta(t.target.label || "World", `State ${phaseIndex + 1} of ${phaseCount}`));
+      body.append(recon, phases("world"), meta(t.target.label || "세계", `State ${phaseIndex + 1} of ${phaseCount}`));
     } else if (design === "rotary") {
       const selector = panel("lp-rotary-selector"), dial = el("div", "lp-rotary-index", phaseNumber);
       dial.setAttribute("aria-hidden", "true");
@@ -34948,23 +34948,23 @@ function renderTrackerDesign(card, t, state, p) {
       selector.append(dial, selected);
       body.append(selector, meta(`Index positions: ${phaseCount}`, nextPhase()));
     } else if (design === "gates")
-      body.append(phases("gates"), phaseSummary("Current phase"));
+      body.append(phases("gates"), phaseSummary("현재 단계"));
     else
-      body.append(phases("ribbons"), meta("Narrative cadence", `Phase ${phaseNumber}`));
+      body.append(phases("ribbons"), meta("서사 흐름", `Phase ${phaseNumber}`));
     if (p.status && (t.clockPaused || t.pausedReason))
       body.append(p.stage());
   } else if (t.kind === "state" && t.freeText && design === "plain") {
-    body.append(el("p", "lp-design-field", t.state || "No text yet"));
+    body.append(el("p", "lp-design-field", t.state || "아직 텍스트 없음"));
   } else if (t.kind === "state" && t.freeText) {
-    const screen = panel(`lp-field-screen lp-field-screen-${design}`), text = el("p", "lp-design-field", t.state || "No text yet");
+    const screen = panel(`lp-field-screen lp-field-screen-${design}`), text = el("p", "lp-design-field", t.state || "아직 텍스트 없음");
     if (design === "report") {
       const metadata = el("dl", "lp-field-metadata");
-      metadata.append(el("dt", "", "Key"), el("dd", "", t.key), el("dt", "", "Target"), el("dd", "", t.target.label || t.target.type));
+      metadata.append(el("dt", "", "Key"), el("dd", "", t.key), el("dt", "", "대상"), el("dd", "", t.target.label || t.target.type));
       screen.append(metadata);
     }
     screen.append(text);
     if (design === "terminal") {
-      const latest = t.history.at(-1), source = latest ? { model: "Story model", tag: "Story tag", user: "You", automatic: "Clock", jev: "Tracker judge", migration: "Import" }[latest.source] : "";
+      const latest = t.history.at(-1), source = latest ? { model: "스토리 모델", tag: "스토리 태그", user: "나", automatic: "시계", jev: "트래커 판정", migration: "가져오기" }[latest.source] : "";
       screen.append(meta(source ? `Source: ${source}` : `Key: ${t.key}`, `${t.state.length} characters`));
     } else
       body.append(meta(`${t.state.length} characters`, t.target.label || t.target.type));
@@ -34977,10 +34977,10 @@ function renderTrackerDesign(card, t, state, p) {
         p.value.replaceChildren(el("span", "", pieces.slice(0, -2).join(":") + ":"), el("span", "", pieces.slice(-2).join(":")));
       }
       const watch = el("div", "lp-watch-display"), face = el("div", "lp-watch-oled");
-      face.append(p.value, caption(t.kind === "timer" && t.direction === "down" ? "Countdown" : "Stopwatch"));
+      face.append(p.value, caption(t.kind === "timer" && t.direction === "down" ? "카운트다운" : "스톱워치"));
       watch.append(face);
       const facts = el("dl", "lp-watch-complications");
-      for (const [label, value] of [["Clock", clockSource], ["Status", p.status], ["Rate", t.updateMode === "automatic" ? rate : "Manual"]]) {
+      for (const [label, value] of [["시계", clockSource], ["상태", p.status], ["비율", t.updateMode === "automatic" ? rate : "수동"]]) {
         const row = el("div");
         row.append(el("dt", "", label), el("dd", "", value));
         facts.append(row);
@@ -34991,29 +34991,29 @@ function renderTrackerDesign(card, t, state, p) {
       radar.append(el("span", "lp-radar-quadrant"), el("strong", "lp-radar-center", `${Number(t.value.toFixed(1))}${t.unit}`));
       radar.setAttribute("aria-hidden", "true");
       const copy = el("div", "lp-clock-reading");
-      copy.append(p.value, caption(t.kind === "timer" && t.direction === "down" ? "Time remaining" : "Elapsed time"));
+      copy.append(p.value, caption(t.kind === "timer" && t.direction === "down" ? "남은 시간" : "경과 시간"));
       timer.append(radar, copy);
     } else if (design === "hourglass") {
       const chamber = el("div", "lp-hourglass-chamber"), id = `sand-${uuid()}`, top = p.percent / 100 * 35, bottom = 35 - top;
       chamber.append(trackerVector("0 0 60 90", `<defs><clipPath id="${id}-top"><rect x="0" y="${45 - top}" width="60" height="${top}"/></clipPath><clipPath id="${id}-bottom"><rect x="0" y="${80 - bottom}" width="60" height="${bottom}"/></clipPath></defs><path d="M10 10h40c0 20-15 35-20 35S10 30 10 10ZM30 45c5 0 20 15 20 35H10c0-20 15-35 20-35Z"/><path d="M10 10h40c0 20-15 35-20 35S10 30 10 10Z" fill="currentColor" opacity=".2" clip-path="url(#${id}-top)"/><path d="M30 45c5 0 20 15 20 35H10c0-20 15-35 20-35Z" fill="currentColor" opacity=".4" clip-path="url(#${id}-bottom)"/><path d="M6 10h48M6 80h48" stroke-width="4"/>`, "lp-hourglass-vector"), el("i", "lp-hourglass-particle"));
       const copy = el("div", "lp-clock-reading");
-      copy.append(caption(t.kind === "timer" && t.direction === "down" ? "Time remaining" : "Elapsed time"), p.value, p.stage());
+      copy.append(caption(t.kind === "timer" && t.direction === "down" ? "남은 시간" : "경과 시간"), p.value, p.stage());
       timer.append(chamber, copy);
     } else
-      timer.append(caption(t.kind === "timer" && t.direction === "down" ? "Time remaining" : "Elapsed time"), p.reading(), caption("Hours : minutes : seconds"));
+      timer.append(caption(t.kind === "timer" && t.direction === "down" ? "남은 시간" : "경과 시간"), p.reading(), caption("시 : 분 : 초"));
     body.dataset.animating = String(!t.clockPaused && !t.pausedReason && !(t.kind === "timer" && t.direction === "down" && t.value <= t.min));
     body.append(timer);
     if (design === "timer")
       body.append(p.rail());
     else
       body.append(semanticMeter());
-    body.append(meta(clockSource, design === "watch" ? t.kind === "timer" && t.direction === "down" ? "Countdown" : "Stopwatch" : p.status));
+    body.append(meta(clockSource, design === "watch" ? t.kind === "timer" && t.direction === "down" ? "카운트다운" : "스톱워치" : p.status));
   } else if (["ammo", "odometer", "led", "crates", "tally"].includes(design)) {
     body.classList.add("lp-counter-instrument");
     if (design === "ammo") {
       const housing = panel("lp-magazine-housing"), ammo = el("div", "lp-ammo-visual");
       ammo.setAttribute("aria-hidden", "true");
-      housing.append(meta("Magazine rack", "8 display slots"));
+      housing.append(meta("매거진 랙", "8 display slots"));
       for (let i = 0;i < 8; i++) {
         const round = el("span");
         round.dataset.loaded = String(i < Math.max(0, Math.min(8, Math.floor(t.value))));
@@ -35243,7 +35243,7 @@ function renderTrackerDisplay(current, state) {
   const latest = current.history.at(-1);
   if (latest && current.presentation !== "compact") {
     const delta = typeof latest.next === "number" && typeof latest.previous === "number" ? latest.next - latest.previous : null;
-    const source = { jev: "Tracker judge", model: "Story", tag: "Story", automatic: "Time", migration: "Imported", user: "You" }[latest.source];
+    const source = { jev: "트래커 판정", model: "스토리", tag: "스토리", automatic: "Time", migration: "Imported", user: "나" }[latest.source];
     const change = delta === null ? `${latest.previous} → ${latest.next}` : `${delta > 0 ? "+" : ""}${Number(delta.toFixed(2))}${current.unit}`;
     const history = el("div", "lp-tracker-last-change", `${change} · ${source}`);
     if (latest.reason)
@@ -35251,7 +35251,7 @@ function renderTrackerDisplay(current, state) {
     card.append(history);
   }
   if (Object.values(state.nativeApps || {}).some((data) => data.wallet.trackerId === current.id))
-    card.append(el("small", "lp-tracker-bank-sync", "Synced with Pocket Bank"));
+    card.append(el("small", "lp-tracker-bank-sync", "Pocket 뱅크와 동기화됨"));
   return card;
 }
 function refreshTrackerDisplay(card, tracker, state, clockTick = false) {
@@ -35322,7 +35322,7 @@ function trackerEditor(host, current, templateIndex = 9) {
   const kind = choice("유형", [["meter", "수치"], ["counter", "수량"], ["state", "상태"], ["field", "텍스트 필드"], ["timer", "타이머"]], source.kind === "state" && source.freeText ? "field" : source.kind);
   const targets = [
     { type: "character", id: host.state.characterId, label: host.state.characterName },
-    { type: "persona", id: host.state.pocketPersonaActorId, label: host.state.pocketPersona.displayName || "You" },
+    { type: "persona", id: host.state.pocketPersonaActorId, label: host.state.pocketPersona.displayName || "나" },
     ...listPocketActors(host.state).map((actor) => ({ type: "character", id: actor.actorId, label: actor.name })),
     ...listPocketActors(host.state).map((actor) => ({ type: "relationship", id: actor.actorId, label: `You & ${actor.name}` })),
     { type: "scene", id: "", label: "현재 장면" },
@@ -35372,7 +35372,7 @@ Recovering`;
   confidence.step = ".05";
   confidence.value = String(source.jev?.minConfidence ?? 0.65);
   const levels = el("textarea", "lp-textarea");
-  levels.value = ((source.jev?.levels.length) ? source.jev.levels : [{ value: source.min, label: source.bands[0]?.label || "Low" }, { value: (source.min + source.max) / 2, label: source.bands[Math.floor(source.bands.length / 2)]?.label || "Moderate" }, { value: source.max, label: source.bands.at(-1)?.label || "High" }]).map((level) => `${level.value} | ${level.label}`).join(`
+  levels.value = ((source.jev?.levels.length) ? source.jev.levels : [{ value: source.min, label: source.bands[0]?.label || "최저" }, { value: (source.min + source.max) / 2, label: source.bands[Math.floor(source.bands.length / 2)]?.label || "Moderate" }, { value: source.max, label: source.bands.at(-1)?.label || "최고" }]).map((level) => `${level.value} | ${level.label}`).join(`
 `);
   const levelField = fieldBlock("Rubric", levels, "2–10 levels, low to high: value | description. Describe what each level looks like in the story.");
   jev.body.append(fieldBlock("Question", question), levelField, fieldBlock("Minimum confidence", confidence, "0–1. TypeSafe uses provider confidence; LLM confidence is an estimate."));
@@ -35428,10 +35428,10 @@ Recovering`;
   });
   const alignment = sectionBlock("성향/진영 극단", "이 트래커 척도의 양 끝 명칭을 입력하세요.");
   const lowLabel = el("input", "lp-input");
-  lowLabel.value = source.alignment?.lowLabel || "Outlaw";
+  lowLabel.value = source.alignment?.lowLabel || "무법자";
   lowLabel.maxLength = 80;
   const highLabel = el("input", "lp-input");
-  highLabel.value = source.alignment?.highLabel || "Paragon";
+  highLabel.value = source.alignment?.highLabel || "모범";
   highLabel.maxLength = 80;
   alignment.body.append(fieldBlock("하한측 성향", lowLabel), fieldBlock("상한측 성향", highLabel));
   const range = el("div", "lp-tracker-config-fields");
@@ -35718,9 +35718,9 @@ function trackerMenu(anchor, select, dismissed) {
       close(true);
     } else if (event.key === "Tab")
       close(true);
-    else if (["ArrowDown", "ArrowUp", "홈", "End"].includes(event.key)) {
+    else if (["ArrowDown", "ArrowUp", "홈", "종료"].includes(event.key)) {
       event.preventDefault();
-      items[event.key === "홈" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
+      items[event.key === "홈" ? 0 : event.key === "종료" ? items.length - 1 : (index + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
     }
   });
   anchor.parentElement.append(menu);
@@ -35959,7 +35959,7 @@ function eventStripe(message, conversationId, host) {
   const actions = el("div", "lp-plan-stripe-actions");
   if (pending) {
     const review = button(update ? "검토" : "일정 잡기", "lp-plan-stripe-action");
-    review.setAttribute("aria-label", `${update ? "Review event update" : "Schedule event"}: ${invite.title}`);
+    review.setAttribute("aria-label", `${update ? "Review event update" : "일정 예약"}: ${invite.title}`);
     review.onclick = () => host.scheduleEventSuggestion(conversationId, message.id);
     const dismiss = button("×", "lp-plan-stripe-dismiss");
     dismiss.setAttribute("aria-label", `${update ? "Keep current event" : "Decline invitation"}: ${invite.title}`);
@@ -35967,7 +35967,7 @@ function eventStripe(message, conversationId, host) {
     dismiss.onclick = () => host.declineEventSuggestion(conversationId, message.id);
     actions.append(review, dismiss);
   } else if (invite.scheduledEventId && host.quickstartEvent) {
-    const start = button("Start", "lp-plan-stripe-action");
+    const start = button("시작", "lp-plan-stripe-action");
     start.setAttribute("aria-label", `Quickstart event: ${invite.title}`);
     start.onclick = () => host.quickstartEvent(conversationId, invite.scheduledEventId);
     actions.append(start);
@@ -36010,15 +36010,15 @@ function newConversationView(host) {
   const { page, content } = host.page("새 메시지", "연락처를 선택하거나 그룹을 시작하세요");
   const search = el("input", "lp-input");
   search.type = "search";
-  search.placeholder = "Who are we texting?";
-  search.setAttribute("aria-label", "Search recipients");
+  search.placeholder = "누구에게 문자를 보낼까요?";
+  search.setAttribute("aria-label", "받는 사람 검색");
   const startGroup = button("＋ New group", "lp-button lp-button-primary");
   startGroup.disabled = listPocketActors(host.state).length < 2;
   startGroup.addEventListener("click", () => host.selectConversation("", "group-editor"));
   content.append(search, startGroup);
   const collections = host.state.contactGroups || [];
   if (collections.length) {
-    const { section, body } = sectionBlock("Your contact groups", "Start a chat with a saved collection.");
+    const { section, body } = sectionBlock("내 연락처 그룹", "저장된 그룹과 대화를 시작합니다.");
     for (const group of collections) {
       const start = button(`${group.name} · ${group.memberIds.length}`, "lp-button lp-button-quiet");
       start.disabled = group.memberIds.length < 2;
@@ -36027,7 +36027,7 @@ function newConversationView(host) {
     }
     content.append(section);
   }
-  const { section: directSection, body: directBody } = sectionBlock("Direct message", "Start or reopen a private Pocket conversation.");
+  const { section: directSection, body: directBody } = sectionBlock("개인 메시지", "개인 Pocket 대화를 시작하거나 다시 엽니다.");
   const latest = new Map;
   for (const conversation of host.state.conversations) {
     if (conversation.kind !== "direct" || !conversationVisibleOnDevice(host.state, conversation, host.deviceOwnerActorId))
@@ -36039,7 +36039,7 @@ function newConversationView(host) {
   const contacts = [...host.state.contacts].sort((a, b) => (latest.get(b.id) || 0) - (latest.get(a.id) || 0) || a.name.localeCompare(b.name));
   let sectionLabel = "";
   for (const contact of contacts) {
-    const label = latest.has(contact.id) ? "Recent" : "All contacts";
+    const label = latest.has(contact.id) ? "최근" : "모든 연락처";
     if (label !== sectionLabel) {
       directBody.append(el("div", "lp-eyebrow", label));
       sectionLabel = label;
@@ -36063,8 +36063,8 @@ function newConversationView(host) {
     directBody.appendChild(row);
   }
   if (!contacts.length)
-    directBody.appendChild(el("p", "lp-copy", "No contacts are available yet."));
-  const { section: groupSection, body: groupBody } = sectionBlock("Someone missing?", "Bring another person into your Pocket.");
+    directBody.appendChild(el("p", "lp-copy", "아직 사용 가능한 연락처가 없습니다."));
+  const { section: groupSection, body: groupBody } = sectionBlock("찾는 사람이 없나요?", "Pocket에 새로운 인물을 추가하세요.");
   const addContact = button("＋ Add a contact", "lp-button lp-button-quiet");
   addContact.addEventListener("click", () => host.openContacts());
   groupBody.appendChild(addContact);
@@ -36087,9 +36087,9 @@ function groupEditor(host, conversation) {
   if (host.readOnlyDevice)
     return host.empty("Inspection mode", "Switch back to the roleplay Persona device to modify group membership.");
   let saveGroup = () => {};
-  const { page, content } = host.page(conversation ? "Group Details" : "New Group", "Choose at least two contacts", { label: "저장", callback: () => saveGroup() });
+  const { page, content } = host.page(conversation ? "그룹 상세" : "새 그룹", "연락처를 두 명 이상 선택하세요", { label: "저장", callback: () => saveGroup() });
   const title = el("input", "lp-input");
-  title.placeholder = "Group name";
+  title.placeholder = "그룹 이름";
   title.value = host.groupDraft?.title ?? conversation?.title ?? "";
   const choices = el("div", "lp-contact-checklist lp-participant-picker");
   const selected = new Set(host.groupDraft?.participants ?? (conversation ? conversationActorIds(conversation) : []));
@@ -36108,7 +36108,7 @@ function groupEditor(host, conversation) {
   title.addEventListener("input", remember);
   const search = el("input", "lp-input");
   search.type = "search";
-  search.placeholder = "Search group members";
+  search.placeholder = "그룹 멤버 검색";
   search.addEventListener("input", () => {
     for (const row of choices.querySelectorAll(".lp-picker-row"))
       row.hidden = !row.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
@@ -36155,10 +36155,10 @@ function groupEditor(host, conversation) {
       participantActorIds
     });
   };
-  content.append(fieldBlock("Group name", title), count, selectedNames, search, choices);
+  content.append(fieldBlock("그룹 이름", title), count, selectedNames, search, choices);
   remember();
   if (conversation) {
-    const remove = button("Delete group", "lp-button lp-button-danger");
+    const remove = button("그룹 삭제", "lp-button lp-button-danger");
     remove.addEventListener("click", () => host.send("lumiphone:delete", { kind: "conversation", id: conversation.id }));
     content.appendChild(remove);
   }
@@ -36182,7 +36182,7 @@ function handoffActivity(host, conversation, relay) {
   const generating = !failed && !completed && Boolean(relay.injectedAt || continuation.state === "started");
   const accepted = !failed && !completed && !generating && continuation.state === "accepted";
   const state = completed ? "completed" : failed ? "failed" : generating ? "generating" : accepted ? "accepted" : "preparing";
-  const actor = host.state.contacts.find((entry) => entry.id === relay.contactId)?.name || conversation.title || "Conversation";
+  const actor = host.state.contacts.find((entry) => entry.id === relay.contactId)?.name || conversation.title || "대화";
   const activity = el("div", "lp-handoff-activity");
   activity.dataset.relayId = relay.id;
   activity.dataset.state = state;
@@ -36196,7 +36196,7 @@ function handoffActivity(host, conversation, relay) {
   copy.append(el("strong", "", title), el("span", "lp-copy", subtitle));
   primary.append(mark, copy);
   if (completed) {
-    const open = button("Open RP", "lp-handoff-action");
+    const open = button("RP 열기", "lp-handoff-action");
     open.addEventListener("click", () => host.openRoleplay());
     primary.appendChild(open);
   } else if (failed) {
@@ -36206,15 +36206,15 @@ function handoffActivity(host, conversation, relay) {
   }
   activity.appendChild(primary);
   const more = el("details", "lp-handoff-more");
-  const summary = el("summary", "", "More");
+  const summary = el("summary", "", "더보기");
   const secondary = el("div", "lp-handoff-secondary");
   if (relay.status === "pending") {
-    const anyway = button("Message anyway", "lp-button lp-button-quiet");
+    const anyway = button("그래도 메시지 보내기", "lp-button lp-button-quiet");
     anyway.addEventListener("click", () => host.messageAnyway(conversation.id));
     secondary.appendChild(anyway);
   }
   if (relay.timelineEventId) {
-    const timeline = button("Timeline handoff", "lp-button lp-button-quiet");
+    const timeline = button("타임라인 전달", "lp-button lp-button-quiet");
     timeline.addEventListener("click", () => host.openTimeline(relay.timelineEventId));
     secondary.appendChild(timeline);
   }
@@ -36245,7 +36245,7 @@ function handoffActivity(host, conversation, relay) {
   secondary.appendChild(diagnostics);
   if (relay.serializedRelay) {
     const serialized = el("details", "lp-channel-diagnostic");
-    serialized.append(el("summary", "", "View serialized relay"), el("pre", "lp-code-block", relay.serializedRelay));
+    serialized.append(el("summary", "", "직렬화된 릴레이 보기"), el("pre", "lp-code-block", relay.serializedRelay));
     secondary.appendChild(serialized);
   }
   more.append(summary, secondary);
@@ -36272,15 +36272,15 @@ function referenceAttachment(host, reference) {
   const mark = el("span", "lp-reference-mark", reference.status === "failed" ? "!" : reference.status === "injected" ? "↗" : "✓");
   const actions = el("div", "lp-reference-actions");
   if (reference.status === "armed") {
-    const roleplay = button("Return to roleplay", "lp-reference-action");
+    const roleplay = button("롤플레이로 돌아가기", "lp-reference-action");
     roleplay.addEventListener("click", () => host.openRoleplay());
     const cancel = button("취소", "lp-reference-action lp-reference-action-quiet");
     cancel.addEventListener("click", () => host.cancelReference(reference.id));
     actions.append(roleplay, cancel);
   } else if (reference.status === "failed") {
-    const retry = button("Attach again", "lp-reference-action");
+    const retry = button("다시 첨부", "lp-reference-action");
     retry.addEventListener("click", () => host.rearmReference(reference.id));
-    const cancel = button("Dismiss", "lp-reference-action lp-reference-action-quiet");
+    const cancel = button("닫기", "lp-reference-action lp-reference-action-quiet");
     cancel.addEventListener("click", () => host.cancelReference(reference.id));
     actions.append(retry, cancel);
   }
@@ -36307,7 +36307,7 @@ function referenceAttachment(host, reference) {
     serialized.append(el("summary", "", "View serialized reference"), el("pre", "lp-code-block", reference.serializedReference));
     body.appendChild(serialized);
   }
-  diagnostics.append(el("summary", "", "Diagnostics"), body);
+  diagnostics.append(el("summary", "", "진단"), body);
   node.appendChild(diagnostics);
   return node;
 }
@@ -36325,14 +36325,14 @@ function renderMessagesView(host) {
     const selecting = Boolean(host.selectionMode && !host.readOnlyDevice && !dating);
     const inboxMenu = !dating && !host.readOnlyDevice && Boolean(host.setSelectionMode);
     const { page, content } = host.page("메시지", `${conversations.length} conversation${conversations.length === 1 ? "" : "s"}`, !host.readOnlyDevice && (selecting || !inboxMenu) ? {
-      label: selecting ? "취소" : "New",
+      label: selecting ? "취소" : "새로 만들기",
       callback: () => selecting ? host.setSelectionMode?.(false) : host.selectConversation("", "new-group")
     } : undefined);
     content.classList.add("lp-conversation-list");
     if (inboxMenu && !selecting) {
       const menu = el("details", "lp-conversation-menu lp-inbox-actions"), toggle = el("summary", "lp-nav-action", "⋯"), choices = el("div", "lp-conversation-menu-sheet");
-      toggle.setAttribute("aria-label", "Messages actions");
-      const add = button("New chat", "lp-conversation-menu-action"), select = button("Select chats", "lp-conversation-menu-action");
+      toggle.setAttribute("aria-label", "메시지 작업");
+      const add = button("새 채팅", "lp-conversation-menu-action"), select = button("채팅 선택", "lp-conversation-menu-action");
       select.disabled = !conversations.length || Boolean(host.deletingConversations);
       add.onclick = () => {
         menu.open = false;
@@ -36380,7 +36380,7 @@ function renderMessagesView(host) {
     }
     if (selecting) {
       const toolbar = el("div", "lp-conversation-selection-tools");
-      const select = button("Select all", "lp-button lp-button-quiet");
+      const select = button("전체 선택", "lp-button lp-button-quiet");
       select.disabled = !conversations.length || Boolean(host.deletingConversations);
       select.onclick = () => host.selectAllConversations?.(conversations.map((thread) => thread.id));
       toolbar.append(select);
@@ -36438,7 +36438,7 @@ function renderMessagesView(host) {
       content.appendChild(row);
     }
     if (!conversations.length)
-      content.appendChild(host.empty("No conversations yet", "Open Contacts to message a character, Council member, or Pocket NPC."));
+      content.appendChild(host.empty("아직 대화가 없습니다", "연락처를 열어 캐릭터, 위원회 멤버 또는 Pocket NPC에게 메시지를 보내세요."));
     return page;
   }
   const conversation = selectedConversation;
@@ -36454,10 +36454,10 @@ function renderMessagesView(host) {
   const title = el("div", "lp-nav-title", titleText);
   const memberActorIds = conversationDeviceActorIds(host.state, conversation);
   const counterpartIds = counterpartActorIds(host.state, conversation, host.deviceOwnerActorId);
-  title.appendChild(el("span", "lp-nav-subtitle", host.readOnlyDevice ? `${conversation.kind === "group" ? memberActorIds.length : 2} participants · inspection mode` : conversation.kind === "group" ? `${memberActorIds.length} participants` : "Direct message"));
+  title.appendChild(el("span", "lp-nav-subtitle", host.readOnlyDevice ? `${conversation.kind === "group" ? memberActorIds.length : 2} participants · inspection mode` : conversation.kind === "group" ? `${memberActorIds.length} participants` : "개인 메시지"));
   const menu = el("details", "lp-conversation-menu");
   const menuToggle = el("summary", "lp-nav-action", "⋯");
-  menuToggle.setAttribute("aria-label", "Conversation menu");
+  menuToggle.setAttribute("aria-label", "대화 메뉴");
   menuToggle.dataset.appearanceFocus = "chat-menu";
   const menuSheet = el("div", "lp-conversation-menu-sheet");
   const menuAction = (label, callback) => {
@@ -36468,25 +36468,25 @@ function renderMessagesView(host) {
     });
     return action;
   };
-  menuSheet.appendChild(menuAction(conversation.kind === "group" ? "Participants" : "Contact info", () => {
+  menuSheet.appendChild(menuAction(conversation.kind === "group" ? "참여자" : "연락처 정보", () => {
     if (conversation.kind === "group")
       host.selectConversation(conversation.id, "group-detail");
     else if (counterpartIds[0])
       host.openActor(counterpartIds[0]);
   }));
-  const referenceAction = menuAction("Reference in roleplay", () => host.showReferenceSheet(conversation.id));
+  const referenceAction = menuAction("롤플레이에서 참조", () => host.showReferenceSheet(conversation.id));
   referenceAction.disabled = host.readOnlyDevice || !conversation.messages.some((message) => message.sender !== "system");
   menuSheet.appendChild(referenceAction);
   if (host.timeskip) {
-    const skip = menuAction("Timeskip", () => host.timeskip(conversation.id));
+    const skip = menuAction("시간 건너뛰기", () => host.timeskip(conversation.id));
     skip.disabled = host.readOnlyDevice;
     menuSheet.append(skip);
   }
   if (host.chatTheme)
-    menuSheet.append(menuAction("Chat theme", () => host.chatTheme(conversation.id)));
-  menuSheet.appendChild(menuAction("View Timeline", () => host.openTimeline("")));
-  menuSheet.appendChild(menuAction("Generation info", () => host.showConversationGenerationInfo(conversation.id)));
-  menuSheet.appendChild(menuAction("Outgoing prompt", () => host.showOutgoingPrompt(conversation.id)));
+    menuSheet.append(menuAction("채팅 테마", () => host.chatTheme(conversation.id)));
+  menuSheet.appendChild(menuAction("타임라인 보기", () => host.openTimeline("")));
+  menuSheet.appendChild(menuAction("생성 정보", () => host.showConversationGenerationInfo(conversation.id)));
+  menuSheet.appendChild(menuAction("전송 프롬프트", () => host.showOutgoingPrompt(conversation.id)));
   if (!dating && !host.readOnlyDevice && host.deleteConversations) {
     const remove = menuAction("대화 삭제", () => host.deleteConversations?.([conversation.id], menuToggle));
     menuSheet.append(remove);
@@ -36510,7 +36510,7 @@ function renderMessagesView(host) {
   const conversationRelays = host.readOnlyDevice ? [] : host.state.relays.filter((entry) => entry.conversationId === conversation.id && entry.status !== "dismissed");
   const renderedRelayIds = new Set;
   const eventStrip = el("section", "lp-event-strip");
-  eventStrip.setAttribute("aria-label", "Conversation plans");
+  eventStrip.setAttribute("aria-label", "대화 계획");
   const eventList = el("div", "lp-event-strip-list");
   const seenInvites = new Set, seenEvents = new Set, pendingRows = [], scheduledRows = [];
   const inviteKey = (invite) => invite.updateEventId ? `event:${invite.updateEventId}` : invite.id;
@@ -36593,7 +36593,7 @@ function renderMessagesView(host) {
       const described = el("div", "lumistry-chat-photo");
       described.append(el("p", "lp-copy", `Photo: ${message.datingPhoto.description}`));
       if (!host.readOnlyDevice && host.datingPhotoAction) {
-        const make = button("Generate image", "lp-button");
+        const make = button("이미지 생성", "lp-button");
         make.disabled = !host.datingPhotoAvailable || host.datingPhotoBusy === true;
         make.onclick = () => host.datingPhotoAction(conversation.id, message.id);
         described.append(make);
@@ -36612,7 +36612,7 @@ function renderMessagesView(host) {
       photo.setAttribute("aria-label", `Open photo from ${message.senderName}`);
       const image = el("img");
       image.src = stickerImage;
-      image.alt = message.sticker?.description || (message.text === "Photo" ? "Photo attachment" : message.text);
+      image.alt = message.sticker?.description || (message.text === "Photo" ? "사진 첨부" : message.text);
       image.loading = "lazy";
       photo.append(image);
       photo.onclick = () => host.openPhoto?.({ ...message, imageUrl: stickerImage });
@@ -36623,12 +36623,12 @@ function renderMessagesView(host) {
       const indicator = el("span", "lp-message-photo-indicator");
       indicator.setAttribute("aria-hidden", "true");
       const copy = el("span", "lp-message-photo-copy");
-      copy.append(el("strong", "", pending ? "Developing photo…" : "Photo interrupted"), el("span", "", pending ? "Rendering the shot" : message.photo.error || "Photo generation stopped."));
+      copy.append(el("strong", "", pending ? "Developing photo…" : "사진 생성 중단됨"), el("span", "", pending ? "Rendering the shot" : message.photo.error || "Photo generation stopped."));
       status.append(indicator, copy);
       if (!host.readOnlyDevice) {
-        const action = pending ? "stop" : "retry", control = button(action === "stop" ? "Stop" : "다시 시도", "lp-message-photo-control");
+        const action = pending ? "stop" : "retry", control = button(action === "stop" ? "중지" : "다시 시도", "lp-message-photo-control");
         control.type = "button";
-        control.setAttribute("aria-label", `${action === "stop" ? "Stop" : "다시 시도"} photo from ${message.senderName}`);
+        control.setAttribute("aria-label", `${action === "stop" ? "중지" : "다시 시도"} photo from ${message.senderName}`);
         control.onclick = () => host.send("lumiphone:message_photo_control", { conversationId: conversation.id, messageId: message.id, action });
         status.append(control);
       }
@@ -36643,7 +36643,7 @@ function renderMessagesView(host) {
       }, { capture: true });
       if (message.generation && !host.readOnlyDevice) {
         const retry = button("↻", "lp-bubble-action");
-        retry.textContent = "Retry message";
+        retry.textContent = "메시지 다시 시도";
         retry.type = "button";
         retry.title = "다시 시도";
         retry.setAttribute("aria-label", `Retry message from ${message.senderName}`);
@@ -36652,27 +36652,27 @@ function renderMessagesView(host) {
       }
       if (message.generation || message.origin) {
         const generationInfo = button("ⓘ", "lp-bubble-action");
-        generationInfo.textContent = "Generation info";
+        generationInfo.textContent = "생성 정보";
         generationInfo.type = "button";
-        generationInfo.title = "Generation info";
-        generationInfo.setAttribute("aria-label", "Generation info");
+        generationInfo.title = "생성 정보";
+        generationInfo.setAttribute("aria-label", "생성 정보");
         generationInfo.addEventListener("click", () => host.showGenerationInfo(message));
         tools.appendChild(generationInfo);
       }
       if (!host.readOnlyDevice) {
         const remove = button("×", "lp-bubble-action");
-        remove.textContent = "Delete message";
+        remove.textContent = "메시지 삭제";
         remove.type = "button";
-        remove.title = "Delete message";
-        remove.setAttribute("aria-label", "Delete message");
+        remove.title = "메시지 삭제";
+        remove.setAttribute("aria-label", "메시지 삭제");
         remove.dataset.destructive = "true";
         remove.addEventListener("click", () => host.send("lumiphone:delete", { kind: "message", conversationId: conversation.id, id: message.id }));
         tools.appendChild(remove);
       }
       const more = button("⋯", "lp-message-more");
-      more.setAttribute("aria-label", "Message actions");
+      more.setAttribute("aria-label", "메시지 작업");
       more.addEventListener("click", () => {
-        dismissActions = showPocketSheet(more, "Message actions", tools)?.dismiss;
+        dismissActions = showPocketSheet(more, "메시지 작업", tools)?.dismiss;
       });
       bubble.appendChild(more);
     }
@@ -36739,7 +36739,7 @@ function renderMessagesView(host) {
   if (conversation.replyFailure && !busy && !host.readOnlyDevice) {
     const failure = conversation.replyFailure, card = el("aside", "lp-reply-failure");
     card.setAttribute("role", "status");
-    const retry = button("Retry reply", "lp-button lp-button-quiet");
+    const retry = button("답장 다시 시도", "lp-button lp-button-quiet");
     retry.disabled = !host.generationAvailable;
     retry.onclick = () => {
       retry.disabled = true;
@@ -36765,11 +36765,11 @@ function renderMessagesView(host) {
     const pending = el("div", conversation.kind === "group" ? "lp-group-typing" : "lp-bubble lp-bubble-pending");
     const busyActor = resolvePocketActor(host.state, busy.speakerContactId);
     if (conversation.kind === "group")
-      pending.appendChild(el("span", "", `${busyActor?.name || "Someone"} is typing…`));
+      pending.appendChild(el("span", "", `${busyActor?.name || "누군가"} is typing…`));
     else
       pending.dataset.sender = "contact";
     pending.setAttribute("role", "status");
-    pending.setAttribute("aria-label", conversation.kind === "group" ? `${busyActor?.name || "Someone"} is typing` : "Contact is typing");
+    pending.setAttribute("aria-label", conversation.kind === "group" ? `${busyActor?.name || "누군가"} is typing` : "상대방이 입력 중...");
     const dots = el("span", "lp-typing-dots");
     dots.append(el("i"), el("i"), el("i"));
     pending.appendChild(dots);
@@ -36784,7 +36784,7 @@ function renderMessagesView(host) {
     if (availability.state === "arriving" && directContact && !host.readOnlyDevice) {
       const activeArrivalRelay = conversationRelays.some((entry) => entry.kind === "arrival" && entry.status === "pending" && (entry.continuation.state === "launching" || entry.continuation.state === "accepted" || entry.continuation.state === "started"));
       if (!activeArrivalRelay) {
-        const continueButton = button("Continue to arrival", "lp-handoff-action");
+        const continueButton = button("도착 장면으로 이어가기", "lp-handoff-action");
         continueButton.type = "button";
         continueButton.addEventListener("click", () => host.continueArrival(conversation.id));
         banner.appendChild(continueButton);
@@ -36793,7 +36793,7 @@ function renderMessagesView(host) {
     bubbles.appendChild(banner);
   }
   if (!conversation.messages.length && !conversation.replyFailure)
-    bubbles.appendChild(host.empty("Say hello", "This thread is private to this Pocket roleplay state."));
+    bubbles.appendChild(host.empty("인사를 건네보세요", "이 대화는 현재 Pocket 롤플레이 상태 전용 비공개 스레드입니다."));
   if (host.readOnlyDevice) {
     const inspect = el("div", "lp-conversation-status", `Viewing ${resolvePocketActor(host.state, host.deviceOwnerActorId)?.name || "this actor"}'s Pocket · inspection mode`);
     page.append(bubbles, inspect);
@@ -36807,22 +36807,22 @@ function renderMessagesView(host) {
     return page;
   }
   const compose = el("form", "lp-compose");
-  const sparkle = replyBusy ? button("■", "lp-button lp-button-icon lp-reply-stop") : scenePresent || conversation.pause ? button("⋯", "lp-button lp-button-icon lp-manual-reply") : host.iconButton("sparkle", "Generate one contact reply");
+  const sparkle = replyBusy ? button("■", "lp-button lp-button-icon lp-reply-stop") : scenePresent || conversation.pause ? button("⋯", "lp-button lp-button-icon lp-manual-reply") : host.iconButton("sparkle", "상대방 답장 1회 생성");
   const selectedGroupSpeaker = conversation.kind === "group" && memberActorIds.includes(host.selectedGroupSpeakerId) ? host.selectedGroupSpeakerId : "auto";
   const selectedGroupActor = selectedGroupSpeaker === "auto" ? null : resolvePocketActor(host.state, selectedGroupSpeaker);
-  const generationLabel = conversation.kind === "group" ? selectedGroupActor ? `Generate one reply from ${selectedGroupActor.name}` : "Generate the next natural group burst" : "Generate one contact reply";
+  const generationLabel = conversation.kind === "group" ? selectedGroupActor ? `Generate one reply from ${selectedGroupActor.name}` : "Generate the next natural group burst" : "상대방 답장 1회 생성";
   sparkle.setAttribute("aria-label", scenePresent ? "Manually generate a reply while contact is here" : conversation.pause ? "Manually generate a reply in paused conversation" : generationLabel);
   sparkle.title = scenePresent ? "Manual reply — this contact is currently with you" : conversation.pause ? "Manual reply — conversation is paused" : generationLabel;
   if (replyBusy) {
-    sparkle.setAttribute("aria-label", "Stop generating reply");
-    sparkle.title = "Stop generating reply";
+    sparkle.setAttribute("aria-label", "답장 생성 중지");
+    sparkle.title = "답장 생성 중지";
   }
   sparkle.disabled = !host.generationAvailable && !replyBusy;
   const speakerMenu = el("details", "lp-speaker-menu");
   if (conversation.kind === "group") {
     const summary = el("summary", "", selectedGroupActor ? `Next reply: ${selectedGroupActor.name} ×` : `${memberActorIds.length} participants · Auto speaker`);
     const sheet = el("div", "lp-speaker-sheet");
-    sheet.appendChild(el("strong", "", "Who replies?"));
+    sheet.appendChild(el("strong", "", "누가 답장할까요?"));
     const auto = button(`${selectedGroupSpeaker === "auto" ? "✓ " : ""}Auto`, "lp-speaker-option");
     auto.addEventListener("click", () => {
       speakerMenu.open = false;
@@ -36861,7 +36861,7 @@ function renderMessagesView(host) {
     resizeComposer();
   });
   textarea.addEventListener("blur", () => host.composerState(conversation.id, false));
-  const submit = host.iconButton("send", "Send message");
+  const submit = host.iconButton("send", "메시지 전송");
   submit.type = "submit";
   textarea.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing)
@@ -36869,14 +36869,14 @@ function renderMessagesView(host) {
     event.preventDefault();
     compose.requestSubmit();
   });
-  textarea.setAttribute("aria-label", "Message");
+  textarea.setAttribute("aria-label", "메시지");
   const inputShell = el("div", "lp-compose-input");
   if (host.attach) {
     const attach = button("", "lp-compose-attach");
     attach.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
     attach.type = "button";
-    attach.setAttribute("aria-label", "Attach to message");
-    attach.title = "Attach to conversation";
+    attach.setAttribute("aria-label", "메시지에 첨부");
+    attach.title = "대화에 첨부";
     attach.setAttribute("aria-haspopup", "menu");
     attach.setAttribute("aria-expanded", "false");
     attach.onclick = () => host.attach(conversation.id);
@@ -37002,7 +37002,7 @@ function renderContactDirectory(host) {
   filters.setAttribute("role", "group");
   filters.setAttribute("aria-label", "연락처 필터");
   const group = el("select", "lp-select");
-  group.setAttribute("aria-label", "Contact group");
+  group.setAttribute("aria-label", "연락처 그룹");
   group.append(new Option("모든 그룹", ""));
   for (const item of host.state.contactGroups || [])
     group.append(new Option(item.name, item.id));
@@ -37282,7 +37282,7 @@ function renderContactImport(host) {
 }
 function renderNpcBank(host) {
   const ui = session(host), entry = host.npcBank.find((item) => item.id === ui.bankDetail), cast = host.bankGroups.find((item) => item.id === ui.castDetail);
-  const { page, content } = host.page(entry?.name || cast?.name || "NPC 뱅크", entry ? "재사용 가능한 프로필" : cast ? "휴대용 캐스트" : `${host.npcBank.length} people · ${host.bankGroups.length} casts`, entry ? { label: "수정", callback: () => host.select(entry.id, "bank-entry") } : cast ? { label: "수정", callback: () => host.selectGroup(cast.id, "cast-config") } : ui.bankTab === "casts" ? { label: "New cast", callback: () => host.selectGroup("", "cast-config") } : undefined);
+  const { page, content } = host.page(entry?.name || cast?.name || "NPC 뱅크", entry ? "재사용 가능한 프로필" : cast ? "휴대용 캐스트" : `${host.npcBank.length} people · ${host.bankGroups.length} casts`, entry ? { label: "수정", callback: () => host.select(entry.id, "bank-entry") } : cast ? { label: "수정", callback: () => host.selectGroup(cast.id, "cast-config") } : ui.bankTab === "casts" ? { label: "새 캐스트", callback: () => host.selectGroup("", "cast-config") } : undefined);
   page.classList.add("lp-directory", "lp-npc-library");
   if (entry || cast) {
     page.querySelector(".lp-nav-title")?.setAttribute("tabindex", "-1");
@@ -37401,10 +37401,10 @@ function renderNpcBank(host) {
       requestAnimationFrame(() => document.getElementById("lp-bank-tab-" + key)?.focus({ preventScroll: true }));
     };
     tab.onkeydown = (event) => {
-      if (["ArrowLeft", "ArrowRight", "홈", "End"].includes(event.key)) {
+      if (["ArrowLeft", "ArrowRight", "홈", "종료"].includes(event.key)) {
         event.preventDefault();
         const next = key === "npcs" ? "casts" : "npcs";
-        ui.bankTab = event.key === "홈" ? "npcs" : event.key === "End" ? "casts" : next;
+        ui.bankTab = event.key === "홈" ? "npcs" : event.key === "종료" ? "casts" : next;
         rerenderBank(host);
         requestAnimationFrame(() => document.getElementById("lp-bank-tab-" + ui.bankTab)?.focus());
       }
@@ -37838,7 +37838,7 @@ function quickGenerateView(host) {
     };
     const portraits = el("div", "lp-npc-review-tools");
     portraits.setAttribute("role", "group");
-    portraits.setAttribute("aria-label", "Contact portrait");
+    portraits.setAttribute("aria-label", "연락처 프로필 사진");
     const gallery = button("갤러리", "lp-button lp-button-quiet");
     gallery.disabled = !host.capabilities?.images;
     gallery.onclick = () => host.choosePhoto();
@@ -37928,8 +37928,8 @@ function renderContactsView(host) {
         profileCard.appendChild(el("p", "lp-copy", `문자: ${phoneProfile.textingStyle}`));
       content.appendChild(disclosure("음성 및 외모", profileCard));
     }
-    const source = contact.source.kind === "character" ? "Linked Character" : contact.source.kind === "council" ? "Linked Council member" : `Pocket NPC · ${contact.source.origin}`;
-    hero.append(el("span", "lp-eyebrow", `${source} · ${contact.relationship === "close" ? "Close connection" : "Background actor"}`));
+    const source = contact.source.kind === "character" ? "연결된 캐릭터" : contact.source.kind === "council" ? "연결된 위원회 멤버" : `Pocket NPC · ${contact.source.origin}`;
+    hero.append(el("span", "lp-eyebrow", `${source} · ${contact.relationship === "close" ? "가까운 관계" : "배경 인물"}`));
     const profileMode = el("select", "lp-select");
     for (const [value, label] of [["default", "컨텍스트 설정 사용"], ["compact", "간단 프로필"], ["full", "전체 프로필"]]) {
       const option = el("option", "", label);
@@ -37943,7 +37943,7 @@ function renderContactsView(host) {
     presence.append(el("div", "lp-title", contact.presence.inScene ? "현재 장면에 있음" : "현재 장면에 없음"), el("p", "lp-copy", `${contact.contextPolicy.pinned ? "모델 컨텍스트에 고정됨" : "장면에 있을 때만 포함됨"}${contact.presence.lastSceneAt ? ` · last scene ${formatDate(contact.presence.lastSceneAt)}` : ""}`), el("p", "lp-copy", `${contact.generationPolicy.relevant ? "생성 시 참조됨" : "Pocket 생성에서 제외됨"} · ${contact.messagingPolicy.remoteEligible ? "원격 메시지 수신 가능" : "원격 메시지 수신 안 함"}${contact.messagingPolicy.allowAmbientInScene ? " · ambient override while here" : ""}`));
     const presenceControls = el("div", "lp-row");
     presenceControls.setAttribute("role", "group");
-    presenceControls.setAttribute("aria-label", "Current scene presence");
+    presenceControls.setAttribute("aria-label", "현재 장면 등장 여부");
     for (const [label, inScene] of [["참여 중", true], ["자리 비움", false]]) {
       const choice = button(label, "lp-button lp-button-quiet");
       choice.setAttribute("aria-pressed", String(contact.presence.inScene === inScene));
@@ -37959,18 +37959,18 @@ function renderContactsView(host) {
       ambient.type = "checkbox";
       ambient.checked = contact.messagingPolicy.ambientEnabled === true;
       ambient.addEventListener("change", () => host.send("lumiphone:set_ambient_contact", { contactId: contact.id, enabled: ambient.checked }));
-      presence.append(controlRow("Ambient chats", ambient), el("p", "lp-copy", "Let this profile independently start DMs and scheduled notifications for this Pocket conversation. Other contacts stay out unless you enable them too."));
+      presence.append(controlRow("주변 자동 채팅", ambient), el("p", "lp-copy", "Let this profile independently start DMs and scheduled notifications for this Pocket conversation. Other contacts stay out unless you enable them too."));
     }
     presence.append(el("p", "lp-copy", "Correct their location now. Later story updates can change it."));
-    const message = button("Message");
+    const message = button("메시지");
     message.addEventListener("click", () => host.openDirect(contact.id));
     content.prepend(hero);
     content.append(presence);
     if (contact.source.kind === "npc") {
       const bankId = contact.source.bankId;
       const bankEntry = bankId ? host.npcBank.find((entry) => entry.id === bankId) || null : null;
-      const { section: bankCard, body: bankBody } = sectionBlock(bankEntry ? "Saved to NPC Bank" : contact.source.bankId ? "NPC Bank copy missing" : "Reusable NPC", "Stable identity and texting style saved separately from this story.", "lp-card");
-      const saveBank = button(bankEntry ? "Update NPC Bank" : contact.source.bankId ? "Restore NPC Bank" : "NPC 뱅크에 저장", "lp-button lp-button-quiet");
+      const { section: bankCard, body: bankBody } = sectionBlock(bankEntry ? "NPC 뱅크에 저장됨" : contact.source.bankId ? "NPC Bank copy missing" : "재사용 가능 NPC", "Stable identity and texting style saved separately from this story.", "lp-card");
+      const saveBank = button(bankEntry ? "NPC 뱅크 업데이트" : contact.source.bankId ? "NPC 뱅크 복원" : "NPC 뱅크에 저장", "lp-button lp-button-quiet");
       saveBank.addEventListener("click", () => host.send("lumiphone:npc_bank_save", { contactId: contact.id }));
       bankBody.appendChild(saveBank);
       content.appendChild(bankCard);
@@ -38274,7 +38274,7 @@ function showLorebookContactPicker(anchor, request) {
       choice.append(el("strong", "", book.name));
       const badges = el("span", "lp-lorebook-badges");
       for (const tag of book.attachedTo || [])
-        badges.append(el("span", "", tag === "chat" ? "This chat" : "Character"));
+        badges.append(el("span", "", tag === "chat" ? "현재 채팅" : "Character"));
       if (!badges.childElementCount)
         badges.append(el("span", "", "Library"));
       choice.append(badges);
@@ -38835,7 +38835,7 @@ function buildPhoneScreen(activity, openRoute, options) {
     const app = el2("span", "pocket-phone-notification-app");
     app.append(pocketIcon("message"), el2("span", "pocket-phone-app-label", "메시지"));
     if (isVoice) {
-      const openChip = routeButton("Open", "pk-notif-open-chip", openAria);
+      const openChip = routeButton("열기", "pk-notif-open-chip", openAria);
       app.append(openChip);
     } else if (time) {
       app.append(el2("span", "pk-notif-time", time));
@@ -38849,11 +38849,11 @@ function buildPhoneScreen(activity, openRoute, options) {
     badge.append(pocketIcon("message"));
     avatarWrap.append(badge);
     const copy = el2("span", "pocket-phone-notification-content");
-    copy.append(el2("strong", "pocket-phone-notification-sender", presentation.senderName || "Message"));
+    copy.append(el2("strong", "pocket-phone-notification-sender", presentation.senderName || "메시지"));
     if (isVoice) {
       copy.append(renderInlineVoiceNode({
         text: activity.summary || "",
-        senderName: presentation.senderName || "Message",
+        senderName: presentation.senderName || "메시지",
         senderActorId: presentation.senderActorId
       }, options.renderInlineVoice));
     } else {
@@ -38866,7 +38866,7 @@ function buildPhoneScreen(activity, openRoute, options) {
     const call = presentation.call;
     screen.classList.add("pocket-phone-call");
     screen.dataset.callStatus = call.status;
-    const callerName = presentation.senderName || recipients || activity.title || "Call";
+    const callerName = presentation.senderName || recipients || activity.title || "통화";
     const isSent = presentation.kind === "sent";
     const isObserved = presentation.kind === "observed";
     const displayName = isSent ? `To ${callerName}` : callerName;
@@ -38874,17 +38874,17 @@ function buildPhoneScreen(activity, openRoute, options) {
     const glowColor = avatarColor(presentation.senderActorId || callerName);
     screen.style.setProperty("--caller-glow", glowColor);
     const topbar = el2("div", "pk-ios-topbar");
-    const callHeader = routeButton("", "pocket-phone-app-header pocket-phone-call-header", "Open call history in Pocket");
+    const callHeader = routeButton("", "pocket-phone-app-header pocket-phone-call-header", "Pocket에서 통화 기록 열기");
     const back = el2("span", "pocket-phone-header-back");
     back.append(pocketIcon("back"));
-    callHeader.append(back, el2("span", "pocket-phone-app-label", "Phone"));
+    callHeader.append(back, el2("span", "pocket-phone-app-label", "전화"));
     topbar.append(callHeader);
     if (isObserved) {
       const ownerPill = el2("span", "pk-lock-owner-pill");
       ownerPill.append(pocketIcon("lock"), el2("span", "", `${recipients || "Another actor"}의 폰`));
       topbar.append(ownerPill);
     } else if (isSent) {
-      topbar.append(el2("span", "pk-call-chip", "Outgoing"));
+      topbar.append(el2("span", "pk-call-chip", "발신 통화"));
     }
     const body = el2("div", "pk-ios-call");
     const poster = el2("div", "pk-ios-poster");
@@ -38900,22 +38900,22 @@ function buildPhoneScreen(activity, openRoute, options) {
     poster.append(kicker, name, portraitBox);
     if (call.speakerphone && call.status === "connected") {
       const speakerBadge = el2("span", "pk-call-chip");
-      speakerBadge.append(pocketIcon("speaker"), el2("span", "", "Speakerphone"));
+      speakerBadge.append(pocketIcon("speaker"), el2("span", "", "스피커폰"));
       poster.append(speakerBadge);
     }
     const dock = el2("div", "pk-ios-dock");
     const activityRow = el2("div", "pk-ios-activity-row");
     const activityLeft = el2("span", "pk-ios-activity-label");
-    activityLeft.append(appTile("phone"), el2("span", "", call.status === "connected" ? "Live Audio" : call.status === "missed" ? "Missed Call" : "Call Summary"));
+    activityLeft.append(appTile("phone"), el2("span", "", call.status === "connected" ? "실시간 오디오" : call.status === "missed" ? "부재중 전화" : "통화 요약"));
     const statusChip = el2("span", "pk-call-chip");
     if (call.status === "connected") {
       statusChip.classList.add("is-live");
       statusChip.textContent = "실시간";
     } else if (call.status === "missed") {
       statusChip.classList.add("is-missed");
-      statusChip.append(pocketIcon("missed"), el2("span", "", "Missed"));
+      statusChip.append(pocketIcon("missed"), el2("span", "", "부재중"));
     } else {
-      statusChip.textContent = [call.speakerphone ? "Speaker" : "", durationText || "종료됨"].filter(Boolean).join(" · ");
+      statusChip.textContent = [call.speakerphone ? "스피커" : "", durationText || "종료됨"].filter(Boolean).join(" · ");
     }
     activityRow.append(activityLeft, waveformTrack(call.status === "ended"), statusChip);
     const controls = el2("div", "pocket-phone-call-controls");
@@ -38929,27 +38929,27 @@ function buildPhoneScreen(activity, openRoute, options) {
         button.setAttribute("aria-pressed", String(next));
         button.classList.toggle("is-active", next);
       };
-      controls.append(makeCallControl("speaker", "Speaker", {
+      controls.append(makeCallControl("speaker", "스피커", {
         active: call.speakerphone,
         pressed: call.speakerphone,
         onClick: (event) => togglePressed(event.currentTarget)
-      }), makeCallControl("mute", "Mute", {
+      }), makeCallControl("mute", "음소거", {
         pressed: false,
         onClick: (event) => togglePressed(event.currentTarget)
-      }), makeCallControl("chatOutline", "Message", { onClick: () => openRoute(activity.route) }), makeCallControl("phoneEnd", "End", { danger: true, onClick: () => openRoute(activity.route) }));
+      }), makeCallControl("chatOutline", "메시지", { onClick: () => openRoute(activity.route) }), makeCallControl("phoneEnd", "종료", { danger: true, onClick: () => openRoute(activity.route) }));
     } else {
       controls.dataset.cols = "3";
-      controls.append(makeCallControl("chatOutline", "Message", { onClick: () => openRoute(activity.route) }), makeCallControl("phone", call.status === "missed" ? "Call back" : "Call again", {
+      controls.append(makeCallControl("chatOutline", "메시지", { onClick: () => openRoute(activity.route) }), makeCallControl("phone", call.status === "missed" ? "다시 걸기" : "다시 전화하기", {
         answer: call.status === "missed",
         onClick: () => openRoute(activity.route)
-      }), makeCallControl("back", "History", { onClick: () => openRoute(activity.route) }));
+      }), makeCallControl("back", "통화 기록", { onClick: () => openRoute(activity.route) }));
     }
     dock.append(activityRow, controls);
     body.append(poster, dock);
     screen.append(topbar, body, el2("span", "pocket-phone-home-indicator"));
   } else {
     screen.classList.add("pocket-phone-chat");
-    const rawMessages = type === "group" ? presentation.batchMessages || [] : [{ senderName: presentation.senderName || "You", senderActorId: presentation.senderActorId, format: presentation.format, text: activity.summary || "", direction: "sent" }];
+    const rawMessages = type === "group" ? presentation.batchMessages || [] : [{ senderName: presentation.senderName || "나", senderActorId: presentation.senderActorId, format: presentation.format, text: activity.summary || "", direction: "sent" }];
     const groupSpeakers = [];
     if (type === "group") {
       const seen = new Set;
@@ -41116,7 +41116,7 @@ function connector(group, open) {
       row.dataset.pocketConnectorActivity = activity.id;
       const sender = document.createElement("span");
       sender.className = "pocket-connector-sender";
-      sender.textContent = activity.kind === "call" ? "Call" : message.senderName;
+      sender.textContent = activity.kind === "call" ? "통화" : message.senderName;
       const body = document.createElement("span");
       body.className = "pocket-connector-copy";
       body.textContent = message.text;
@@ -42142,7 +42142,7 @@ function renderPocketPortal(view, navigate, content, power) {
   const root = el("section", "pocket-portal lumiphone-device-drawer");
   root.setAttribute("aria-label", "Pocket");
   const nav = el("nav", "pocket-portal-nav");
-  nav.setAttribute("aria-label", "Pocket navigation");
+  nav.setAttribute("aria-label", "Pocket 탐색");
   const home = button("pocket", "pocket-portal-wordmark");
   home.setAttribute("aria-label", "Pocket 홈");
   home.onclick = () => navigate("home");
@@ -42165,7 +42165,7 @@ function renderPocketPortal(view, navigate, content, power) {
       ["freeform", "나만의 방식대로", "자유 모드", "페르소나를 선택하고 온전한 나만의 세상에 로그인하세요.", '<rect x="15" y="18" width="65" height="45" rx="8"/><path d="M27 32h35M27 41h24M32 63l-9 11V63"/><rect x="64" y="46" width="32" height="28" rx="6"/><path d="M73 56h14M73 63h9"/>']
     ]) {
       const card = button("", "pocket-portal-destination");
-      card.setAttribute("aria-label", id === "devices" ? "Open Roleplay" : "Open Freeform");
+      card.setAttribute("aria-label", id === "devices" ? "롤플레이 열기" : "자유 모드 열기");
       const artwork = el("span", "pocket-portal-art");
       artwork.setAttribute("aria-hidden", "true");
       artwork.innerHTML = `<svg viewBox="0 0 112 88" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`;
@@ -42255,7 +42255,7 @@ function renderDevicePicker(state, selected, deviceKey, select) {
     row.dataset.persona = String(isPersona);
     row.dataset.pocketDeviceOwner = actorId;
     row.dataset.pocketDeviceKey = deviceKey(actorId);
-    row.setAttribute("aria-label", `${isPersona || !latest ? "Open" : "Last interaction on"} ${actor.name}'s phone${actorId === selected ? ", current device" : ""}`);
+    row.setAttribute("aria-label", `${isPersona || !latest ? "열기" : "Last interaction on"} ${actor.name}'s phone${actorId === selected ? ", current device" : ""}`);
     row.setAttribute("aria-pressed", String(actorId === selected));
     const avatar = el("span", "lumiphone-device-avatar", actor.name.trim().slice(0, 1).toUpperCase() || "?");
     if (actor.avatarUrl) {
@@ -42287,7 +42287,7 @@ function renderDevicePicker(state, selected, deviceKey, select) {
       }
     } else {
       if (latest && !compact) {
-        const preview = latest.message.call ? `Call ${latest.message.call.status}` : latest.message.text || (latest.message.imageId || latest.message.imageUrl ? "Photo" : "Message");
+        const preview = latest.message.call ? `Call ${latest.message.call.status}` : latest.message.text || (latest.message.imageId || latest.message.imageUrl ? "Photo" : "메시지");
         const line = el("span", "lumiphone-device-preview");
         line.append(glyph(latest.message.call ? "call" : "message"), el("span", "", preview));
         identity.append(line);
@@ -42361,7 +42361,7 @@ function launcherWeatherWidget(weather, variant = "card") {
 // src/frontend/components/launcher-clock.ts
 function launcherClockWidget(state) {
   const card = el("div", "lp-launcher-clock-card");
-  const time = state.roleplayClockSource === "narrative" && state.roleplayClockPrecision !== "exact" ? clockLabel(state.roleplayClockLabel) || "Story time" : formatTime(state.roleplayNow);
+  const time = state.roleplayClockSource === "narrative" && state.roleplayClockPrecision !== "exact" ? clockLabel(state.roleplayClockLabel) || "스토리 시간" : formatTime(state.roleplayNow);
   card.dataset.clockKind = state.roleplayClockSource === "narrative" && state.roleplayClockPrecision !== "exact" ? "label" : "time";
   card.append(el("p", "lp-launcher-clock-date", formatDate(state.roleplayNow, false)), el("strong", "lp-launcher-clock-time", time));
   return card;
@@ -42375,7 +42375,7 @@ function renderLauncher(host, extras) {
   const trackerLabel = (id) => {
     const tracker = host.state.trackers.find((entry) => entry.id === id);
     if (!tracker)
-      return "Unavailable tracker";
+      return "사용할 수 없는 트래커";
     const duplicates = host.state.trackers.filter((entry) => entry.label === tracker.label);
     return duplicates.length > 1 ? `${tracker.label} · ${tracker.target.label || tracker.target.type} (${duplicates.findIndex((entry) => entry.id === id) + 1})` : tracker.label;
   };
@@ -42415,35 +42415,35 @@ function renderLauncher(host, extras) {
     };
     const canAdd = launcherItemCount(layout) < MAX_LAUNCHER_ITEMS;
     const selectedItem = allItems().find((item) => item.id === ui.selectedItem);
-    let selectedLabel = ui.selected ? meta(ui.selected).label : selectedItem?.kind === "folder" ? selectedItem.name : selectedItem?.kind === "clock" ? "Clock & date widget" : selectedItem?.kind === "weather" ? "Weather widget" : selectedItem?.kind === "tracker" ? `${widgetLabel(selectedItem)} widget` : "";
+    let selectedLabel = ui.selected ? meta(ui.selected).label : selectedItem?.kind === "folder" ? selectedItem.name : selectedItem?.kind === "clock" ? "시계 및 날짜 위젯" : selectedItem?.kind === "weather" ? "날씨 위젯" : selectedItem?.kind === "tracker" ? `${widgetLabel(selectedItem)} widget` : "";
     const toolbar = el("div", "lp-launcher-toolbar");
-    toolbar.append(action(ui.drawer ? "‹ Home" : "All apps", ui.drawer ? "Return to Home" : "Open app drawer", () => {
+    toolbar.append(action(ui.drawer ? "‹ Home" : "모든 앱", ui.drawer ? "홈으로 돌아가기" : "앱 서랍 열기", () => {
       ui.drawer = !ui.drawer;
       ui.placingSlot = undefined;
       ui.widgetPicker = false;
       ui.folderId = undefined;
       ui.query = "";
-      paint(ui.drawer ? "앱 검색" : "Open app drawer");
+      paint(ui.drawer ? "앱 검색" : "앱 서랍 열기");
     }));
     if (ui.draft) {
-      toolbar.append(action("취소", "Cancel layout changes", () => {
+      toolbar.append(action("취소", "배치 변경 취소", () => {
         ui.draft = undefined;
         clearSelection();
         ui.folderId = undefined;
         ui.widgetPicker = false;
         ui.error = undefined;
         ui.drawer = false;
-        paint("Edit home screen");
-      }), action(ui.pending ? "저장 중…" : "완료", "Save home layout", () => {
+        paint("홈 화면 편집");
+      }), action(ui.pending ? "저장 중…" : "완료", "홈 화면 저장", () => {
         ui.pending = true;
         ui.error = undefined;
         host.save(structuredClone(ui.draft));
-        paint("Save home layout");
+        paint("홈 화면 저장");
       }));
     } else
-      toolbar.append(action("수정", "Edit home screen", () => {
+      toolbar.append(action("수정", "홈 화면 편집", () => {
         ui.draft = structuredClone(layout);
-        paint("Cancel layout changes");
+        paint("배치 변경 취소");
       }));
     root.append(toolbar);
     if (ui.error) {
@@ -42477,32 +42477,32 @@ function renderLauncher(host, extras) {
     if (ui.widgetPicker && ui.draft) {
       const picker = el("section", "lp-launcher-widget-picker");
       picker.setAttribute("aria-label", "위젯");
-      picker.append(el("h2", "lp-launcher-title", "위젯"), action("‹ Home", "Close widget picker", () => {
+      picker.append(el("h2", "lp-launcher-title", "위젯"), action("‹ Home", "위젯 선택 닫기", () => {
         ui.widgetPicker = false;
         paint("위젯 추가");
       }));
       if (installed("weather") && !allItems().some((item) => item.kind === "weather")) {
-        const add = action("Weather · Current story weather", "Add Weather widget", () => {
+        const add = action("Weather · Current story weather", "날씨 위젯 추가", () => {
           const item = { id: requestId("weather"), kind: "weather", size: "compact", variant: "stripe" };
           page.items.push(item);
           clearSelection();
           ui.selectedItem = item.id;
           ui.widgetPicker = false;
-          paint("Move Weather widget to");
+          paint("날씨 위젯 이동:");
         });
         add.disabled ||= !canAdd;
         picker.append(add);
       }
       if (!installed("weather"))
-        picker.append(action("Get Weather in App Store", "Get Weather in App Store", () => host.open("weather")));
+        picker.append(action("앱 스토어에서 날씨 받기", "앱 스토어에서 날씨 받기", () => host.open("weather")));
       if (!allItems().some((item) => item.kind === "clock")) {
-        const add = action("Clock & date · Story time", "Add Clock & date widget", () => {
+        const add = action("Clock & date · Story time", "시계 및 날짜 위젯 추가", () => {
           const item = { id: requestId("clock"), kind: "clock", size: "compact" };
           page.items.push(item);
           clearSelection();
           ui.selectedItem = item.id;
           ui.widgetPicker = false;
-          paint("Move Clock & date widget to");
+          paint("시계 및 날짜 위젯 이동:");
         });
         add.disabled ||= !canAdd;
         picker.append(add);
@@ -42523,13 +42523,13 @@ function renderLauncher(host, extras) {
         picker.append(add);
       }
       if (!installed("trackers"))
-        picker.append(action("Get Trackers in App Store", "Get Trackers in App Store", () => host.open("trackers")));
+        picker.append(action("앱 스토어에서 트래커 받기", "앱 스토어에서 트래커 받기", () => host.open("trackers")));
       else if (!available.length)
-        picker.append(el("p", "lp-launcher-subtitle", host.state.trackers.length ? "Every tracker already has a widget." : "No trackers yet. Create one in Trackers."), action("Open Trackers", "Open Trackers", () => host.open("trackers")));
+        picker.append(el("p", "lp-launcher-subtitle", host.state.trackers.length ? "모든 트래커에 이미 위젯이 있습니다." : "아직 트래커가 없습니다. 트래커에서 새로 만드세요."), action("트래커 열기", "트래커 열기", () => host.open("trackers")));
       root.append(picker);
     } else if (ui.drawer) {
       const drawer = el("section", "lp-launcher-drawer");
-      drawer.setAttribute("aria-label", "App drawer");
+      drawer.setAttribute("aria-label", "앱 서랍");
       drawer.append(el("h2", "lp-launcher-title", "모든 앱"), el("p", "lp-launcher-subtitle", ui.draft ? "휴대폰 화면에 배치할 앱을 선택하세요." : "휴대폰에 설치된 모든 앱입니다."));
       const label = el("label", "lp-launcher-search"), search = el("input");
       label.append(el("span", "lp-sr-only", "앱 검색"), search);
@@ -42538,7 +42538,7 @@ function renderLauncher(host, extras) {
       search.value = ui.query || "";
       search.dataset.launcherFocus = "앱 검색";
       const grid = el("div", "lp-app-grid"), empty = el("p", "lp-launcher-subtitle");
-      empty.append(el("span", "lp-sr-only", "No matching apps."), document.createTextNode("일치하는 앱이 없습니다."));
+      empty.append(el("span", "lp-sr-only", "일치하는 앱이 없습니다."), document.createTextNode("일치하는 앱이 없습니다."));
       const apps = [...LAUNCHER_APPS].filter((entry) => installed(entry.app)).sort((a, b) => a.label.localeCompare(b.label)).map((entry) => {
         const control = appButton(entry.app);
         grid.append(control);
@@ -42555,7 +42555,7 @@ function renderLauncher(host, extras) {
         filter();
       };
       filter();
-      drawer.append(label, grid, empty, action("Find apps in App Store", "Open App Store", () => host.open("appstore")));
+      drawer.append(label, grid, empty, action("앱 스토어에서 앱 찾기", "앱 스토어 열기", () => host.open("appstore")));
       root.append(drawer);
     } else {
       const body = el("div", "lp-launcher-body");
@@ -42566,7 +42566,7 @@ function renderLauncher(host, extras) {
       const openFolder = allItems().find((item) => item.kind === "folder" && item.id === ui.folderId);
       if (openFolder?.kind === "folder") {
         const folderHead = el("div", "lp-launcher-folder-heading");
-        folderHead.append(el("h2", "lp-launcher-title", openFolder.name), action("닫기", "Close folder", () => {
+        folderHead.append(el("h2", "lp-launcher-title", openFolder.name), action("닫기", "폴더 닫기", () => {
           ui.folderId = undefined;
           paint(`Open folder: ${folderLabel(layout, openFolder)}`);
         }));
@@ -42578,11 +42578,11 @@ function renderLauncher(host, extras) {
         const widget = action("Widget", "위젯 추가", () => {
           ui.widgetPicker = true;
           ui.folderId = undefined;
-          paint("Close widget picker");
+          paint("위젯 선택 닫기");
         });
-        const folder = action("Folder", "Create folder", () => {
+        const folder = action("폴더", "폴더 만들기", () => {
           const names = new Set(allItems().flatMap((item) => item.kind === "folder" ? [item.name] : []));
-          let name = "Folder";
+          let name = "폴더";
           for (let number = 2;names.has(name); number++)
             name = `Folder ${number}`;
           const item = { id: requestId("folder"), kind: "folder", name, apps: [] };
@@ -42590,25 +42590,25 @@ function renderLauncher(host, extras) {
           clearSelection();
           ui.folderId = undefined;
           ui.selectedItem = item.id;
-          paint("Folder name");
+          paint("폴더 이름");
         });
         widget.disabled ||= !canAdd;
         folder.disabled ||= !canAdd;
         tools.append(widget, folder);
         if (layout.pages.length > 1) {
           const receiver = layout.pages[layout.pages.indexOf(page) === 0 ? 1 : layout.pages.indexOf(page) - 1];
-          tools.append(action("Remove screen", `Remove ${page.name} screen and move its items to ${receiver.name}`, () => {
+          tools.append(action("화면 삭제", `Remove ${page.name} screen and move its items to ${receiver.name}`, () => {
             ui.draft = removeLauncherPage(layout, page.id);
             ui.pageId = receiver.id;
             ui.folderId = undefined;
             clearSelection();
-            paint("Cancel layout changes");
+            paint("배치 변경 취소");
           }));
         }
         body.append(tools);
       }
       const grid = el("section", "lp-app-grid");
-      grid.setAttribute("aria-label", "Home apps");
+      grid.setAttribute("aria-label", "홈 앱");
       if (openFolder?.kind === "folder") {
         grid.setAttribute("aria-label", `${openFolder.name} folder apps`);
         for (const app of openFolder.apps.filter(installed))
@@ -42629,10 +42629,10 @@ function renderLauncher(host, extras) {
               if (ui.draft) {
                 clearSelection();
                 ui.selectedItem = item.id;
-                paint("Folder name");
+                paint("폴더 이름");
               } else {
                 ui.folderId = item.id;
-                paint("Close folder");
+                paint("폴더 닫기");
               }
             });
             tile.className = "lp-app-icon";
@@ -42651,7 +42651,7 @@ function renderLauncher(host, extras) {
             tile.append(box, el("span", "lp-app-label", item.name));
             grid.append(tile);
           } else if (item.kind === "weather" || item.kind === "clock") {
-            const name = item.kind === "weather" ? "날씨" : "Clock & date";
+            const name = item.kind === "weather" ? "날씨" : "시계 및 날짜";
             const widget = el("div", "lp-launcher-widget");
             widget.dataset.size = item.size;
             widget.dataset.systemWidget = item.kind;
@@ -42700,7 +42700,7 @@ function renderLauncher(host, extras) {
       body.append(grid);
       if (ui.draft) {
         const editor = el("section", "lp-launcher-editor");
-        editor.setAttribute("aria-label", "Arrange shortcut");
+        editor.setAttribute("aria-label", "바로가기 정렬");
         const selected = ui.selected;
         const heading = el("div", "lp-launcher-editor-heading");
         heading.append(el("strong", "", selectedLabel || "앱 배치하기"));
@@ -42717,19 +42717,19 @@ function renderLauncher(host, extras) {
             } else
               ui.draft = removeLauncherItem(layout, selectedItem.id);
             clearSelection();
-            paint("Cancel layout changes");
+            paint("배치 변경 취소");
           }));
           if (selectedItem?.kind === "folder") {
             const name = el("label", "lp-launcher-location"), input = el("input");
-            name.append(el("span", "lp-sr-only", "Folder name"), input);
+            name.append(el("span", "lp-sr-only", "폴더 이름"), input);
             input.type = "text";
             input.maxLength = 40;
             input.value = selectedItem.name;
-            input.dataset.launcherFocus = "Folder name";
+            input.dataset.launcherFocus = "폴더 이름";
             input.disabled = Boolean(ui.pending);
             input.oninput = () => {
               const previous = selectedLabel;
-              selectedItem.name = input.value.trim().slice(0, 40) || "Folder";
+              selectedItem.name = input.value.trim().slice(0, 40) || "폴더";
               selectedLabel = selectedItem.name;
               heading.querySelector("strong").textContent = selectedLabel;
               const names = new Map([["Remove " + previous, "Remove " + selectedLabel], ["Edit apps in " + previous, "Edit apps in " + selectedLabel], ["Move " + previous + " to", "Move " + selectedLabel + " to"], ["Move earlier: " + previous, "Move earlier: " + selectedLabel], ["Move later: " + previous, "Move later: " + selectedLabel]]);
@@ -42750,10 +42750,10 @@ function renderLauncher(host, extras) {
                   tile.dataset.launcherFocus = `Arrange folder: ${folderLabel(layout, selectedItem)}`;
                 }
             };
-            editor.append(name, action("Open folder", `Edit apps in ${selectedItem.name}`, () => {
+            editor.append(name, action("폴더 열기", `Edit apps in ${selectedItem.name}`, () => {
               ui.folderId = selectedItem.id;
               clearSelection();
-              paint("Close folder");
+              paint("폴더 닫기");
             }));
           }
           const controls = el("div", "lp-launcher-editor-actions"), location = el("label", "lp-launcher-location");
@@ -42766,7 +42766,7 @@ function renderLauncher(host, extras) {
           }
           if (selected)
             layout.dock.forEach((app, index) => {
-              const option = el("option", "", `Dock ${index + 1} · ${app ? meta(app).label : "Empty"}`);
+              const option = el("option", "", `Dock ${index + 1} · ${app ? meta(app).label : "비어 있음"}`);
               option.value = String(index);
               destination.append(option);
             });
@@ -42808,7 +42808,7 @@ function renderLauncher(host, extras) {
           controls.append(location);
           const siblings = sourceFolder?.kind === "folder" ? sourceFolder.apps : sourcePage?.items;
           const index = selected && sourceFolder?.kind === "folder" ? sourceFolder.apps.indexOf(selected) : sourcePage?.items.findIndex((item) => item.id === selectedItem?.id || item.kind === "app" && item.app === selected) ?? -1;
-          for (const [offset, text] of [[-1, "Move earlier"], [1, "Move later"]]) {
+          for (const [offset, text] of [[-1, "앞으로 이동"], [1, "뒤로 이동"]]) {
             const move = action(offset < 0 ? "←" : "→", `${text}: ${selectedLabel}`, () => {
               if (siblings)
                 [siblings[index], siblings[index + offset]] = [siblings[index + offset], siblings[index]];
@@ -42820,7 +42820,7 @@ function renderLauncher(host, extras) {
           }
           editor.append(controls);
           if (selectedItem?.kind === "tracker" || selectedItem?.kind === "weather" || selectedItem?.kind === "clock") {
-            const name = selectedItem.kind === "weather" ? "날씨" : selectedItem.kind === "clock" ? "Clock & date" : trackerLabel(selectedItem.trackerId);
+            const name = selectedItem.kind === "weather" ? "날씨" : selectedItem.kind === "clock" ? "시계 및 날짜" : trackerLabel(selectedItem.trackerId);
             const label = el("label", "lp-launcher-location"), size = el("select");
             label.append(el("span", "lp-sr-only", `Widget size: ${name}`), size);
             for (const value of ["compact", "wide"]) {
@@ -42839,7 +42839,7 @@ function renderLauncher(host, extras) {
           }
           if (selectedItem?.kind === "weather") {
             const label = el("label", "lp-launcher-location"), variant = el("select");
-            label.append(el("span", "lp-sr-only", "Weather layout"), variant);
+            label.append(el("span", "lp-sr-only", "날씨 레이아웃"), variant);
             for (const [value, text] of [["card", "Card · 2 app rows"], ["stripe", "Stripe · 1 app row"]]) {
               const option = el("option", "", text);
               option.value = value;
@@ -42847,25 +42847,25 @@ function renderLauncher(host, extras) {
             }
             variant.value = selectedItem.variant || "card";
             variant.disabled = Boolean(ui.pending);
-            variant.dataset.launcherFocus = "Weather layout";
+            variant.dataset.launcherFocus = "날씨 레이아웃";
             variant.onchange = () => {
               if (variant.value === "stripe")
                 selectedItem.variant = "stripe";
               else
                 delete selectedItem.variant;
-              paint("Weather layout");
+              paint("날씨 레이아웃");
             };
             editor.append(label);
           }
         } else
-          editor.append(el("p", "", "Select an app, or add one from All apps."));
+          editor.append(el("p", "", "앱을 선택하거나 모든 앱에서 추가하세요."));
         body.append(editor);
       } else
         body.append(...extras);
       const footer = el("div", "lp-launcher-footer"), dock = el("nav", "lp-home-dock");
       dock.setAttribute("aria-label", "독");
       const dots = el("nav", "lp-launcher-pages");
-      dots.setAttribute("aria-label", "Home screens");
+      dots.setAttribute("aria-label", "홈 화면");
       layout.pages.forEach((screen, index) => {
         const dot = action("", `Go to Home screen ${index + 1}: ${screen.name}`, () => {
           ui.pageId = screen.id;
@@ -42884,7 +42884,7 @@ function renderLauncher(host, extras) {
         dots.append(dot);
       });
       if (ui.draft) {
-        const add = action("+", "Add Home screen", () => {
+        const add = action("+", "홈 화면 추가", () => {
           let number = layout.pages.length + 1;
           while (layout.pages.some((page) => page.name === `Screen ${number}`))
             number++;
@@ -42894,7 +42894,7 @@ function renderLauncher(host, extras) {
           ui.folderId = undefined;
           ui.scrollTop = 0;
           clearSelection();
-          paint("Add Home screen");
+          paint("홈 화면 추가");
         });
         add.classList.add("lp-launcher-page-add");
         add.disabled ||= layout.pages.length >= MAX_LAUNCHER_PAGES;
@@ -42945,7 +42945,7 @@ function renderLauncher(host, extras) {
       const layout = ui.draft || host.layout;
       const folder = layout.pages.flatMap((page) => page.items).find((item) => item.id === ui.folderId);
       ui.folderId = undefined;
-      paint(folder?.kind === "folder" ? `Open folder: ${folderLabel(layout, folder)}` : "Open app drawer");
+      paint(folder?.kind === "folder" ? `Open folder: ${folderLabel(layout, folder)}` : "앱 서랍 열기");
     } else if (ui.widgetPicker) {
       ui.widgetPicker = false;
       paint("위젯 추가");
@@ -42953,12 +42953,12 @@ function renderLauncher(host, extras) {
       ui.placingSlot = undefined;
       ui.drawer = false;
       ui.query = "";
-      paint("Open app drawer");
+      paint("앱 서랍 열기");
     } else if (ui.draft) {
       ui.draft = undefined;
       clearSelection();
       ui.error = undefined;
-      paint("Edit home screen");
+      paint("홈 화면 편집");
     } else
       return;
     event.preventDefault();
@@ -43014,7 +43014,7 @@ function launcherIcon(app) {
 }
 
 // src/frontend/components/appearance-controls.ts
-var ICON_PACKS = { classic: { label: "Classic", background: "#329e6b", glyph: "#ffffff" }, paper: { label: "Paper", background: "#f3ead6", glyph: "#40382f" }, midnight: { label: "Midnight", background: "#302442", glyph: "#e6d6ff" }, pastel: { label: "Pastel", background: "#edcbd5", glyph: "#593450" }, custom: { label: "Custom", background: "#524478", glyph: "#ffffff" } };
+var ICON_PACKS = { classic: { label: "Classic", background: "#329e6b", glyph: "#ffffff" }, paper: { label: "Paper", background: "#f3ead6", glyph: "#40382f" }, midnight: { label: "Midnight", background: "#302442", glyph: "#e6d6ff" }, pastel: { label: "Pastel", background: "#edcbd5", glyph: "#593450" }, custom: { label: "사용자 지정", background: "#524478", glyph: "#ffffff" } };
 function iconPackPicker(preferences, save) {
   const root = el("div", "lp-icon-pack-picker"), group = el("div", "lp-icon-pack-grid");
   group.setAttribute("role", "group");
@@ -43216,7 +43216,7 @@ function renderAppStore(host) {
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
         move(rail.clientWidth * (event.key === "ArrowRight" ? 0.9 : -0.9));
-      } else if (event.key === "홈" || event.key === "End") {
+      } else if (event.key === "홈" || event.key === "종료") {
         event.preventDefault();
         rail.scrollLeft = event.key === "홈" ? 0 : rail.scrollWidth;
       }
@@ -43245,7 +43245,7 @@ function renderAppStore(host) {
     const action = button("", "lp-store-get");
     action.dataset.storeFocus = focusKey;
     const update = () => {
-      const verb = pocketAppInstalled(layout, app) ? "Open" : "Get";
+      const verb = pocketAppInstalled(layout, app) ? "열기" : "받기";
       action.textContent = verb;
       action.setAttribute("aria-label", `${verb} ${meta.label}${context ? ` from ${context}` : ""}`);
       action.disabled = Boolean(ui.pending);
@@ -43273,7 +43273,7 @@ function renderAppStore(host) {
     const caption = el("div", "lp-store-feature-caption"), icon = el("span", `lp-store-app-icon lp-icon-${app}`), copy = el("div");
     icon.append(launcherIcon(app));
     copy.append(el("h3", "", LAUNCHER_APPS.find((meta) => meta.app === app).label), el("span", "", POCKET_APP_DESCRIPTIONS[app][0]));
-    caption.append(icon, copy, primaryAction(app, "Spotlight", `spotlight:${app}`));
+    caption.append(icon, copy, primaryAction(app, "추천", `spotlight:${app}`));
     card.append(art, caption);
     spotlight.append(card);
   }
@@ -43287,7 +43287,7 @@ function renderAppStore(host) {
     tile.append(art, el("strong", "", meta.label), el("span", "lp-store-tile-tagline", POCKET_APP_DESCRIPTIONS[app][0]), action);
     const update = () => {
       const installed = pocketAppInstalled(layout, app);
-      tile.setAttribute("aria-label", `${installed ? "Open" : "Get"} ${meta.label} from Everyday favorites`);
+      tile.setAttribute("aria-label", `${installed ? "열기" : "받기"} ${meta.label} from Everyday favorites`);
       action.textContent = installed ? "Open ↗" : "Get +";
       tile.disabled = Boolean(ui.pending);
     };
@@ -43376,7 +43376,7 @@ function renderAppStore(host) {
     const row = el("div", "lp-store-feature-caption"), art = el("span", `lp-store-app-icon lp-icon-${app}`), copy = el("div");
     art.append(launcherIcon(app));
     copy.append(el("h3", "", LAUNCHER_APPS.find((meta) => meta.app === app).label), el("span", "", POCKET_APP_DESCRIPTIONS[app][0]));
-    row.append(art, copy, primaryAction(app, "Socials", `socials:${app}`));
+    row.append(art, copy, primaryAction(app, "소셜", `socials:${app}`));
     soon.append(row);
   }
   discovery.insertBefore(soon, everyday.parentElement);
@@ -43706,7 +43706,7 @@ function tumblrHub(selected, body, change) {
       mount?.querySelector(`[data-social-focus="Tumblr ${label} tab"]`)?.focus({ preventScroll: true });
     };
     tab.onkeydown = (event) => {
-      const index = controls.indexOf(tab), next = event.key === "ArrowRight" || event.key === "ArrowLeft" ? (index + 1) % 2 : event.key === "홈" ? 0 : event.key === "End" ? 1 : -1;
+      const index = controls.indexOf(tab), next = event.key === "ArrowRight" || event.key === "ArrowLeft" ? (index + 1) % 2 : event.key === "홈" ? 0 : event.key === "종료" ? 1 : -1;
       if (next >= 0) {
         event.preventDefault();
         controls[next].click();
@@ -44097,11 +44097,11 @@ function discordExpressionPicker(anchor, searchGifs, chooseEmoji, chooseGif, opt
     control.onclick = () => select(index, true);
   });
   tabs.onkeydown = (event) => {
-    if (!["ArrowLeft", "ArrowRight", "홈", "End"].includes(event.key))
+    if (!["ArrowLeft", "ArrowRight", "홈", "종료"].includes(event.key))
       return;
     event.preventDefault();
     event.stopPropagation();
-    let next = event.key === "홈" ? 0 : event.key === "End" ? choices.length - 1 : (active + (event.key === "ArrowLeft" ? -1 : 1) + choices.length) % choices.length;
+    let next = event.key === "홈" ? 0 : event.key === "종료" ? choices.length - 1 : (active + (event.key === "ArrowLeft" ? -1 : 1) + choices.length) % choices.length;
     for (let i = 0;controls[next].disabled && i < choices.length; i++)
       next = (next + (event.key === "ArrowLeft" ? -1 : 1) + choices.length) % choices.length;
     if (controls[next].disabled)
@@ -44267,7 +44267,7 @@ function discordMessage(host, post) {
     const choice = button(`${reaction.emoji} ${reaction.actorIds.length}`, "lp-discord-reaction");
     choice.setAttribute("aria-label", `${reaction.emoji} reaction, ${reaction.actorIds.length} people`);
     choice.setAttribute("aria-pressed", String(reaction.actorIds.includes(owner)));
-    choice.title = reaction.actorIds.map((id) => id === owner ? "You" : world.servers.flatMap((server) => server.participants || []).find((member) => member.id === id)?.name || host.posts.find((post) => post.account.id === id)?.account.name || "Member").join(", ");
+    choice.title = reaction.actorIds.map((id) => id === owner ? "나" : world.servers.flatMap((server) => server.participants || []).find((member) => member.id === id)?.name || host.posts.find((post) => post.account.id === id)?.account.name || "Member").join(", ");
     choice.disabled = Boolean(host.pending);
     choice.onclick = () => react(reaction.emoji);
     reactions.append(choice);
@@ -44569,7 +44569,7 @@ function filterSocialMentions(candidates, query, limit = 8) {
 // src/frontend/apps/social.ts
 function renderSocial(host) {
   const { state, app, ui, owner } = host, world = normalizeSocialState(state.social), account = socialOwner(state, owner, app);
-  const { page, content } = host.page(SOCIAL_NAMES[app], app === "discord" ? "Your little communities" : `@${account.handle}`);
+  const { page, content } = host.page(SOCIAL_NAMES[app], app === "discord" ? "나만의 작은 커뮤니티" : `@${account.handle}`);
   page.classList.add("lp-social-page", `lp-social-page-${app}`);
   page.dataset.socialPlatform = app;
   content.classList.add("lp-social", `lp-social-${app}`);
@@ -44606,13 +44606,13 @@ function renderSocial(host) {
   const postTimestamp = (post) => {
     const clock = activityClock({ presentation: { storyAt: post.createdAt, storyTimezoneOffsetMinutes: state.roleplayTimezoneOffsetMinutes } });
     if (app === "discord")
-      return clock.time || "Story time";
+      return clock.time || "스토리 시간";
     const elapsed = Date.parse(state.roleplayNow) - Date.parse(post.createdAt);
     if ((state.roleplayClockSource === "manual" || state.roleplayClockPrecision === "exact") && Number.isFinite(elapsed) && elapsed >= 0 && elapsed < 86400000) {
       const minutes = Math.floor(elapsed / 60000);
       return minutes < 1 ? "now" : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
     }
-    return clock.date.split(", ").at(-1) || "Story time";
+    return clock.date.split(", ").at(-1) || "스토리 시간";
   };
   const actionButton = (text, name, fn, className = "lp-social-button") => {
     const node = button(text, className);
@@ -44718,7 +44718,7 @@ function renderSocial(host) {
       ui.focusDiscussion = false;
       discussionTarget.focus({ preventScroll: true });
     } else
-      mount?.querySelector(returnToUsername ? '[data-social-focus="Change username"]' : returnToChannels ? '[data-social-focus="Channels"]' : '[data-social-focus="App navigation"]')?.focus({ preventScroll: true });
+      mount?.querySelector(returnToUsername ? '[data-social-focus="사용자 이름 변경"]' : returnToChannels ? '[data-social-focus="채널"]' : '[data-social-focus="App navigation"]')?.focus({ preventScroll: true });
     return true;
   };
   const internalView = Boolean(ui.settingsOpen || ui.profileEdit || ui.usernameEdit || ui.dmOpen || ui.serverOpen || ui.peopleOpen || ui.channelsOpen || ui.threadId || ui.replyTo || ui.reblogOf || ui.composing || ui.ownOnly || ui.tumblrView);
@@ -44729,10 +44729,10 @@ function renderSocial(host) {
       event.stopPropagation();
     }
   });
-  const toolbar = el("div", "lp-social-toolbar"), identity = el("div", "lp-social-wordmark", app === "twitter" ? "" : app === "instagram" ? "Instagram" : app === "tumblr" ? "tumblr" : "Discord");
+  const toolbar = el("div", "lp-social-toolbar"), identity = el("div", "lp-social-wordmark", app === "twitter" ? "" : app === "instagram" ? "인스타그램" : app === "tumblr" ? "tumblr" : "디스코드");
   if (app === "twitter") {
     identity.append(socialIcon("bird"));
-    identity.setAttribute("aria-label", "Twitter");
+    identity.setAttribute("aria-label", "트위터");
   }
   const refresh = actionButton("피드 지금 새로고침", `${SOCIAL_NAMES[app]} 새로고침`, () => {
     ui.settingsOpen = false;
@@ -44752,9 +44752,9 @@ function renderSocial(host) {
   const quickRefresh = iconAction("refresh", `${SOCIAL_NAMES[app]} 새로고침`, () => host.request({ action: "refresh", app, channelId: ui.channelId }), "lp-social-quick-refresh");
   quickRefresh.title = "피드 새로고침";
   quickRefresh.hidden = Boolean(ui.dmOpen || ui.serverOpen || ui.peopleOpen || ui.settingsOpen);
-  refresh.setAttribute("aria-label", "Refresh feed now");
-  refresh.dataset.socialFocus = "Refresh feed now";
-  const inbox = app === "instagram" ? iconAction("reply", "Instagram messages", () => {
+  refresh.setAttribute("aria-label", "지금 피드 새로고침");
+  refresh.dataset.socialFocus = "지금 피드 새로고침";
+  const inbox = app === "instagram" ? iconAction("reply", "인스타그램 메시지", () => {
     saveDmDraft();
     ui.dmOpen = true;
     ui.settingsOpen = false;
@@ -44783,8 +44783,8 @@ function renderSocial(host) {
         oldBack.replaceWith(back);
       }
       back.disabled = false;
-      back.setAttribute("aria-label", internalView ? backName : "Return to Pocket home");
-      back.title = internalView ? backName : "Pocket home";
+      back.setAttribute("aria-label", internalView ? backName : "Pocket 홈으로 돌아가기");
+      back.title = internalView ? backName : "Pocket 홈";
       back.dataset.socialFocus = "App navigation";
       back.replaceChildren(socialIcon(internalView ? "back" : "home"));
       back.classList.add("lp-social-back");
@@ -44826,7 +44826,7 @@ function renderSocial(host) {
   const peopleSection = sectionBlock(app === "discord" ? "서버 참여자" : "인물", app === "discord" ? "서버마다 고유한 참여자 목록이 유지됩니다." : "친구, 캐릭터 및 휴대용 캐스트");
   settings.append(scheduleSection.section, generationSection.section, peopleSection.section);
   const modeField = el("label", "lp-field lp-social-field lp-social-setting-field"), mode = el("select", "lp-select");
-  modeField.append(el("span", "", "Feed refresh"), mode);
+  modeField.append(el("span", "", "피드 새로고침"), mode);
   for (const [value, label] of [["manual", "수동"], ["turn", "매 턴마다"], ["timer", "자동"]]) {
     const option = el("option", "", label);
     option.value = value;
@@ -44834,30 +44834,30 @@ function renderSocial(host) {
     mode.append(option);
   }
   mode.disabled = Boolean(ui.pending);
-  mode.dataset.socialFocus = "Feed refresh";
+  mode.dataset.socialFocus = "피드 새로고침";
   mode.onchange = () => {
-    ui.settingsFocus = "Feed refresh";
+    ui.settingsFocus = "피드 새로고침";
     host.request({ action: "settings", app, refreshMode: mode.value });
   };
   scheduleSection.body.append(modeField);
   if (savedSettings.refreshMode === "timer") {
     const intervalField = el("label", "lp-field lp-social-field lp-social-setting-field"), interval = el("input", "lp-input");
-    intervalField.append(el("span", "", "Refresh interval (minutes)"), interval);
+    intervalField.append(el("span", "", "새로고침 간격 (분)"), interval);
     interval.type = "number";
     interval.min = "1";
     interval.max = "120";
     interval.step = "1";
     interval.value = String(savedSettings.refreshIntervalMinutes);
     interval.disabled = Boolean(ui.pending);
-    interval.dataset.socialFocus = "Refresh interval (minutes)";
+    interval.dataset.socialFocus = "새로고침 간격 (분)";
     interval.onchange = () => {
       const value = Math.min(120, Math.max(1, Math.round(Number(interval.value) || 5)));
-      ui.settingsFocus = "Refresh interval (minutes)";
+      ui.settingsFocus = "새로고침 간격 (분)";
       host.request({ action: "settings", app, refreshIntervalMinutes: value });
     };
     scheduleSection.body.append(intervalField);
   }
-  for (const [key, label] of [["generateImages", "Generate feed photos"], ["randomCards", "Allow installed character cards to post"]]) {
+  for (const [key, label] of [["generateImages", "피드 사진 생성"], ["randomCards", "설치된 캐릭터 카드의 게시 허용"]]) {
     if (app === "discord" && key === "randomCards")
       continue;
     const field = el("label", "lp-card lp-control-row lp-social-settings-toggle"), input = el("input");
@@ -44990,7 +44990,7 @@ function renderSocial(host) {
     panel.setAttribute("aria-label", "Server channels");
     discordPanel = panel;
     const rail = el("nav", "lp-discord-server-rail");
-    rail.setAttribute("aria-label", "Discord servers");
+    rail.setAttribute("aria-label", "디스코드 서버");
     discordRail = rail;
     for (const item of servers) {
       const control = actionButton(item.name.split(/\s+/).map((word) => word[0]).join("").slice(0, 2).toUpperCase(), `Open server ${item.name}`, () => {
@@ -45015,7 +45015,7 @@ function renderSocial(host) {
       }
       rail.append(control);
     }
-    rail.append(iconAction("plus", "Create a Discord server", () => {
+    rail.append(iconAction("plus", "디스코드 서버 만들기", () => {
       ui.ownOnly = false;
       ui.usernameEdit = false;
       ui.profileEdit = false;
@@ -45025,7 +45025,7 @@ function renderSocial(host) {
       ui.focusServerCreate = true;
       host.render();
     }, "lp-discord-server lp-discord-add-server"));
-    const profileButton = actionButton("", "Discord profile", () => {
+    const profileButton = actionButton("", "디스코드 프로필", () => {
       resetNavigation();
       ui.ownOnly = true;
       ui.serverOpen = false;
@@ -45048,7 +45048,7 @@ function renderSocial(host) {
       const mount = page.parentElement;
       ui.focusChannels = false;
       host.render();
-      mount?.querySelector('[data-social-focus="Channels"]')?.focus({ preventScroll: true });
+      mount?.querySelector('[data-social-focus="채널"]')?.focus({ preventScroll: true });
     };
     channelsToggle = iconAction(ui.peopleOpen ? "back" : "channels", ui.peopleOpen ? "Back to server channels" : ui.channelsOpen ? "Hide channels" : "Show channels", () => {
       ui.channelsOpen = !ui.channelsOpen;
@@ -45057,12 +45057,12 @@ function renderSocial(host) {
       renderChannelNavigation();
     });
     channelsToggle.disabled = false;
-    channelsToggle.dataset.socialFocus = "Channels";
+    channelsToggle.dataset.socialFocus = "채널";
     channelsToggle.setAttribute("aria-expanded", String(Boolean(ui.channelsOpen)));
     channelsToggle.setAttribute("aria-controls", panel.id);
     const pins = button("", "lp-social-button lp-social-icon-button lp-discord-pins-open");
     pins.append(socialIcon("pin"));
-    pins.setAttribute("aria-label", "Pinned messages");
+    pins.setAttribute("aria-label", "고정된 메시지");
     pins.setAttribute("aria-haspopup", "dialog");
     pins.onclick = () => discordPins(pins, world.posts.filter((post) => post.app === "discord" && post.channelId === ui.channelId), (id) => {
       const target = [...page.querySelectorAll("[data-social-post]")].find((node) => node.dataset.socialPost === id);
@@ -45070,7 +45070,7 @@ function renderSocial(host) {
       target?.focus({ preventScroll: true });
     });
     pins.hidden = Boolean(ui.peopleOpen || ui.serverOpen);
-    channelHeading.append(channelsToggle, el("strong", "", ui.peopleOpen && server ? server.name : selected ? `# ${selected.name}` : "Your servers"), pins);
+    channelHeading.append(channelsToggle, el("strong", "", ui.peopleOpen && server ? server.name : selected ? `# ${selected.name}` : "내 서버"), pins);
     panel.hidden = Boolean(!ui.channelsOpen || ui.serverOpen || ui.peopleOpen);
     if (server) {
       const menu = el("div", "lp-discord-server-menu"), menuBody = el("div", "lp-discord-server-menu-body"), menuId = requestId("discord_server_menu"), menuOpen = Boolean(ui.serverMenus?.[server.id]);
@@ -45086,13 +45086,13 @@ function renderSocial(host) {
       menuToggle.setAttribute("aria-label", server.name + " server menu");
       menuToggle.setAttribute("aria-expanded", String(menuOpen));
       menuToggle.setAttribute("aria-controls", menuId);
-      menuToggle.dataset.socialFocus = "Server menu";
+      menuToggle.dataset.socialFocus = "서버 메뉴";
       const setMenu = (open) => {
         ui.serverMenus ||= {};
         ui.serverMenus[server.id] = open;
         const mount = page.parentElement;
         host.render();
-        mount?.querySelector('[data-social-focus="Server menu"]')?.focus({ preventScroll: true });
+        mount?.querySelector('[data-social-focus="서버 메뉴"]')?.focus({ preventScroll: true });
       };
       menuToggle.onclick = () => setMenu(!menuOpen);
       menu.onkeydown = (event) => {
@@ -45104,7 +45104,7 @@ function renderSocial(host) {
       };
       menuBody.id = menuId;
       menuBody.hidden = !menuOpen;
-      menuBody.append(discordServerPicture({ name: server.name, url: server.imageUrl, ui, upload: () => host.uploadServerPicture?.(server.id), cancel: host.cancelPhoto }), actionButton("People", `People in ${server.name}`, () => {
+      menuBody.append(discordServerPicture({ name: server.name, url: server.imageUrl, ui, upload: () => host.uploadServerPicture?.(server.id), cancel: host.cancelPhoto }), actionButton("사람들", `People in ${server.name}`, () => {
         ui.serverMenus ||= {};
         ui.serverMenus[server.id] = false;
         ui.peopleOpen = true;
@@ -45142,7 +45142,7 @@ function renderSocial(host) {
     if (!server)
       panel.append(el("p", "lp-copy", "No servers yet. Use + in the server rail to create your first community."));
     const create = el("section", "lp-discord-server-create");
-    create.setAttribute("aria-label", "Create a Discord server");
+    create.setAttribute("aria-label", "디스코드 서버 만들기");
     discordCreation = create;
     create.hidden = !ui.serverOpen;
     if (!nav)
@@ -45199,7 +45199,7 @@ function renderSocial(host) {
     filters.hidden = Boolean(ui.ownOnly);
     filters.setAttribute("role", "group");
     filters.setAttribute("aria-label", `${SOCIAL_NAMES[app]} feed`);
-    for (const [second, label] of [[false, app === "tumblr" ? "Dashboard" : app === "twitter" ? "For you" : "피드"], [true, app === "tumblr" ? "Your blog" : app === "twitter" ? "팔로잉" : "Your posts"]]) {
+    for (const [second, label] of [[false, app === "tumblr" ? "대시보드" : app === "twitter" ? "For you" : "피드"], [true, app === "tumblr" ? "내 블로그" : app === "twitter" ? "팔로잉" : "내 게시물"]]) {
       const selected = app === "twitter" ? ui.twitterFeed === "following" === second : Boolean(ui.ownOnly) === second;
       const control = actionButton(label, label, () => {
         if (app === "twitter") {
@@ -45223,7 +45223,7 @@ function renderSocial(host) {
   const following = socialFollowing(world, owner, app);
   const mentionCandidates = socialMentionCandidates(state, owner, app, host.npcBank || [], actualPlatformPosts);
   if (app === "tumblr") {
-    const palette = el("details", "lp-tumblr-palettes"), summary = el("summary", "", "Palette");
+    const palette = el("details", "lp-tumblr-palettes"), summary = el("summary", "", "팔레트");
     palette.open = Boolean(ui.paletteOpen);
     summary.onclick = () => {
       ui.paletteOpen = !palette.open;
@@ -45298,7 +45298,7 @@ function renderSocial(host) {
     profile.append(profileHead);
     if (app === "tumblr")
       profile.append(el("h2", "lp-tumblr-blog-title", `${account.name}’s corner of the internet`));
-    profile.append(el("p", "lp-social-bio", socialBio(state, owner) || "A little space for a bio."), actionButton("Edit bio", "Edit bio", () => {
+    profile.append(el("p", "lp-social-bio", socialBio(state, owner) || "A little space for a bio."), actionButton("소개 편집", "소개 편집", () => {
       ui.profileEdit = !ui.profileEdit;
       ui.usernameEdit = false;
       ui.bioDraft ??= socialBio(state, owner);
@@ -45306,7 +45306,7 @@ function renderSocial(host) {
     }, "lp-social-button lp-social-edit-profile"));
     if (ui.profileEdit) {
       const form = el("form", "lp-social-bio-form"), label = el("label", "lp-social-field"), bio = el("textarea", "lp-input");
-      label.append(el("span", "", "Bio"), bio);
+      label.append(el("span", "", "소개"), bio);
       bio.value = ui.bioDraft ?? socialBio(state, owner);
       bio.maxLength = 280;
       bio.rows = 3;
@@ -45314,8 +45314,8 @@ function renderSocial(host) {
       bio.oninput = () => {
         ui.bioDraft = bio.value;
       };
-      bio.dataset.socialFocus = "Bio";
-      const save = button("Save bio", "lp-social-primary");
+      bio.dataset.socialFocus = "소개";
+      const save = button("소개 저장", "lp-social-primary");
       save.type = "submit";
       save.disabled = Boolean(ui.pending);
       form.onsubmit = (event) => {
@@ -45325,7 +45325,7 @@ function renderSocial(host) {
       form.append(label, save);
       profile.append(form);
     }
-    const changeUsername = actionButton("Change username", "Change username", () => {
+    const changeUsername = actionButton("사용자 이름 변경", "사용자 이름 변경", () => {
       ui.usernameEdit = !ui.usernameEdit;
       ui.profileEdit = false;
       ui.usernameDraft ??= account.handle;
@@ -45351,15 +45351,15 @@ function renderSocial(host) {
     username.autocapitalize = "none";
     username.spellcheck = false;
     username.disabled = Boolean(ui.pending);
-    username.dataset.socialFocus = "Username";
-    const saveUsername = button("Save username", "lp-social-primary");
+    username.dataset.socialFocus = "사용자 이름";
+    const saveUsername = button("사용자 이름 저장", "lp-social-primary");
     saveUsername.type = "submit";
     saveUsername.disabled = Boolean(ui.pending) || !validSocialUsername(app, username.value.trim().replace(/^@/, "").toLowerCase());
     username.oninput = () => {
       ui.usernameDraft = username.value;
       saveUsername.disabled = Boolean(ui.pending) || !validSocialUsername(app, username.value.trim().replace(/^@/, "").toLowerCase());
     };
-    usernameLabel.append(el("span", "", "Username"), username);
+    usernameLabel.append(el("span", "", "사용자 이름"), username);
     usernameForm.append(usernameLabel, hint, saveUsername);
     usernameForm.onsubmit = (event) => {
       event.preventDefault();
@@ -45386,7 +45386,7 @@ function renderSocial(host) {
     }));
   if (thread) {
     page.dataset.socialDiscussion = "true";
-    const heading = el("h2", "lp-social-discussion-heading", app === "twitter" ? "게시" : app === "instagram" ? "Comments" : "Notes");
+    const heading = el("h2", "lp-social-discussion-heading", app === "twitter" ? "게시" : app === "instagram" ? "댓글" : "메모");
     content.append(heading);
   }
   let notesTabs;
@@ -45394,7 +45394,7 @@ function renderSocial(host) {
     const tabs = el("div", "lp-tumblr-notes-tabs");
     tabs.setAttribute("role", "group");
     tabs.setAttribute("aria-label", "Tumblr notes");
-    for (const [mode, label] of [["comments", "Comments"], ["reblogs", "Reblogs"]]) {
+    for (const [mode, label] of [["comments", "댓글"], ["reblogs", "리블로그"]]) {
       const tab = actionButton(label, label, () => {
         ui.notesView = mode;
         ui.scrollTop = 0;
@@ -45411,7 +45411,7 @@ function renderSocial(host) {
   const composerTitle = el("div", "lp-social-compose-title", reply ? `${app === "tumblr" ? "Commenting on" : "Replying to"} @${reply.account.handle}` : reblog ? `${app === "twitter" ? "Quoting" : "Reblogging"} @${reblog.account.handle}` : `Posting as ${account.name}`);
   if (reblog) {
     const original = reply || reblog, context = el("blockquote", "lp-social-compose-context");
-    context.setAttribute("aria-label", `${reply ? "Reply to" : app === "twitter" ? "Quote Tweet" : "Reblog"} @${original.account.handle}`);
+    context.setAttribute("aria-label", `${reply ? "답글 달기" : app === "twitter" ? "인용하기" : "리블로그"} @${original.account.handle}`);
     context.append(el("strong", "", `@${original.account.handle}`), el("p", "", original.text || original.photo || original.title || "Photo post"));
     compose.append(context);
   }
@@ -45425,7 +45425,7 @@ function renderSocial(host) {
   if (reply) {
     compose.classList.add("lp-social-reply-compose", `lp-${app}-reply-compose`);
     compose.prepend(accountAvatar(account.name, account.actorId));
-    composerTitle.append(actionButton("취소", "Cancel reply", () => {
+    composerTitle.append(actionButton("취소", "답글 취소", () => {
       ui.replyTo = undefined;
       ui.composing = false;
       host.render();
@@ -45433,8 +45433,8 @@ function renderSocial(host) {
   }
   if (app === "tumblr" && !reply) {
     const titleLabel = el("label", "lp-social-field lp-social-post-title-field"), title = el("input", "lp-input");
-    titleLabel.append(el("span", "", "Title (optional)"), title);
-    title.placeholder = "Title";
+    titleLabel.append(el("span", "", "제목 (선택)"), title);
+    title.placeholder = "제목";
     title.value = ui.title || "";
     title.maxLength = 160;
     title.disabled = Boolean(ui.pending);
@@ -45445,11 +45445,11 @@ function renderSocial(host) {
     compose.append(titleLabel);
   }
   const textLabel = el("label", "lp-social-field lp-social-post-text-field"), text = el("textarea", "lp-input"), mentionAnchor = el("div", "lp-social-mention-anchor"), mentionPopover = el("div", "lp-social-mention-popover");
-  textLabel.append(el("span", "", reply ? app === "tumblr" ? "Your comment" : "Your reply" : app === "instagram" ? "Caption" : app === "discord" ? "Message" : "Your post"), text);
+  textLabel.append(el("span", "", reply ? app === "tumblr" ? "Your comment" : "Your reply" : app === "instagram" ? "캡션" : app === "discord" ? "메시지" : "Your post"), text);
   text.value = ui.draft || "";
   text.rows = reply ? app === "twitter" ? 2 : 1 : app === "tumblr" ? 4 : 2;
   text.maxLength = app === "twitter" ? 280 : 6000;
-  text.placeholder = reply ? app === "tumblr" ? "Add a comment" : "Post your reply" : reblog && app === "twitter" ? "Add a comment" : app === "twitter" ? "What’s happening in your world?" : app === "tumblr" ? "Go on. Make a little post." : app === "discord" ? "Say something to the channel…" : "A little moment, a little caption…";
+  text.placeholder = reply ? app === "tumblr" ? "댓글 달기" : "Post your reply" : reblog && app === "twitter" ? "댓글 달기" : app === "twitter" ? "당신의 세계에 무슨 일이 일어나고 있나요?" : app === "tumblr" ? "Go on. Make a little post." : app === "discord" ? "Say something to the channel…" : "A little moment, a little caption…";
   text.dataset.socialFocus = "Social composer";
   text.disabled = Boolean(ui.pending);
   mentionPopover.id = requestId("social_mentions");
@@ -45459,7 +45459,7 @@ function renderSocial(host) {
   text.setAttribute("aria-controls", mentionPopover.id);
   text.setAttribute("aria-autocomplete", "list");
   text.setAttribute("aria-expanded", "false");
-  const footer = el("div", "lp-social-compose-footer"), count = el("span", "lp-social-count", `${text.value.length}/${text.maxLength}`), submit = button(app === "discord" ? "보내기" : reply ? app === "tumblr" ? "Comment" : app === "instagram" ? "게시" : "답글" : reblog ? app === "twitter" ? "Quote" : "Reblog" : "게시", "lp-social-primary");
+  const footer = el("div", "lp-social-compose-footer"), count = el("span", "lp-social-count", `${text.value.length}/${text.maxLength}`), submit = button(app === "discord" ? "보내기" : reply ? app === "tumblr" ? "댓글" : app === "instagram" ? "게시" : "답글" : reblog ? app === "twitter" ? "인용" : "리블로그" : "게시", "lp-social-primary");
   submit.type = "submit";
   let updateEmotePreview = () => {};
   let updatePhotoTools = () => {};
@@ -45584,7 +45584,7 @@ function renderSocial(host) {
       ui.photo = photo.value;
       updateSubmit();
     };
-    photo.dataset.socialFocus = "Photo description";
+    photo.dataset.socialFocus = "사진 설명";
     media.append(summary, field);
     const promptLabel = el("label", "lp-social-field"), prompt = el("textarea", "lp-input");
     promptLabel.append(el("span", "", "Photo prompt"), prompt);
@@ -45597,12 +45597,12 @@ function renderSocial(host) {
       ui.photoPrompt = prompt.value;
       updatePhotoTools();
     };
-    const tools = el("div", "lp-social-photo-tools"), generate = actionButton("Generate photo", "Generate photo", () => host.generatePhoto?.(prompt.value.trim() || ui.photo?.trim() || ui.draft?.trim() || ""));
+    const tools = el("div", "lp-social-photo-tools"), generate = actionButton("사진 생성", "사진 생성", () => host.generatePhoto?.(prompt.value.trim() || ui.photo?.trim() || ui.draft?.trim() || ""));
     updatePhotoTools = () => {
       generate.disabled = Boolean(ui.pending || ui.imageBusy) || !host.generatePhoto || !(prompt.value.trim() || ui.photo?.trim() || ui.draft?.trim());
     };
     updatePhotoTools();
-    const upload = actionButton("Upload photo", "Upload photo", () => host.uploadPhoto?.());
+    const upload = actionButton("사진 업로드", "사진 업로드", () => host.uploadPhoto?.());
     upload.disabled ||= !host.uploadPhoto || Boolean(ui.imageBusy);
     tools.append(generate, upload);
     if (ui.imageBusy) {
@@ -45622,7 +45622,7 @@ function renderSocial(host) {
       preview.alt = "Attached photo preview";
       media.append(preview);
     }
-    const gallery = actionButton("Choose from Gallery", "Choose social photo from Gallery", () => {
+    const gallery = actionButton("갤러리에서 선택", "Choose social photo from Gallery", () => {
       ui.photosOpen = true;
       host.photos();
     });
@@ -45653,7 +45653,7 @@ function renderSocial(host) {
       media.append(photos);
     }
     if (ui.imageId) {
-      const remove = actionButton("Remove photo", "Remove attached social photo", () => {
+      const remove = actionButton("사진 제거", "Remove attached social photo", () => {
         ui.imageId = undefined;
         ui.imagePreview = undefined;
         ui.imageProgress = undefined;
@@ -45668,14 +45668,14 @@ function renderSocial(host) {
       compose.append(media);
     const tagLabel = el("label", "lp-social-field lp-social-post-tags-field"), tags = el("input", "lp-input");
     tagLabel.append(el("span", "", "Tags, separated by commas"), tags);
-    tags.placeholder = app === "tumblr" ? "# Add tags" : "Add hashtags";
+    tags.placeholder = app === "tumblr" ? "# Add tags" : "해시태그 추가";
     tags.value = ui.tags || "";
     tags.maxLength = 400;
     tags.disabled = Boolean(ui.pending);
     tags.oninput = () => {
       ui.tags = tags.value;
     };
-    tags.dataset.socialFocus = "Post tags";
+    tags.dataset.socialFocus = "게시물 태그";
     if (app === "instagram" || app === "tumblr")
       compose.append(tagLabel);
   }
@@ -45726,7 +45726,7 @@ function renderSocial(host) {
       gifs.onclick = () => gifPicker(gifs, host.searchGifs, chooseGif);
     footer.append(gifs);
     if (ui.gif) {
-      const preview = el("div", "lp-social-gif-draft"), remove = actionButton("Remove GIF", "Remove attached GIF", () => {
+      const preview = el("div", "lp-social-gif-draft"), remove = actionButton("GIF 제거", "Remove attached GIF", () => {
         ui.gif = undefined;
         host.render();
       });
@@ -45770,7 +45770,7 @@ function renderSocial(host) {
     if (!submit.disabled)
       host.request({ action: reblog ? "reblog" : "post", app, text: ui.draft, title: ui.title, photo: ui.photo, tags: (ui.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean), imageId: ui.imageId, gif: ui.gif, replyTo: reply?.id, postId: reblog?.id, channelId: ui.channelId });
   };
-  const composeShell = el("section", "lp-social-compose-disclosure"), composeSummary = actionButton(app === "instagram" ? "Create a photo post" : app === "tumblr" ? "Create a post" : "무슨 일이 일어나고 있나요?", `Write a ${SOCIAL_NAMES[app]} post`, () => {
+  const composeShell = el("section", "lp-social-compose-disclosure"), composeSummary = actionButton(app === "instagram" ? "사진 게시물 작성" : app === "tumblr" ? "게시물 작성" : "무슨 일이 일어나고 있나요?", `Write a ${SOCIAL_NAMES[app]} post`, () => {
     ui.composing = true;
     ui.focusComposer = true;
     host.render();
@@ -45897,7 +45897,7 @@ function renderSocial(host) {
     like.setAttribute("aria-pressed", String(post.likedBy.includes(owner)));
     actions.append(like);
     const replies = platformPosts.filter((item) => item.replyTo === post.id).length;
-    const replyAction = iconAction("reply", `${app === "tumblr" ? "Comment on" : "Reply to"} ${label}`, () => {
+    const replyAction = iconAction("reply", `${app === "tumblr" ? "Comment on" : "답글 달기"} ${label}`, () => {
       ui.replyTo = app === "tumblr" ? rootOf(post).id : post.id;
       ui.reblogOf = undefined;
       ui.threadId = rootOf(post).id;
@@ -45908,7 +45908,7 @@ function renderSocial(host) {
       host.render();
     });
     if (app === "tumblr")
-      replyAction.append(el("span", "", "Comment"));
+      replyAction.append(el("span", "", "댓글"));
     actions.append(replyAction);
     if (replies && !thread)
       actions.append(iconAction("thread", `Read replies to ${label}`, () => {
@@ -45917,7 +45917,7 @@ function renderSocial(host) {
         host.render();
       }));
     if (app === "tumblr" || app === "twitter")
-      actions.append(iconAction(app === "tumblr" ? "reblog" : "quote", `${app === "tumblr" ? "Reblog" : "Quote"} ${label}`, () => {
+      actions.append(iconAction(app === "tumblr" ? "reblog" : "quote", `${app === "tumblr" ? "리블로그" : "인용"} ${label}`, () => {
         ui.reblogOf = post.id;
         ui.replyTo = undefined;
         ui.threadId = undefined;
@@ -45940,7 +45940,7 @@ function renderSocial(host) {
     const preview = post.id.startsWith("preview:"), label = `${post.account.name}’s post ${post.id}`;
     const comment = el("article", `lp-social-comment lp-${app}-comment`);
     comment.dataset.socialPost = post.id;
-    comment.setAttribute("aria-label", `${app === "twitter" ? "답글" : post.reblogOf ? "Reblog" : "Comment"} by ${post.account.name}`);
+    comment.setAttribute("aria-label", `${app === "twitter" ? "답글" : post.reblogOf ? "리블로그" : "댓글"} by ${post.account.name}`);
     if (preview)
       comment.dataset.socialPreview = "true";
     const avatar = accountAvatar(post.account.name, post.account.actorId, post.account.avatarUrl), body = el("div", "lp-social-comment-body"), heading = el("header", "lp-social-comment-heading");
@@ -45967,7 +45967,7 @@ function renderSocial(host) {
       like.setAttribute("aria-pressed", String(liked));
       if (post.likedBy.length)
         like.append(el("span", "", String(post.likedBy.length)));
-      const replyAction = actionButton("답글", `${app === "tumblr" ? "Comment on" : "Reply to"} ${label}`, () => {
+      const replyAction = actionButton("답글", `${app === "tumblr" ? "Comment on" : "답글 달기"} ${label}`, () => {
         ui.replyTo = app === "tumblr" ? thread.id : post.id;
         ui.reblogOf = undefined;
         ui.composing = true;
@@ -46024,7 +46024,7 @@ function renderSocial(host) {
   if (app !== "discord" && !reply && (ui.composing || reblog)) {
     page.dataset.socialView = "compose";
     compose.classList.add(`lp-${app}-new-compose`);
-    const editorBar = el("header", "lp-social-editor-bar"), heading = el("h2", "lp-social-editor-title", reblog ? app === "twitter" ? "Quote post" : "Reblog" : "New post");
+    const editorBar = el("header", "lp-social-editor-bar"), heading = el("h2", "lp-social-editor-title", reblog ? app === "twitter" ? "Quote post" : "리블로그" : "새 게시물");
     if (app === "instagram" && !reblog)
       submit.textContent = "공유";
     editorBar.append(heading, submit);
@@ -46037,8 +46037,8 @@ function renderSocial(host) {
     quickRefresh.hidden = true;
     if (inbox)
       inbox.hidden = true;
-    operation.hidden = !ui.refreshing && (!ui.status || ui.status === "Saved.");
-    text.placeholder = app === "tumblr" ? "Add something, if you’d like" : reblog && app === "twitter" ? "Add a comment" : app === "twitter" ? "무슨 일이 일어나고 있나요?" : "Write a caption…";
+    operation.hidden = !ui.refreshing && (!ui.status || ui.status === "저장되었습니다.");
+    text.placeholder = app === "tumblr" ? "Add something, if you’d like" : reblog && app === "twitter" ? "댓글 달기" : app === "twitter" ? "무슨 일이 일어나고 있나요?" : "Write a caption…";
     if (app === "instagram") {
       const hint = el("p", "lp-social-photo-hint", "Choose a photo, then add your caption.");
       compose.querySelector(".lp-social-media")?.before(hint);
@@ -46153,7 +46153,7 @@ function renderSocial(host) {
         const row = el("div", `${dmClass("dm-row")} lp-${app}-dm-row-${message.sender}`), group = el("div", dmClass("dm-message")), bubble = el("p", `${dmClass("dm-bubble")} lp-${app}-dm-${message.sender}`, message.text), time = el("time", dmClass("dm-time"));
         time.dateTime = message.createdAt;
         const clock = activityClock({ presentation: { storyAt: message.createdAt, storyTimezoneOffsetMinutes: state.roleplayTimezoneOffsetMinutes } });
-        time.textContent = clock.time || "Story time";
+        time.textContent = clock.time || "스토리 시간";
         time.title = clock.date;
         group.append(bubble, time);
         if (message.sender === "account")
@@ -46175,7 +46175,7 @@ function renderSocial(host) {
       const form = el("form", dmClass("dm-compose"));
       form.setAttribute("aria-label", `${SOCIAL_NAMES[app]} message composer`);
       const label = el("label", "lp-social-field"), text = el("textarea", "lp-input");
-      label.append(el("span", "lp-social-visually-hidden", "Message"), text);
+      label.append(el("span", "lp-social-visually-hidden", "메시지"), text);
       text.value = ui.dmDraft || "";
       text.rows = 1;
       text.maxLength = 2000;
@@ -46183,7 +46183,7 @@ function renderSocial(host) {
       text.disabled = Boolean(ui.dmBusy || ui.pending);
       text.dataset.socialFocus = `${SOCIAL_NAMES[app]} DM composer`;
       const send = button("보내기", "lp-social-primary");
-      send.setAttribute("aria-label", "Send message");
+      send.setAttribute("aria-label", "메시지 전송");
       send.type = "submit";
       const update = () => {
         send.disabled = Boolean(ui.dmBusy || ui.pending) || !host.dmSend || !text.value.trim();
@@ -46225,7 +46225,7 @@ function renderSocial(host) {
         dms.append(error);
       }
       const list = el("div", dmClass("inbox-list"));
-      list.setAttribute("aria-label", "Private conversations");
+      list.setAttribute("aria-label", "비공개 대화");
       for (const account of accounts.values()) {
         const existing = threads.find((thread) => thread.account.id === account.id), open = actionButton("", `Message ${account.name}`, () => openDm(account.id, existing?.id), dmClass("inbox-account")), copy = el("span");
         copy.append(el("strong", "", account.name), el("span", "", existing?.messages.at(-1)?.text || `Say hello to @${account.handle}`));
@@ -46336,7 +46336,7 @@ function renderSocial(host) {
     }
     if (ui.usernameFocus && !ui.pending) {
       if (canRestoreFocus())
-        page.querySelector(ui.usernameFocus === "field" ? '[data-social-focus="Username"]' : '[data-social-focus="Change username"]')?.focus({ preventScroll: true });
+        page.querySelector(ui.usernameFocus === "field" ? '[data-social-focus="사용자 이름"]' : '[data-social-focus="사용자 이름 변경"]')?.focus({ preventScroll: true });
       ui.usernameFocus = undefined;
     }
     if (ui.focusTumblrSearch) {
@@ -46636,14 +46636,14 @@ class PocketController {
       title: "Pocket",
       shortName: "Pocket",
       headerTitle: "Pocket",
-      description: "Open the character-aware roleplay phone",
+      description: "캐릭터 연동 롤플레이 휴대폰 열기",
       keywords: ["phone", "messages", "camera", "gallery", "journal", "calendar", "timeline", "tracker"],
       iconSvg: PHONE_ICON
     });
     this.launcher = el("button", "lumiphone-launcher");
     this.launcher.type = "button";
-    this.launcher.title = "Open Pocket";
-    this.launcher.setAttribute("aria-label", "Open Pocket");
+    this.launcher.title = "Pocket 열기";
+    this.launcher.setAttribute("aria-label", "Pocket 열기");
     const launcherPhone = el("span", "lumiphone-launcher-phone");
     launcherPhone.setAttribute("aria-hidden", "true");
     const launcherScreen = el("span", "lumiphone-launcher-screen");
@@ -46658,12 +46658,12 @@ class PocketController {
     this.shell = el("div", "lumiphone-shell");
     this.shell.hidden = true;
     const status = el("div", "lumiphone-statusbar");
-    const dismiss = iconButton("back", "Dismiss phone");
+    const dismiss = iconButton("back", "휴대폰 닫기");
     dismiss.className = "lumiphone-dismiss";
     dismiss.addEventListener("click", () => this.close());
     this.clock = el("span", "lumiphone-time", formatTime(new Date));
     const island = button("", "lumiphone-island");
-    island.setAttribute("aria-label", "Open Notification Center");
+    island.setAttribute("aria-label", "알림 센터 열기");
     island.addEventListener("click", () => this.openPocket({ app: "notifications" }));
     this.notificationIsland = island;
     const signals = el("span", "lumiphone-signals");
@@ -46681,7 +46681,7 @@ class PocketController {
     this.syncIndicator.hidden = true;
     const homebar = el("div", "lumiphone-homebar");
     const homeButton = button("");
-    homeButton.setAttribute("aria-label", "Home or dismiss phone");
+    homeButton.setAttribute("aria-label", "홈 또는 휴대폰 닫기");
     homebar.appendChild(homeButton);
     this.customStyle = document.createElement("style");
     this.customStyle.dataset.pocketCustomCss = "true";
@@ -46732,7 +46732,7 @@ class PocketController {
     this.lorebookProgress.clear();
     for (const job of this.socialGifRequests.values()) {
       clearTimeout(job.timer);
-      job.reject(new Error("Pocket was closed."));
+      job.reject(new Error("Pocket이 닫혔습니다."));
     }
     this.socialGifRequests.clear();
     this.voicePlayer.stop();
@@ -46772,8 +46772,8 @@ class PocketController {
     this.cleanups.push(this.drawer.onActivate(() => this.renderDrawerLanding()));
     const action = this.ctx.ui.registerInputBarAction({
       id: "open-lumiphone",
-      label: "Open Pocket",
-      subtitle: "Open the character-aware roleplay phone",
+      label: "Pocket 열기",
+      subtitle: "캐릭터 연동 롤플레이 휴대폰 열기",
       iconSvg: PHONE_ICON
     });
     this.cleanups.push(action.onClick(() => this.open()));
@@ -47200,8 +47200,8 @@ class PocketController {
     const card = el("div", "lumiphone-device-switcher");
     const logo = el("div", "lumiphone-device-mark");
     logo.innerHTML = PHONE_ICON;
-    const title = el("h2", "lumiphone-device-title", "Pocket devices");
-    const copy = el("p", "lumiphone-device-copy", "Switch devices without changing your roleplay Persona.");
+    const title = el("h2", "lumiphone-device-title", "Pocket 기기");
+    const copy = el("p", "lumiphone-device-copy", "롤플레이 페르소나를 변경하지 않고 기기만 전환합니다.");
     const header = el("div", "lumiphone-device-heading");
     header.append(logo, title);
     card.append(header, copy);
@@ -47235,7 +47235,7 @@ class PocketController {
       });
       card.appendChild(list);
     } else {
-      card.appendChild(el("p", "lumiphone-drawer-copy", "Pocket is still loading this chat."));
+      card.appendChild(el("p", "lumiphone-drawer-copy", "Pocket이 아직 이 채팅을 불러오는 중입니다."));
     }
     if (this.portraitChoices.length) {
       const chooser = el("section", "lumiphone-portrait-choices");
@@ -47273,7 +47273,7 @@ class PocketController {
     }
     const actions = el("div", "lumiphone-device-footer");
     if (this.state) {
-      const refresh = button(this.portraitRefreshRequest ? "Refreshing portrait…" : "Refresh Persona portrait", "lumiphone-device-access");
+      const refresh = button(this.portraitRefreshRequest ? "Refreshing portrait…" : "페르소나 프로필 사진 새로고침", "lumiphone-device-access");
       refresh.dataset.refreshPersonaPortrait = "true";
       refresh.disabled = Boolean(this.portraitRefreshRequest);
       refresh.onclick = () => {
@@ -47291,7 +47291,7 @@ class PocketController {
     const permission = button("접근 권한 관리", "lumiphone-device-access");
     permission.addEventListener("click", () => this.requestPermissions());
     actions.append(permission);
-    const restore = button("Show launcher", "lumiphone-device-access");
+    const restore = button("런처 표시", "lumiphone-device-access");
     restore.addEventListener("click", async () => {
       await this.ensureWidget();
       this.widget?.setVisible(true);
@@ -47588,7 +47588,7 @@ class PocketController {
       return;
     this.pocketEnabled = enabled;
     this.launcher.dataset.pocketOff = String(!enabled);
-    const label = enabled ? "Open Pocket" : "Pocket is off. Open Pocket settings";
+    const label = enabled ? "Pocket 열기" : "Pocket is off. Open Pocket settings";
     this.launcher.title = label;
     this.launcher.setAttribute("aria-label", label);
     if (enabled)
@@ -47742,7 +47742,7 @@ class PocketController {
     const clear = pill.querySelector(".pocket-composer-reference-clear");
     const message = reference.messages.at(-1);
     const messageText = message?.text?.replace(/\s+/g, " ").trim() || "";
-    const conversationTitle = reference.conversationTitle || (reference.conversationKind === "group" ? "그룹 대화" : "Conversation");
+    const conversationTitle = reference.conversationTitle || (reference.conversationKind === "group" ? "그룹 대화" : "대화");
     const fallback = `${reference.messages.length} message${reference.messages.length === 1 ? "" : "s"}`;
     const statusLabel = reference.status === "injected" ? "Pocket applying" : reference.status === "failed" ? "Pocket attach failed" : "Pocket attached";
     if (status)
@@ -47807,7 +47807,7 @@ class PocketController {
       if (payload.type === "lumiphone:enabled")
         this.applyPocketPower(payload.enabled === true);
       if (payload.type === "lumiphone:error")
-        this.pocketPowerError = "Could not update Pocket. Try again.";
+        this.pocketPowerError = "Pocket을 업데이트하지 못했습니다. 다시 시도해 주세요.";
       this.renderDrawerLanding();
       return;
     }
@@ -48385,7 +48385,7 @@ class PocketController {
         if (!ui.pending) {
           ui.refreshing = false;
           ui.error = undefined;
-          ui.status = payload.action === "cancel" ? "Stopped. Your saved feed is unchanged." : payload.action === "refresh" ? `${payload.count || 0} new posts. All caught up for now.` : payload.action === "reply" ? "New reply." : "Saved.";
+          ui.status = payload.action === "cancel" ? "Stopped. Your saved feed is unchanged." : payload.action === "refresh" ? `${payload.count || 0} new posts. All caught up for now.` : payload.action === "reply" ? "New reply." : "저장되었습니다.";
         }
         if (payload.action === "post" || payload.action === "reblog") {
           ui.draft = "";
@@ -48468,7 +48468,7 @@ class PocketController {
       }
       if (key === this.deviceIdentity().key && this.currentApp === "home" && this.expanded) {
         this.render(false);
-        this.screen.querySelector('[aria-label="Edit home screen"]')?.focus({ preventScroll: true });
+        this.screen.querySelector('[aria-label="홈 화면 편집"]')?.focus({ preventScroll: true });
       }
       return;
     }
@@ -48709,7 +48709,7 @@ class PocketController {
         }, 1400);
         this.galleryActionButtons.delete(payload.requestId);
         if (pending.feedback)
-          pending.feedback.textContent = payload.message || "Saved.";
+          pending.feedback.textContent = payload.message || "저장되었습니다.";
         pending.complete?.();
       }
       if (payload.action === "delete" && payload.imageId === this.selectedGalleryImageId)
@@ -48862,9 +48862,9 @@ class PocketController {
       const imageSelect = this.screen.querySelector("[data-pocket-image-connection]");
       if (imageSelect) {
         const selected = imageSelect.value;
-        imageSelect.replaceChildren(new Option("Follow Lumiverse", ""), ...this.imageConnections.map((entry) => new Option(entry.name, entry.id)));
+        imageSelect.replaceChildren(new Option("Lumiverse 설정 따르기", ""), ...this.imageConnections.map((entry) => new Option(entry.name, entry.id)));
         if (selected && !this.imageConnections.some((entry) => entry.id === selected))
-          imageSelect.append(new Option("Saved connection", selected));
+          imageSelect.append(new Option("저장된 연결", selected));
         imageSelect.value = selected;
       }
       if (this.currentApp === "camera")
@@ -48875,7 +48875,7 @@ class PocketController {
       if (payload.requestId !== this.cameraRequestId)
         return;
       this.cameraBusy = false;
-      this.cameraProgress = "Cancelled";
+      this.cameraProgress = "취소되었습니다.";
       if (this.currentApp === "camera")
         this.render(false);
       return;
@@ -48981,14 +48981,14 @@ class PocketController {
       this.messageRequests.delete(payload.requestId);
       const operation = this.operations.get(payload.requestId);
       if (operation)
-        this.recordOperationProgress({ ...operation, phase: "error", message: payload.error || "Operation failed" });
+        this.recordOperationProgress({ ...operation, phase: "error", message: payload.error || "작업에 실패했습니다" });
       const galleryAction = this.galleryActionButtons.get(payload.requestId);
       if (galleryAction) {
         galleryAction.button.disabled = false;
         galleryAction.button.textContent = galleryAction.idle;
         if (galleryAction.feedback) {
           galleryAction.feedback.setAttribute("role", "alert");
-          galleryAction.feedback.textContent = payload.error || "Could not save. Try again.";
+          galleryAction.feedback.textContent = payload.error || "저장하지 못했습니다. 다시 시도해 주세요.";
         }
         this.galleryActionButtons.delete(payload.requestId);
       }
@@ -48998,7 +48998,7 @@ class PocketController {
         if (this.setupModalBody)
           refreshIdentityProfileControls(this.setupModalBody, this.identityProfiles, true);
       }
-      this.showError(payload.error || "Pocket could not complete that action.");
+      this.showError(payload.error || "Pocket이 해당 작업을 완료하지 못했습니다.");
       if (this.expanded && !identitySaveError)
         this.render(false);
     }
@@ -49019,7 +49019,7 @@ class PocketController {
     const owner = this.state ? this.currentDeviceOwnerActorId() || pocketPersonaActorId(this.state) : "";
     const notificationUnread = this.state?.notifications.filter((entry) => !entry.read && !entry.dismissedAt && notificationBelongsToDevice(this.state, owner, entry.deviceOwnerActorId)).length || 0;
     this.notificationIsland.dataset.unread = String(notificationUnread > 0);
-    this.notificationIsland.setAttribute("aria-label", notificationUnread ? `Open Notification Center, ${notificationUnread} unread` : "Open Notification Center");
+    this.notificationIsland.setAttribute("aria-label", notificationUnread ? `Open Notification Center, ${notificationUnread} unread` : "알림 센터 열기");
   }
   recordOperationProgress(operation) {
     if (this.settledOperationRequests.has(operation.requestId))
@@ -49067,7 +49067,7 @@ class PocketController {
     const action = this.screen.querySelector(`[data-operation-action="${CSS.escape(requestId)}"]`) || this.setupModalBody?.querySelector(`[data-operation-action="${CSS.escape(requestId)}"]`);
     if (action && (operation.phase === "complete" || operation.phase === "error")) {
       action.disabled = false;
-      action.textContent = action.dataset.operationIdle || (operation.phase === "error" ? "Retry enrichment" : "Enrich with LLM");
+      action.textContent = action.dataset.operationIdle || (operation.phase === "error" ? "보강 다시 시도" : "LLM으로 프로필 보강");
       delete action.dataset.operationAction;
       this.screen.querySelector(`[data-operation-stop="${CSS.escape(requestId)}"]`)?.remove();
       this.setupModalBody?.querySelector(`[data-operation-stop="${CSS.escape(requestId)}"]`)?.remove();
@@ -49077,12 +49077,12 @@ class PocketController {
   updateSettingsDiagnostics() {
     const keyStatus = this.screen.querySelector("[data-pocket-jev-key-status]");
     if (keyStatus)
-      keyStatus.textContent = this.jevKeyConfigured ? "API key saved on the host." : "No TypeSafe API key saved.";
+      keyStatus.textContent = this.jevKeyConfigured ? "호스트에 API 키가 저장되었습니다." : "저장된 TypeSafe API 키가 없습니다.";
     const generationNode = this.screen.querySelector("[data-pocket-generation-diagnostic]");
     if (generationNode) {
       const run = [...this.generation?.history || this.preferences.generationHistory || []].reverse().find((entry) => entry.task === "connection-test");
       generationNode.dataset.status = run?.status || "idle";
-      generationNode.textContent = !run ? "Not tested yet." : run.status === "started" ? "● Testing…" : run.status === "completed" ? `✓ Success · ${run.latencyMs ?? 0} ms · ${run.connectionName} / ${run.model}` : `Failed · ${run.error || "Unknown provider error"}`;
+      generationNode.textContent = !run ? "아직 테스트하지 않았습니다." : run.status === "started" ? "● Testing…" : run.status === "completed" ? `✓ Success · ${run.latencyMs ?? 0} ms · ${run.connectionName} / ${run.model}` : `Failed · ${run.error || "알 수 없는 제공자 오류"}`;
       const testButton = this.screen.querySelector("[data-pocket-generation-test]");
       if (testButton)
         testButton.disabled = !this.caps?.generation || run?.status === "started";
@@ -49093,15 +49093,15 @@ class PocketController {
       const title = effectiveNode.querySelector("strong");
       const detail = effectiveNode.querySelector("span");
       if (title)
-        title.textContent = effective?.name || "No effective connection";
+        title.textContent = effective?.name || "유효한 연결 없음";
       const model = this.settingsDraft?.generationMode === "sidecar" && this.settingsDraft.sidecarModelOverride || effective?.model || "model not set";
       if (detail)
-        detail.textContent = effective ? `${effective.provider} · ${model}` : "Configure a Lumiverse LLM connection.";
+        detail.textContent = effective ? `${effective.provider} · ${model}` : "Lumiverse LLM 연결을 먼저 설정하세요.";
     }
     const swarmNode = this.screen.querySelector("[data-pocket-swarm-status]");
     if (swarmNode && this.swarmProfile) {
       swarmNode.dataset.status = this.swarmProfile.status;
-      swarmNode.textContent = this.swarmProfile.status === "connected" ? `Connected · ${this.swarmProfile.checkpoint || "profile macros resolved"}` : this.swarmProfile.status === "disabled" ? "Swarm profile sync is disabled." : this.swarmProfile.status === "error" ? `Error · ${this.swarmProfile.error}` : "Swarm Studio macros were not detected for this character/persona.";
+      swarmNode.textContent = this.swarmProfile.status === "connected" ? `Connected · ${this.swarmProfile.checkpoint || "profile macros resolved"}` : this.swarmProfile.status === "disabled" ? "Swarm 프로필 동기화가 비활성화되어 있습니다." : this.swarmProfile.status === "error" ? `Error · ${this.swarmProfile.error}` : "이 캐릭터/페르소나에 대한 Swarm Studio 매크로가 감지되지 않았습니다.";
     }
     for (const row of this.screen.querySelectorAll("[data-pocket-swarm-macro]")) {
       const name = row.dataset.pocketSwarmMacro;
@@ -49110,7 +49110,7 @@ class PocketController {
     }
   }
   updatePreferences(next, options = {}) {
-    const dockSideFocused = document.activeElement?.getAttribute("aria-label") === "Desktop phone side";
+    const dockSideFocused = document.activeElement?.getAttribute("aria-label") === "데스크톱 휴대폰 위치";
     const normalized = normalizePreferences(next);
     this.settingsRevision++;
     const dockSideChanged = normalized.desktopDockSide !== this.preferences.desktopDockSide;
@@ -49129,8 +49129,8 @@ class PocketController {
           return;
         this.dockFocusObserver?.disconnect();
         this.dockFocusObserver = null;
-        if (!this.destroyed && this.expanded && (document.activeElement === document.body || document.activeElement?.getAttribute("aria-label") === "Desktop phone side")) {
-          this.screen.querySelector('select[aria-label="Desktop phone side"]')?.focus({ preventScroll: true });
+        if (!this.destroyed && this.expanded && (document.activeElement === document.body || document.activeElement?.getAttribute("aria-label") === "데스크톱 휴대폰 위치")) {
+          this.screen.querySelector('select[aria-label="데스크톱 휴대폰 위치"]')?.focus({ preventScroll: true });
         }
       };
       this.dockFocusObserver?.disconnect();
@@ -49370,10 +49370,10 @@ class PocketController {
       ui.folderId = undefined;
       ui.widgetPicker = false;
       this.render(false);
-      this.screen.querySelector('[aria-label="Open app drawer"]')?.focus({ preventScroll: true });
+      this.screen.querySelector('[aria-label="앱 서랍 열기"]')?.focus({ preventScroll: true });
       return true;
     }
-    const focus = ui.draft ? "Edit home screen" : "Open app drawer";
+    const focus = ui.draft ? "홈 화면 편집" : "앱 서랍 열기";
     ui.placingSlot = undefined;
     ui.drawer = false;
     ui.query = "";
@@ -49687,7 +49687,7 @@ class PocketController {
     const oldMessageComposerHeight = oldThread?.parentElement?.querySelector("[data-pocket-composer]")?.style.height;
     const oldThreadNearBottom = oldThread ? oldThread.scrollHeight - oldThread.clientHeight - oldThread.scrollTop < 72 : false;
     const focusedAppearance = this.screen.contains(document.activeElement) ? document.activeElement?.dataset.appearanceFocus : undefined;
-    const focusedDockSide = document.activeElement?.getAttribute("aria-label") === "Desktop phone side";
+    const focusedDockSide = document.activeElement?.getAttribute("aria-label") === "데스크톱 휴대폰 위치";
     const focusedTrackerContext = this.screen.contains(document.activeElement) ? document.activeElement?.dataset.trackerContextControl : undefined;
     const focusedContact = this.currentApp === "contacts" && this.screen.contains(document.activeElement) ? document.activeElement?.dataset.contactFocus : "";
     const focusedSocial = this.screen.contains(document.activeElement) ? document.activeElement?.dataset.socialFocus : "";
@@ -49745,7 +49745,7 @@ class PocketController {
       }
       replacementThread.scrollTop = oldThreadNearBottom ? replacementThread.scrollHeight : oldThreadScroll;
     }
-    if (!transition && this.currentApp === "discord" && focusedSocial === "Channels" && !view.contains(document.activeElement)) {
+    if (!transition && this.currentApp === "discord" && focusedSocial === "채널" && !view.contains(document.activeElement)) {
       const target = [...view.querySelectorAll("[data-social-focus]")].find((node) => node.dataset.socialFocus === focusedSocial && !node.closest("[hidden],details:not([open])"));
       target?.focus({ preventScroll: true });
       if (target instanceof HTMLTextAreaElement && socialSelection)
@@ -49800,7 +49800,7 @@ class PocketController {
         if (focusedReplyControl && !view.contains(document.activeElement))
           view.querySelector(".lp-compose > button")?.focus({ preventScroll: true });
         if (focusedDockSide)
-          this.screen.querySelector('select[aria-label="Desktop phone side"]')?.focus({ preventScroll: true });
+          this.screen.querySelector('select[aria-label="데스크톱 휴대폰 위치"]')?.focus({ preventScroll: true });
         if (focusedComposer && !view.contains(document.activeElement)) {
           const composer = this.screen.querySelector(`[data-pocket-composer="${CSS.escape(focusedComposer)}"]`);
           composer?.focus({ preventScroll: true });
@@ -50048,7 +50048,7 @@ class PocketController {
     const view = renderAppStore({
       layout: normalizeLauncherLayout(this.state.launcherLayouts?.[owner]),
       ui,
-      page: () => this.page("App Store", "Pocket apps"),
+      page: () => this.page("앱 스토어", "Pocket apps"),
       open: (app) => this.openApp(app),
       onCleanup: (cleanup) => this.viewCleanups.push(cleanup),
       install: (app, installed, focusKey) => {
@@ -50087,12 +50087,12 @@ class PocketController {
     }
     if (!state.setup.initialized && !state.setup.dismissed && owner === pocketPersonaActorId(state)) {
       const prompt = el("section", "lp-home-setup");
-      prompt.setAttribute("aria-label", "Set up Pocket");
-      prompt.append(el("strong", "", "Make this phone yours"), el("p", "", "Ready when you are. Connect a model and choose how Pocket joins your story."));
+      prompt.setAttribute("aria-label", "Pocket 설정");
+      prompt.append(el("strong", "", "나만의 휴대폰 설정하기"), el("p", "", "준비가 되면 시작하세요. 모델을 연결하고 Pocket이 스토리에 참여하는 방식을 선택하세요."));
       const actions = el("div", "lp-row");
       const run = button("설정 실행", "lp-button");
       run.addEventListener("click", () => this.showFirstChatSetup(true));
-      const skip = button("Skip", "lp-button lp-button-quiet");
+      const skip = button("건너뛰기", "lp-button lp-button-quiet");
       skip.addEventListener("click", () => {
         this.send("lumiphone:dismiss_setup");
         prompt.remove();
@@ -50167,7 +50167,7 @@ class PocketController {
       this.send("lumiphone:dating", { action: "cancel", scope: "photos" });
       this.datingRequest = "";
       this.datingUI.busy = false;
-      this.datingUI.status = "Cancelled";
+      this.datingUI.status = "취소되었습니다.";
       this.render(false);
       return;
     }
@@ -50325,7 +50325,7 @@ class PocketController {
     this.send("lumiphone:spotify_preview", { ...context, requestId: id, conversationId });
   }
   showSpotifyShare(conversationId) {
-    const context = this.activeContext(), modal = this.ctx.ui.showModal({ title: "Share a song", width: 500, maxHeight: 700 });
+    const context = this.activeContext(), modal = this.ctx.ui.showModal({ title: "노래 공유", width: 500, maxHeight: 700 });
     modal.root.classList.add("lp-media-viewer", "lp-attachment-dialog", "lp-share-dialog");
     this.applyShareAppearance(modal.root);
     modal.root.addEventListener("keydown", (event) => {
@@ -50627,7 +50627,7 @@ class PocketController {
   }
   showMessageGenerationInfo(message) {
     const info = message.generation?.info;
-    const modal = this.ctx.ui.showModal({ title: "Generation info", width: 460, maxHeight: 620 });
+    const modal = this.ctx.ui.showModal({ title: "생성 정보", width: 460, maxHeight: 620 });
     const content = el("div", "lp-settings-section");
     if (!info && message.origin) {
       const selectedSwipe = [...this.state?.hostSwipeSelections || []].reverse().find((entry) => entry.hostMessageId === message.origin.hostMessageId)?.swipeId;
@@ -50647,17 +50647,17 @@ class PocketController {
       content.appendChild(el("p", "lp-copy", `Request ${message.generation?.requestId || "unknown"} predates detailed diagnostics.`));
     } else {
       for (const [label, value] of [
-        ["Speaker", info.speaker],
+        ["스피커", info.speaker],
         ["Source", `${info.source} · ${info.sourceId}`],
         ["Source resolution", info.sourceResolution],
         ["Active character used", `${info.activeCharacterUsed ? "yes" : "no"} · ${info.activeCharacterId}`],
         ["Identity", `${info.identityChars} chars`],
-        ["Scene snapshot", info.sceneSnapshotStale ? "stale" : "current"],
+        ["장면 스냅샷", info.sceneSnapshotStale ? "stale" : "current"],
         ["Context mode", info.contextMode],
-        ["Recent RP", `${info.recentCount} messages · ${info.recentChars} chars`],
-        ["Story", `${info.storyCount} facts · ${info.storyChars} chars`],
-        ["Phone thread", `${info.threadCount} messages · ${info.threadChars} chars`],
-        ["Generation", `${info.generationMode} · ${info.connectionName} · ${info.model}`]
+        ["최근 RP", `${info.recentCount} messages · ${info.recentChars} chars`],
+        ["스토리", `${info.storyCount} facts · ${info.storyChars} chars`],
+        ["휴대폰 대화 스레드", `${info.threadCount} messages · ${info.threadChars} chars`],
+        ["생성", `${info.generationMode} · ${info.connectionName} · ${info.model}`]
       ]) {
         const row = el("div", "lp-row-between");
         row.append(el("strong", "", label), el("span", "lp-copy", value));
@@ -50692,7 +50692,7 @@ class PocketController {
     const conversation = this.state?.conversations.find((entry) => entry.id === conversationId);
     if (!conversation)
       return;
-    const modal = this.ctx.ui.showModal({ title: "Reference in roleplay", width: 480, maxHeight: 740 });
+    const modal = this.ctx.ui.showModal({ title: "롤플레이에서 참조", width: 480, maxHeight: 740 });
     modal.root.classList.add("lp-share-dialog", "lp-attachment-dialog", "lp-reference-dialog");
     const opener = this.screen.querySelector(".lp-conversation-menu > summary");
     modal.onDismiss?.(() => queueMicrotask(() => {
@@ -50766,7 +50766,7 @@ class PocketController {
       input.addEventListener("change", update);
       const copy = el("span", "lp-clipping-copy"), avatar = el("span", "lp-clipping-avatar", Array.from(message.senderName || "?")[0]);
       avatar.setAttribute("aria-hidden", "true");
-      copy.append(el("strong", "", message.senderName), el("span", "", message.text || "Photo attachment"));
+      copy.append(el("strong", "", message.senderName), el("span", "", message.text || "사진 첨부"));
       row.append(input, avatar, copy);
       choices.appendChild(row);
       messageInputs.push(input);
@@ -50790,7 +50790,7 @@ class PocketController {
     this.send("lumiphone:get_debug_prompt", { conversationId });
   }
   showOutgoingPromptResult(payload) {
-    const modal = this.ctx.ui.showModal({ title: "Outgoing prompt", width: 680, maxHeight: 760 });
+    const modal = this.ctx.ui.showModal({ title: "전송 프롬프트", width: 680, maxHeight: 760 });
     const content = el("div", "lp-settings-section");
     const debug = payload.debug && typeof payload.debug === "object" ? payload.debug : null;
     if (!debug) {
@@ -50802,7 +50802,7 @@ class PocketController {
       ["Task", String(debug.task || "unknown")],
       ["Request", String(debug.requestId || payload.promptRequestId || "unknown")],
       ["Captured", String(debug.capturedAt || "unknown")],
-      ["Message", String(payload.messageId || "unknown")]
+      ["메시지", String(payload.messageId || "unknown")]
     ]) {
       const row = el("div", "lp-row-between");
       row.append(el("strong", "", label), el("span", "lp-copy", value));
@@ -50870,7 +50870,7 @@ ${body}`;
     const generated = conversation.messages.filter((message) => message.generation).slice(-5);
     const reference = [...this.state?.references || []].reverse().find((entry) => entry.conversationId === conversationId);
     for (const [label, value] of [
-      ["Conversation", conversation.title],
+      ["대화", conversation.title],
       ["Kind", conversation.kind],
       ["메시지", String(conversation.messages.length)],
       ["Generated messages", String(conversation.messages.filter((message) => message.generation).length)],
@@ -51129,9 +51129,9 @@ ${body}`;
       this.render(false);
   }
   renderGallery() {
-    const { page, content } = this.page("갤러리", `${this.gallery.total} assets`, { label: "Refresh", callback: () => this.requestGallery(this.galleryScope, this.gallery.offset || 0) });
+    const { page, content } = this.page("갤러리", `${this.gallery.total} assets`, { label: "새로고침", callback: () => this.requestGallery(this.galleryScope, this.gallery.offset || 0) });
     const chips = el("div", "lp-chipbar");
-    for (const [scope, label] of [["chat", "This chat"], ["character", "Character"], ["phone", "Pocket"], ["all", "All"]]) {
+    for (const [scope, label] of [["chat", "현재 채팅"], ["character", "Character"], ["phone", "Pocket"], ["all", "전체"]]) {
       const chip = button(label, "lp-chip");
       chip.setAttribute("aria-pressed", String(this.galleryScope === scope));
       chip.addEventListener("click", () => this.requestGallery(scope));
@@ -51139,24 +51139,24 @@ ${body}`;
     }
     content.appendChild(chips);
     if (!this.caps?.images) {
-      content.appendChild(this.empty("gallery", "Gallery access is off", "Grant Images permission from Settings to browse Lumiverse assets."));
+      content.appendChild(this.empty("gallery", "갤러리 접근이 꺼져 있습니다", "Lumiverse 에셋을 보려면 설정에서 이미지 권한을 허용하세요."));
       return page;
     }
     const grid = el("div", "lp-gallery-grid");
     for (const item of this.gallery.data) {
       const tile = el("button", "lp-gallery-item");
       tile.type = "button";
-      tile.setAttribute("aria-label", `Open photo: ${item.filename || "Gallery image"}`);
+      tile.setAttribute("aria-label", `Open photo: ${item.filename || "갤러리 이미지"}`);
       tile.dataset.selected = String(item.id === this.selectedGalleryImageId);
       if (item.id === this.selectedGalleryImageId)
         tile.setAttribute("aria-current", "true");
       const image = el("img");
       image.loading = "lazy";
       image.src = item.thumbnailUrl || item.url;
-      image.alt = item.filename || "Gallery image";
+      image.alt = item.filename || "갤러리 이미지";
       image.addEventListener("error", () => {
         tile.dataset.missing = "true";
-        image.replaceWith(el("span", "lp-gallery-missing", "Image unavailable"));
+        image.replaceWith(el("span", "lp-gallery-missing", "이미지를 불러올 수 없음"));
       }, { once: true });
       tile.append(image, el("span", "lp-gallery-meta", item.filename || formatDate(item.createdAt * 1000)));
       tile.addEventListener("click", () => this.inspectImage(item));
@@ -51165,7 +51165,7 @@ ${body}`;
     content.appendChild(grid);
     const offset = this.gallery.offset || 0, limit = this.gallery.limit || GALLERY_PAGE_SIZE;
     const pagination = el("nav", "lp-gallery-pagination lp-actions");
-    pagination.setAttribute("aria-label", "Gallery pages");
+    pagination.setAttribute("aria-label", "갤러리 페이지");
     const previous = button("이전", "lp-button lp-button-quiet"), next = button("다음", "lp-button lp-button-quiet");
     previous.disabled = this.galleryLoading || offset === 0;
     next.disabled = this.galleryLoading || offset + limit >= this.gallery.total;
@@ -51176,20 +51176,20 @@ ${body}`;
     pagination.append(previous, range, next);
     content.insertBefore(pagination, grid);
     if (!this.gallery.data.length && !this.galleryLoading)
-      content.appendChild(this.empty("gallery", "Nothing here yet", "Take a photo with Camera or switch the gallery filter."));
+      content.appendChild(this.empty("gallery", "아직 항목이 없습니다", "카메라로 사진을 찍거나 갤러리 필터를 변경해 보세요."));
     return page;
   }
   inspectImage(item) {
-    const modal = this.ctx.ui.showModal({ title: item.filename || "Pocket photo", width: 760, maxHeight: 820 });
+    const modal = this.ctx.ui.showModal({ title: item.filename || "Pocket 사진", width: 760, maxHeight: 820 });
     modal.root.classList.add("lp-media-viewer");
     const image = el("img");
     image.src = item.fullUrl || item.url;
-    image.alt = item.filename || "Pocket photo";
+    image.alt = item.filename || "Pocket 사진";
     image.style.cssText = "display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#080808";
     const actions = el("div", "lp-gallery-actions"), feedback = el("p", "lp-wallpaper-result");
     feedback.setAttribute("role", "status");
     if (this.pendingDatingPhoto && this.state && this.currentDeviceOwnerActorId() === this.state.pocketPersonaActorId) {
-      const use = button("Use as Lumistry photo", "lp-button");
+      const use = button("Lumistry 사진으로 사용", "lp-button");
       use.onclick = () => {
         this.datingAction("photo_add", { profileId: this.pendingDatingPhoto, imageId: item.id, imageUrl: item.fullUrl || item.url, index: this.datingUI.photoIndex[this.pendingDatingPhoto] || 0 });
         this.pendingDatingPhoto = "";
@@ -51217,7 +51217,7 @@ ${body}`;
       actions.append(use);
     }
     if (this.personaPhotoDraft) {
-      const pending = this.personaPhotoDraft, use = button("Use in Lumistry message", "lp-button");
+      const pending = this.personaPhotoDraft, use = button("Lumistry 메시지에 사용", "lp-button");
       use.onclick = () => {
         this.personaPhotoDraft = null;
         modal.dismiss();
@@ -51320,8 +51320,8 @@ ${body}`;
         sheet?.dismiss();
         modal.dismiss();
       } });
-      choices.append(disclosure("Contact photo", fieldBlock("Contact", contact), save));
-      sheet = showPocketSheet(useAs, "Use photo as", choices);
+      choices.append(disclosure("연락처 사진", fieldBlock("연락처", contact), save));
+      sheet = showPocketSheet(useAs, "사진 용도 선택", choices);
     };
     actions.append(useAs, attach, open);
     if (item.canDelete) {
@@ -51331,7 +51331,7 @@ ${body}`;
         confirmation.append(el("p", "lp-copy", "Permanently delete this Pocket photo? Chats, avatars and wallpapers using it may lose their image."));
         const keep = button("사진 유지", "lp-button"), confirm = button("영구 삭제", "lp-button lp-button-danger"), result = el("p", "lp-wallpaper-result");
         result.setAttribute("role", "status");
-        const sheet = showPocketSheet(remove, "Delete photo?", confirmation);
+        const sheet = showPocketSheet(remove, "사진을 삭제할까요?", confirmation);
         keep.onclick = () => sheet?.dismiss();
         confirm.onclick = () => this.runGalleryAction(confirm, "Deleting…", "lumiphone:gallery_delete", { imageId: item.id, scope: this.galleryScope, offset: this.gallery.offset || 0, confirmed: true }, { feedback: result, complete: () => {
           sheet?.dismiss();
@@ -51388,7 +51388,7 @@ ${body}`;
           reader.addEventListener("error", () => reject(reader.error || new Error("Could not read the image.")), { once: true });
           reader.readAsDataURL(new Blob([file.bytes.slice().buffer], { type: file.mimeType }));
         });
-        const pending = button("Upload wallpaper");
+        const pending = button("배경화면 업로드");
         this.showFeedback("Saving " + wallpaperDestinationLabel(selection) + "…");
         this.runGalleryAction(pending, "저장 중…", "lumiphone:upload_wallpaper_asset", { ...selection, dataUrl, filename: file.name }, { complete: refreshOrigin });
       } catch (error) {
@@ -51396,7 +51396,7 @@ ${body}`;
       }
       return;
     }
-    const modal = this.ctx.ui.showModal({ title: "Use image URL", width: 460, maxHeight: 320 });
+    const modal = this.ctx.ui.showModal({ title: "이미지 URL 사용", width: 460, maxHeight: 320 });
     modal.root.classList.add("lp-media-viewer");
     const content = el("div", "lp-settings-section");
     content.appendChild(el("p", "lp-copy", "Use a durable HTTPS image URL. Pocket stores the URL, never a downloaded base64 copy."));
@@ -51417,7 +51417,7 @@ ${body}`;
         refreshOrigin();
       } });
     });
-    content.append(fieldBlock("HTTPS image URL", input), apply, result);
+    content.append(fieldBlock("HTTPS 이미지 URL", input), apply, result);
     modal.root.appendChild(content);
     input.focus();
   }
@@ -51430,7 +51430,7 @@ ${body}`;
     const back = button("‹ Back", "lp-nav-action");
     back.addEventListener("click", () => this.back());
     const studioConnected = this.swarmProfile?.source === "swarm_studio" && this.swarmProfile.status === "connected";
-    const profileLabel = studioConnected ? "Swarm Studio profile" : "Lumiverse image settings";
+    const profileLabel = studioConnected ? "Swarm Studio profile" : "Lumiverse 이미지 설정";
     const title = el("div", "lp-nav-title", this.cameraContactId ? "빠른 생성" : "카메라");
     title.appendChild(el("span", "lp-nav-subtitle", subject ? `${subject.name} · Contact photo` : profileLabel));
     const gallery = button("갤러리", "lp-nav-action");
@@ -51443,14 +51443,14 @@ ${body}`;
     if (this.cameraPreview) {
       const image = el("img");
       image.src = this.cameraPreview;
-      image.alt = "Camera preview";
+      image.alt = "카메라 미리보기";
       viewfinder.appendChild(image);
     } else {
       const placeholder = el("div", "lp-camera-subject");
       const focus = el("div", "lp-focus-frame");
       focus.append(el("div", "lp-npc-camera-mark", "+"));
       const copy = el("div", "lp-npc-camera-copy");
-      copy.append(el("strong", "", subject ? `Frame ${subject.name}` : "Frame a moment"), el("p", "", "Describe the photo, then tap the shutter."));
+      copy.append(el("strong", "", subject ? `Frame ${subject.name}` : "순간을 담아보세요"), el("p", "", "사진을 설명한 뒤 셔터를 누르세요."));
       placeholder.append(focus, copy);
       viewfinder.appendChild(placeholder);
     }
@@ -51462,7 +51462,7 @@ ${body}`;
     prompt.addEventListener("input", () => {
       this.cameraDraft.scene = prompt.value;
     });
-    const floating = fieldBlock("Photo description", prompt);
+    const floating = fieldBlock("사진 설명", prompt);
     floating.classList.add("lp-camera-floating-brief");
     floating.hidden = this.cameraReady && !this.cameraBusy;
     viewfinder.append(floating);
@@ -51475,9 +51475,9 @@ ${body}`;
     enhance.addEventListener("change", () => {
       this.cameraDraft.enhance = enhance.checked;
     });
-    enhanceLabel.append(enhance, el("span", "lp-copy", "Enhance scene description"));
+    enhanceLabel.append(enhance, el("span", "lp-copy", "장면 설명 향상"));
     const source = el("div", "lp-camera-profile-status");
-    source.append(el("strong", "", this.swarmProfile?.source === "swarm_studio" ? `Swarm Studio · ${this.swarmProfile.status}` : "Lumiverse image settings"));
+    source.append(el("strong", "", this.swarmProfile?.source === "swarm_studio" ? `Swarm Studio · ${this.swarmProfile.status}` : "Lumiverse 이미지 설정"));
     source.append(el("small", "", subject ? `Portrait subject: ${subject.name}. ${studioConnected ? `Studio's generation recipe is used, but the active RP character identity is excluded; portrait identity stays ${subject.name}.` : "Uses the portrait description below."}` : studioConnected ? "Uses the active Swarm Studio generation profile." : "Uses your active image profile."));
     optionRow.append(enhanceLabel, source);
     const makeChoice = (label, values, value, update) => {
@@ -51491,19 +51491,19 @@ ${body}`;
       select.addEventListener("change", () => update(select.value));
       return fieldBlock(label, select);
     };
-    const purpose = makeChoice("Subject", this.cameraContactId ? [[this.cameraOptions.purpose, subject?.name || "Contact"]] : [["scene", studioConnected ? "Scene · active character" : "Scene · character and persona"], ["character", this.state.characterName], ["persona", this.state.pocketPersona.displayName || "Persona"]], this.cameraOptions.purpose, (value) => {
+    const purpose = makeChoice("피사체", this.cameraContactId ? [[this.cameraOptions.purpose, subject?.name || "연락처"]] : [["scene", studioConnected ? "Scene · active character" : "Scene · character and persona"], ["character", this.state.characterName], ["persona", this.state.pocketPersona.displayName || "페르소나"]], this.cameraOptions.purpose, (value) => {
       this.cameraOptions.purpose = value;
     });
-    const aspect = makeChoice("Framing", [["", "Profile default"], ["1:1", "Square · avatar"], ["3:4", "Portrait"], ["4:3", "Landscape"], ["9:16", "Tall"], ["16:9", "Wide"]], this.cameraOptions.aspect, (value) => {
+    const aspect = makeChoice("구도", [["", "프로필 기본값"], ["1:1", "Square · avatar"], ["3:4", "세로"], ["4:3", "가로"], ["9:16", "길게 (세로)"], ["16:9", "넓게 (가로)"]], this.cameraOptions.aspect, (value) => {
       this.cameraOptions.aspect = value;
     });
-    const connection = makeChoice("Image connection", [["", "Profile default"], ...this.imageConnections.map((entry) => [entry.id, entry.name])], this.cameraOptions.connectionId, (value) => {
+    const connection = makeChoice("이미지 연결", [["", "프로필 기본값"], ...this.imageConnections.map((entry) => [entry.id, entry.name])], this.cameraOptions.connectionId, (value) => {
       this.cameraOptions.connectionId = value;
     });
     const model = el("div", "lp-model-combobox");
     const mountModel = () => {
       modelHandle?.destroy();
-      modelHandle = this.ctx.components.mountModelCombobox(model, { value: this.cameraOptions.model, connection: { kind: "image", id: this.cameraOptions.connectionId || (!studioConnected ? this.preferences.manualVisualProfile.connectionId : "") || undefined }, placeholder: studioConnected ? "Use Studio checkpoint" : "Use native checkpoint", onChange: (value) => {
+      modelHandle = this.ctx.components.mountModelCombobox(model, { value: this.cameraOptions.model, connection: { kind: "image", id: this.cameraOptions.connectionId || (!studioConnected ? this.preferences.manualVisualProfile.connectionId : "") || undefined }, placeholder: studioConnected ? "Studio 체크포인트 사용" : "기본 체크포인트 사용", onChange: (value) => {
         this.cameraOptions.model = value;
       } });
     };
@@ -51513,7 +51513,7 @@ ${body}`;
       this.cameraOptions.model = "";
       mountModel();
     });
-    const nativeSettings = button(studioConnected ? "Lumiverse image settings (native mode)" : "Lumiverse image settings", "lp-button lp-button-quiet");
+    const nativeSettings = button(studioConnected ? "Lumiverse image settings (native mode)" : "Lumiverse 이미지 설정", "lp-button lp-button-quiet");
     nativeSettings.addEventListener("click", () => {
       nativeSettings.closest("dialog")?.close();
       this.close();
@@ -51529,7 +51529,7 @@ ${body}`;
     const album = button("갤러리", "lp-nav-action");
     album.addEventListener("click", () => this.openApp("gallery"));
     album.classList.add("lp-camera-album");
-    album.setAttribute("aria-label", "Open photo gallery");
+    album.setAttribute("aria-label", "사진 갤러리 열기");
     if (this.cameraPreview) {
       const thumb = el("img");
       thumb.src = this.cameraPreview;
@@ -51537,7 +51537,7 @@ ${body}`;
       album.replaceChildren(thumb);
     } else
       album.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 5"/></svg>';
-    shutterAction.append(el("span", "lp-camera-shutter-label", this.cameraBusy ? "Tap to stop" : this.cameraReady ? "Retake" : "Capture"));
+    shutterAction.append(el("span", "lp-camera-shutter-label", this.cameraBusy ? "눌러서 중지" : this.cameraReady ? "다시 찍기" : "촬영"));
     shutterRow.append(album, shutter, shutterAction);
     const progress = el("div", "lp-camera-progress", this.cameraProgress || (!this.caps?.imageGen ? "Grant Image Generation permission in Settings" : ""));
     progress.setAttribute("role", "status");
@@ -51545,18 +51545,18 @@ ${body}`;
     const optionsDrawer = button("카메라 옵션", "lp-camera-options-chip");
     const optionFields = el("div", "lp-camera-sheet-fields");
     const modelRow = el("div", "lp-field");
-    modelRow.append(el("div", "lp-label", "Checkpoint override"), model);
+    modelRow.append(el("div", "lp-label", "체크포인트 재정의"), model);
     const profileDetail = el("p", "lp-copy lp-camera-profile-detail", studioConnected ? this.swarmProfile?.checkpoint ? `Studio checkpoint: ${this.swarmProfile.checkpoint}` : "Studio chooses the checkpoint when the request is resolved." : this.swarmProfile?.checkpoint ? `Profile checkpoint: ${this.swarmProfile.checkpoint}` : "The active Lumiverse workflow chooses the checkpoint.");
     const advanced = disclosure("Advanced image settings", connection, modelRow, profileDetail, pipelineCopy, nativeSettings);
     advanced.classList.add("lp-camera-advanced");
     optionFields.append(purpose, aspect, optionRow, advanced);
     optionsDrawer.addEventListener("click", () => {
-      showPocketSheet(optionsDrawer, "Camera options", optionFields);
+      showPocketSheet(optionsDrawer, "카메라 옵션", optionFields);
       mountModel();
     });
     footer.append(el("p", "lp-camera-caption", this.cameraContactId ? "PORTRAIT" : "PHOTO"), shutterRow, progress, optionsDrawer);
     if (this.cameraContactId && this.cameraReady && !this.cameraBusy) {
-      const use = button("Use photo", "lp-button lp-camera-accept");
+      const use = button("사진 사용", "lp-button lp-camera-accept");
       use.disabled = !subject || this.cameraContactId === "__draft__" && this.npcDraft !== this.cameraNpcDraft;
       use.addEventListener("click", async () => {
         const contactId = this.cameraContactId;
@@ -51577,7 +51577,7 @@ ${body}`;
             this.runGalleryAction(use, "Applying…", "lumiphone:set_contact_photo", { contactId: this.cameraContactId, imageId: this.cameraImageId || undefined, imageUrl: this.cameraPreview, croppedDataUrl, focus: { x: 50, y: 50 } });
         } catch (error) {
           use.disabled = false;
-          use.textContent = "Use photo";
+          use.textContent = "사진 사용";
           this.showFeedback(error instanceof Error ? error.message : "Could not frame this photo.");
         }
       });
@@ -51588,7 +51588,7 @@ ${body}`;
       preview.style.objectPosition = `${this.cameraFocus.x}% ${this.cameraFocus.y}%`;
       crop.append(preview);
       const framing = el("div", "lp-avatar-framing-controls");
-      for (const [axis, label] of [["x", "Horizontal focus"], ["y", "Vertical focus"]]) {
+      for (const [axis, label] of [["x", "가로 초점"], ["y", "세로 초점"]]) {
         const slider = el("input");
         slider.type = "range";
         slider.min = "0";
@@ -51603,7 +51603,7 @@ ${body}`;
       const frame = button("아바타 구도 설정", "lp-camera-options-chip");
       const frameFields = el("div", "lp-camera-sheet-fields");
       frameFields.append(crop, framing);
-      frame.addEventListener("click", () => showPocketSheet(frame, "Avatar framing", frameFields));
+      frame.addEventListener("click", () => showPocketSheet(frame, "프로필 사진 구도", frameFields));
       const review = el("div", "lp-camera-review-actions");
       review.append(el("span", "lp-copy", "Ready for " + (subject?.name || "this contact")), frame, use);
       footer.append(review);
@@ -51643,7 +51643,7 @@ ${body}`;
       footer.prepend(variants);
     }
     controls.append(mode, viewfinder, footer);
-    shutter.setAttribute("aria-label", this.cameraBusy ? "Stop generating photo" : this.cameraReady ? "Retake photo" : "Take photo");
+    shutter.setAttribute("aria-label", this.cameraBusy ? "사진 생성 중지" : this.cameraReady ? "사진 다시 찍기" : "사진 찍기");
     controls.addEventListener("submit", (event) => {
       event.preventDefault();
       const scene = inputValue(prompt);
@@ -51652,7 +51652,7 @@ ${body}`;
         this.cameraRequestId = "";
         this.cameraBusy = false;
         this.cameraReady = false;
-        this.cameraProgress = "Cancelled";
+        this.cameraProgress = "취소되었습니다.";
         this.render();
         return;
       }
@@ -51681,7 +51681,7 @@ ${body}`;
     const selected = state.notes.find((item) => item.id === this.selectedNoteId);
     if (this.selectedNoteId === "__new__" || selected)
       return this.renderNoteEditor(selected || null);
-    const { page, content } = this.page("Notes", `${state.notes.length} journal entries`, { label: "New", callback: () => this.openPocket({ app: "notes", noteId: "__new__" }) });
+    const { page, content } = this.page("메모", `${state.notes.length} journal entries`, { label: "새로 만들기", callback: () => this.openPocket({ app: "notes", noteId: "__new__" }) });
     const sorted = [...state.notes].sort((a, b) => Number(b.pinned) - Number(a.pinned) || Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
     for (const note of sorted) {
       const card = button("", "lp-card lp-note-card");
@@ -51689,18 +51689,18 @@ ${body}`;
       card.dataset.pinned = String(note.pinned);
       const head = el("div", "lp-row-between");
       head.append(el("h3", "lp-title", note.title), el("span", "lp-copy", formatDate(note.updatedAt)));
-      const preview = el("p", "lp-copy lp-note-preview", note.body || "Empty note");
+      const preview = el("p", "lp-copy lp-note-preview", note.body || "빈 메모");
       card.append(head, preview);
       card.appendChild(el("span", "lp-eyebrow", [note.pinned ? "◆ Pinned" : "", note.author, note.mood].filter(Boolean).join(" · ")));
       card.addEventListener("click", () => this.openPocket({ app: "notes", noteId: note.id }));
       content.appendChild(card);
     }
     if (!state.notes.length)
-      content.appendChild(this.empty("notes", "The journal is blank", "You or the character can write the first entry."));
+      content.appendChild(this.empty("notes", "일지장이 비어 있습니다", "사용자 또는 캐릭터가 첫 번째 기록을 작성할 수 있습니다."));
     return page;
   }
   renderNoteEditor(note) {
-    const { page, content } = this.page(note ? "Edit Note" : "New Note", note?.mood || "Character journal", { label: "저장", callback: () => save() });
+    const { page, content } = this.page(note ? "메모 편집" : "새 메모", note?.mood || "캐릭터 일지", { label: "저장", callback: () => save() });
     const title = el("input", "lp-input");
     title.placeholder = "제목";
     title.value = note?.title || "";
@@ -51711,13 +51711,13 @@ ${body}`;
     content.classList.add("lp-note-editor");
     title.classList.add("lp-note-title");
     body.classList.add("lp-note-body");
-    title.setAttribute("aria-label", "Title");
-    mood.setAttribute("aria-label", "Mood or tag");
-    body.setAttribute("aria-label", "Journal entry");
+    title.setAttribute("aria-label", "제목");
+    mood.setAttribute("aria-label", "기분 또는 태그");
+    body.setAttribute("aria-label", "일지 내용");
     body.placeholder = "기억, 생각, 또는 일기를 적어보세요…";
     body.value = note?.body || "";
     const pinRow = el("label", "lp-row-between lp-card");
-    pinRow.append(el("span", "lp-title", "Pin for model memory"));
+    pinRow.append(el("span", "lp-title", "모델 메모리에 고정"));
     const pinned = el("input");
     pinned.type = "checkbox";
     pinned.checked = note?.pinned || false;
@@ -51770,9 +51770,9 @@ ${body}`;
     hero.append(top, weatherGlyph(weather.condition), temp, bottom);
     hero.dataset.condition = weatherConditionKind(weather.condition);
     const fields = el("div", "lp-fields");
-    const location = this.field("Location", weather.location);
-    const condition = this.field("Condition", weather.condition);
-    const temperature = this.field("Temperature", String(weather.temperature), "number");
+    const location = this.field("위치", weather.location);
+    const condition = this.field("날씨 상태", weather.condition);
+    const temperature = this.field("기온", String(weather.temperature), "number");
     const unit = el("select", "lp-select");
     for (const value of ["C", "F"]) {
       const option = el("option", "", `°${value}`);
@@ -51780,18 +51780,18 @@ ${body}`;
       option.selected = weather.unit === value;
       unit.appendChild(option);
     }
-    const unitLabel = el("label", "lp-label", "Unit");
+    const unitLabel = el("label", "lp-label", "단위");
     unitLabel.appendChild(unit);
-    const high = this.field("High", String(weather.high), "number");
-    const low = this.field("Low", String(weather.low), "number");
+    const high = this.field("최고", String(weather.high), "number");
+    const low = this.field("최저", String(weather.low), "number");
     fields.append(location.label, condition.label, temperature.label, unitLabel, high.label, low.label);
     const details = el("textarea", "lp-textarea");
     details.placeholder = "분위기 및 롤플레이 날씨 정보…";
     details.value = weather.details;
     if (editing)
-      content.append(hero, fields, fieldBlock("Atmosphere", details));
+      content.append(hero, fields, fieldBlock("분위기", details));
     else
-      content.append(hero, el("p", "lp-weather-note", weather.details || "Enjoy the day."), weatherOutlook(weather, this.state.roleplayNow, this.state.roleplayTimezoneOffsetMinutes), this.appReviewControl("weather-week", weather.outlook ? "Refresh story outlook" : "Build story outlook", "lumiphone:weather_week"));
+      content.append(hero, el("p", "lp-weather-note", weather.details || "좋은 하루 보내세요."), weatherOutlook(weather, this.state.roleplayNow, this.state.roleplayTimezoneOffsetMinutes), this.appReviewControl("weather-week", weather.outlook ? "스토리 일기예보 새로고침" : "스토리 일기예보 생성", "lumiphone:weather_week"));
     const save = () => {
       this.send("lumiphone:action", { action: "weather", payload: {
         location: inputValue(location.input),
@@ -51823,7 +51823,7 @@ ${body}`;
       if (!Number.isNaN(parsed.getTime()))
         this.send("lumiphone:save_roleplay_time", { roleplayNow: parsed.toISOString(), timezoneOffsetMinutes: new Date().getTimezoneOffset() });
     });
-    const clockSource = state.roleplayClockSource === "manual" ? "Manual" : state.roleplayClockSource === "narrative" ? "Narrative" : "Legacy / fallback";
+    const clockSource = state.roleplayClockSource === "manual" ? "수동" : state.roleplayClockSource === "narrative" ? "Narrative" : "Legacy / fallback";
     const clockPrecision = state.roleplayClockPrecision && state.roleplayClockPrecision !== "unknown" ? ` · ${state.roleplayClockPrecision}` : "";
     const clockLabel = state.roleplayClockLabel ? ` · ${state.roleplayClockLabel}` : "";
     nowCard.append(el("div", "lp-eyebrow", isFreeformChat(state.chatId) ? "Session clock" : "Roleplay clock"), nowField, el("p", "lp-copy", `${clockSource}${clockPrecision}${clockLabel}`), setNow);
@@ -51832,7 +51832,7 @@ ${body}`;
     overview.append(el("strong", "", String(state.events.filter((event) => !event.completed).length)), el("span", "lp-copy", "open beats"), el("strong", "", String(state.events.filter((event) => event.completed).length)), el("span", "lp-copy", "resolved"));
     content.append(overview);
     if (!isFreeformChat(state.chatId))
-      content.append(this.appReviewControl("timeline-review", "Review recent story", "lumiphone:timeline_review"));
+      content.append(this.appReviewControl("timeline-review", "최근 스토리 검토", "lumiphone:timeline_review"));
     const timeline = el("div", "lp-timeline");
     const events = [...state.events].sort((a, b) => Number(a.completed) - Number(b.completed) || (a.completed ? Date.parse(b.start) - Date.parse(a.start) : Date.parse(a.start) - Date.parse(b.start)));
     let section = "";
@@ -51859,35 +51859,35 @@ ${body}`;
     }
     content.appendChild(timeline);
     if (!events.length)
-      content.appendChild(this.empty("calendar", "No timeline events", "Schedule story beats, dates, appointments, or alternate-timeline milestones."));
+      content.appendChild(this.empty("calendar", "타임라인 일정이 없습니다", "스토리 전개, 약속, 일정 또는 평행 타임라인의 주요 사건을 기록하세요."));
     return page;
   }
   renderEventEditor(event) {
-    const { page, content } = this.page(event ? "Edit Event" : "New Event", isFreeformChat(this.state?.chatId) ? "Session timeline" : "Roleplay timeline", { label: "저장", callback: () => save() });
+    const { page, content } = this.page(event ? "일정 편집" : "새 일정", isFreeformChat(this.state?.chatId) ? "세션 타임라인" : "롤플레이 타임라인", { label: "저장", callback: () => save() });
     page.dataset.pocketEventEditor = "true";
     const schedulerSeed = !event || this.pendingEventSuggestion?.suggestion.updateEventId === event.id ? this.pendingEventSuggestion : null;
     const suggestion = schedulerSeed?.suggestion || null;
-    const title = this.field("Title", suggestion?.title || event?.title || "");
-    const lane = this.field("Timeline lane", event?.lane || (suggestion ? "Plans" : "Main timeline"));
-    const whenKindLabel = el("label", "lp-label", "Time precision");
+    const title = this.field("제목", suggestion?.title || event?.title || "");
+    const lane = this.field("타임라인 구분", event?.lane || (suggestion ? "계획" : "메인 타임라인"));
+    const whenKindLabel = el("label", "lp-label", "시간 정밀도");
     const whenKind = el("select", "lp-select");
-    for (const [value, label] of [["exact", "Exact date/time"], ["approximate", "Approximate"], ["relative", "Relative to story"], ["unscheduled", "Unscheduled"]]) {
+    for (const [value, label] of [["exact", "정확한 날짜/시간"], ["approximate", "대략적"], ["relative", "스토리 기준 상대 시간"], ["unscheduled", "미정"]]) {
       const option = el("option", "", label);
       option.value = value;
       option.selected = (suggestion?.whenKind || event?.whenKind || "exact") === value;
       whenKind.appendChild(option);
     }
     whenKindLabel.appendChild(whenKind);
-    const whenText = this.field("Timeline label", suggestion?.whenText || event?.whenText || (event ? formatDate(event.start, true) : ""));
-    const start = this.field("Start", suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.start) : dateTimeLocal(this.state.roleplayNow), "datetime-local");
-    const end = this.field("End", suggestion?.end ? dateTimeLocal(suggestion.end) : suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.end) : dateTimeLocal(this.state.roleplayNow), "datetime-local");
+    const whenText = this.field("타임라인 라벨", suggestion?.whenText || event?.whenText || (event ? formatDate(event.start, true) : ""));
+    const start = this.field("시작", suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.start) : dateTimeLocal(this.state.roleplayNow), "datetime-local");
+    const end = this.field("종료", suggestion?.end ? dateTimeLocal(suggestion.end) : suggestion?.start ? dateTimeLocal(suggestion.start) : event ? dateTimeLocal(event.end) : dateTimeLocal(this.state.roleplayNow), "datetime-local");
     const exactTiming = el("div", "lp-settings-section");
     exactTiming.style.minWidth = "0";
     exactTiming.style.width = "100%";
     exactTiming.append(start.label, end.label);
     const syncTimingPrecision = () => {
       exactTiming.style.display = whenKind.value === "exact" ? "grid" : "none";
-      whenText.input.placeholder = whenKind.value === "approximate" ? "Morning, late afternoon, around noon…" : whenKind.value === "relative" ? "After the press conference, before patrol…" : whenKind.value === "unscheduled" ? "No scheduled time" : "Timeline label";
+      whenText.input.placeholder = whenKind.value === "approximate" ? "Morning, late afternoon, around noon…" : whenKind.value === "relative" ? "After the press conference, before patrol…" : whenKind.value === "unscheduled" ? "예정된 시간 없음" : "타임라인 라벨";
     };
     whenKind.addEventListener("change", syncTimingPrecision);
     syncTimingPrecision();
@@ -51898,7 +51898,7 @@ ${body}`;
     const manualNames = manualConversation ? [this.state.pocketPersona.displayName, ...conversationActorIds(manualConversation).map((id) => resolvePocketActor(this.state, id)?.name || "")].filter(Boolean) : [];
     const selectedParticipantNames = new Set(suggestion?.participantNames || event?.participantNames || manualNames);
     const participants = el("section", "lp-card lp-settings-section");
-    participants.appendChild(el("div", "lp-eyebrow", "Participants"));
+    participants.appendChild(el("div", "lp-eyebrow", "참여자"));
     const picker = el("div", "lp-contact-checklist lp-participant-picker");
     const candidateNames = [
       this.state.pocketPersona.displayName,
@@ -51928,7 +51928,7 @@ ${body}`;
     completed.type = "checkbox";
     completed.checked = event?.completed || false;
     const completeRow = el("label", "lp-card lp-row-between");
-    completeRow.append(el("span", "lp-title", "Completed"), completed);
+    completeRow.append(el("span", "lp-title", "완료됨"), completed);
     content.append(title.label, lane.label, whenKindLabel, whenText.label, exactTiming, description, participants, completeRow);
     if (event?.source) {
       const source = button("출처 대화 열기", "lp-button lp-button-quiet");
@@ -52018,7 +52018,7 @@ ${body}`;
       return;
     const preferences = structuredClone(this.settingsDraft || this.preferences), override = personaId ? preferences.personaAppearance[personaId] : undefined;
     const initial = personaId ? { ...preferences, iconPack: override?.iconPack ?? preferences.iconPack, iconBackground: override?.iconBackground ?? preferences.iconBackground, iconForeground: override?.iconForeground ?? preferences.iconForeground } : preferences;
-    const modal = this.ctx.ui.showModal({ title: "Icon packs", width: 540, maxHeight: 650 });
+    const modal = this.ctx.ui.showModal({ title: "아이콘 팩", width: 540, maxHeight: 650 });
     modal.root.classList.add("lp-media-viewer", "pocket-freeform-confirm");
     if (personaId)
       modal.root.append(el("p", "lp-copy", `Icon styling for ${this.activePersona.name}. Device defaults stay unchanged.`));
@@ -52060,7 +52060,7 @@ ${body}`;
   showTimeskip(conversationId) {
     const context = this.activeContext();
     this.screen.querySelector(".lp-conversation-menu > summary")?.focus({ preventScroll: true });
-    const modal = this.ctx.ui.showModal({ title: "Timeskip", width: 380, maxHeight: 430 });
+    const modal = this.ctx.ui.showModal({ title: "시간 건너뛰기", width: 380, maxHeight: 430 });
     modal.root.classList.add("lp-media-viewer", "pocket-freeform-confirm");
     const form = el("form", "lp-settings-section");
     form.append(el("p", "lp-copy", "How much time has passed? This advances the Pocket clock shared by this session’s chats and adds a separator here."));
@@ -52079,7 +52079,7 @@ ${body}`;
     status.setAttribute("role", "status");
     const apply = button("시간 건너뛰기 적용", "lp-button");
     apply.type = "submit";
-    form.append(fieldBlock("Elapsed time", amount), fieldBlock("Time unit", unit), status, apply);
+    form.append(fieldBlock("경과 시간", amount), fieldBlock("Time unit", unit), status, apply);
     form.onsubmit = (event) => {
       event.preventDefault();
       if (this.activeContext().chatId !== context.chatId || this.activeContext().characterId !== context.characterId) {
@@ -52105,31 +52105,31 @@ ${body}`;
       this.attachmentMenuDispose = null;
       return;
     }
-    const anchor = this.screen.querySelector('[aria-label="Attach to message"]');
+    const anchor = this.screen.querySelector('[aria-label="메시지에 첨부"]');
     if (!anchor)
       return;
     const installed = (app) => pocketAppInstalled(normalizeLauncherLayout(this.state?.launcherLayouts?.[this.currentDeviceOwnerActorId()]), app);
     const items = [{ label: "Photo", icon: "image", run: () => this.showChatAttachment(conversationId) }];
     if (installed("stickers"))
-      items.push({ label: "Stickers", icon: "stickers", run: () => {
+      items.push({ label: "스티커", icon: "stickers", run: () => {
         this.stickerTrayConversationId = this.stickerTrayConversationId === conversationId ? "" : conversationId;
         this.render(false);
         queueMicrotask(() => this.screen.querySelector(".st-chat-sticker:not(:disabled),.st-chat-tray button")?.focus({ preventScroll: true }));
       } });
     if (installed("spotify"))
-      items.push({ label: "Share a song", icon: "music", run: () => this.showSpotifyShare(conversationId) });
+      items.push({ label: "노래 공유", icon: "music", run: () => this.showSpotifyShare(conversationId) });
     if (installed("sharing"))
-      items.push({ label: "Share an excerpt", icon: "share", run: () => {
+      items.push({ label: "발췌문 공유", icon: "share", run: () => {
         this.sharingDraft.target = conversationId;
         this.openPocket({ app: "sharing" });
       } });
-    items.push({ label: "Schedule event", icon: "calendar", run: () => {
+    items.push({ label: "일정 예약", icon: "calendar", run: () => {
       this.pendingEventSuggestion = null;
       this.manualEventConversationId = conversationId;
       this.openPocket({ app: "calendar", eventId: "__new__" });
     } });
     if (this.state?.conversations.find((c) => c.id === conversationId)?.channel === "dating")
-      items.push({ label: "Describe a photo", icon: "camera", run: () => this.showPersonaPhoto(conversationId) });
+      items.push({ label: "사진 설명 입력", icon: "camera", run: () => this.showPersonaPhoto(conversationId) });
     const cleanup = attachmentMenu(anchor, items.map((item) => ({ ...item, run: () => {
       this.attachmentMenuDispose = null;
       item.run();
@@ -52153,7 +52153,7 @@ ${body}`;
     });
     modal.onDismiss?.(() => queueMicrotask(() => {
       if (current() && this.currentApp === "messages" && this.selectedConversationId === conversationId)
-        this.screen.querySelector('[aria-label="Attach to message"]')?.focus({ preventScroll: true });
+        this.screen.querySelector('[aria-label="메시지에 첨부"]')?.focus({ preventScroll: true });
     }));
     const content = el("div", "lp-attachment"), photos = el("div", "lp-attachment-panel");
     const art = (path) => {
@@ -52172,19 +52172,19 @@ ${body}`;
     prompt.placeholder = "사진에 어떤 장면이 담겨야 하나요?";
     const sources = el("div", "lp-attachment-sources"), gallery = button("", "lp-attachment-action"), upload = button("", "lp-attachment-action");
     gallery.append(art('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>'), el("span", "", "갤러리"));
-    upload.append(art('<path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>'), el("span", "", "Upload photo"));
+    upload.append(art('<path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>'), el("span", "", "사진 업로드"));
     sources.append(gallery, upload);
     const preview = el("div", "lp-attachment-preview"), image = el("img"), placeholder = el("div", "lp-attachment-placeholder");
-    image.alt = "Generation preview";
+    image.alt = "생성 미리보기";
     image.hidden = true;
-    placeholder.append(art('<rect x="3" y="5" width="18" height="15" rx="3"/><path d="m8 5 1-2h6l1 2"/><circle cx="12" cy="12" r="4"/>'), el("span", "", "Your photo preview will appear here"));
+    placeholder.append(art('<rect x="3" y="5" width="18" height="15" rx="3"/><path d="m8 5 1-2h6l1 2"/><circle cx="12" cy="12" r="4"/>'), el("span", "", "사진 미리보기가 여기에 표시됩니다"));
     preview.append(placeholder, image);
     const meter = el("progress", "lp-attachment-progress");
     meter.setAttribute("aria-label", "Photo generation progress");
     meter.hidden = true;
     const status = el("p", "lp-attachment-status");
     status.setAttribute("role", "status");
-    const footer = el("div", "lp-attachment-footer"), generate = button("Generate preview", "lp-attachment-action"), confirm = button("Send photo", "lp-attachment-action"), stop = button("Stop generation", "lp-attachment-action");
+    const footer = el("div", "lp-attachment-footer"), generate = button("미리보기 생성", "lp-attachment-action"), confirm = button("사진 전송", "lp-attachment-action"), stop = button("생성 중지", "lp-attachment-action");
     confirm.dataset.primary = "true";
     confirm.hidden = stop.hidden = true;
     footer.append(generate, stop, confirm);
@@ -52200,7 +52200,7 @@ ${body}`;
     };
     const showPreview = (url, final = false) => {
       image.src = url;
-      image.alt = final ? "Photo ready to send" : "Generation preview";
+      image.alt = final ? "전송 준비 완료" : "생성 미리보기";
       image.hidden = false;
       placeholder.hidden = true;
     };
@@ -52243,7 +52243,7 @@ ${body}`;
           readyImage = response.imageId;
           showPreview(response.imageUrl, true);
           confirm.hidden = false;
-          generate.textContent = generated ? "Retry photo" : "Generate preview";
+          generate.textContent = generated ? "사진 다시 생성" : "미리보기 생성";
           generate.hidden = false;
           feedback("Ready to send. You can review the photo and edit its caption.");
           confirm.focus();
@@ -52328,7 +52328,7 @@ ${body}`;
         }
       })();
     };
-    photos.append(sources, fieldBlock("Photo description", prompt), preview, meter, fieldBlock("Photo caption", caption), status, footer);
+    photos.append(sources, fieldBlock("사진 설명", prompt), preview, meter, fieldBlock("사진 캡션", caption), status, footer);
     content.append(photos);
     modal.root.append(content);
     photos.hidden = false;
@@ -52347,11 +52347,11 @@ ${body}`;
       return;
     const context = this.activeContext();
     this.screen.querySelector(".lp-conversation-menu > summary")?.focus({ preventScroll: true });
-    const modal = this.ctx.ui.showModal({ title: "Chat theme", width: 460, maxHeight: 650 });
+    const modal = this.ctx.ui.showModal({ title: "채팅 테마", width: 460, maxHeight: 650 });
     modal.root.classList.add("lp-media-viewer", "pocket-freeform-confirm");
     const content = el("div", "lp-settings-section lp-chat-theme-controls");
     content.append(el("p", "lp-copy", "Wallpaper changes apply only to this conversation. Bubble sizing can apply here or to all chats."));
-    for (const [mode, label] of [["gallery", "Choose chat wallpaper"], ["upload", "Upload chat wallpaper"], ["url", "Use wallpaper URL"]]) {
+    for (const [mode, label] of [["gallery", "채팅 배경화면 선택"], ["upload", "채팅 배경화면 업로드"], ["url", "배경화면 URL 사용"]]) {
       const action = button(label, "lp-button");
       action.onclick = () => {
         modal.dismiss();
@@ -52361,8 +52361,8 @@ ${body}`;
       content.append(action);
     }
     const scope = el("select", "lp-select");
-    scope.append(new Option("This conversation", "conversation"), new Option("All chats · default", "all"));
-    content.append(fieldBlock("Apply bubble sizing to", scope));
+    scope.append(new Option("현재 대화", "conversation"), new Option("All chats · default", "all"));
+    content.append(fieldBlock("말풍선 크기 적용 대상", scope));
     const radius = el("input"), padding = el("input");
     radius.type = padding.type = "range";
     radius.min = "0";
@@ -52371,7 +52371,7 @@ ${body}`;
     padding.max = "20";
     radius.value = String(conversation.appearance?.radius ?? this.preferences.bubbleRadius);
     padding.value = String(conversation.appearance?.padding ?? this.preferences.bubblePadding);
-    content.append(fieldBlock("Bubble corner radius", radius), fieldBlock("Bubble vertical padding", padding));
+    content.append(fieldBlock("말풍선 모서리 둥글기", radius), fieldBlock("말풍선 상하 여백", padding));
     const save = button("채팅 테마 저장", "lp-button");
     save.onclick = () => {
       if (this.activeContext().chatId !== context.chatId || this.activeContext().characterId !== context.characterId) {
@@ -52387,7 +52387,7 @@ ${body}`;
         this.send("lumiphone:save_chat_appearance", { conversationId, appearance: { ...conversation.appearance, radius: Number(radius.value), padding: Number(padding.value) } });
       modal.dismiss();
     };
-    const reset = button("Use shared chat theme", "lp-button");
+    const reset = button("공통 채팅 테마 사용", "lp-button");
     reset.onclick = () => {
       if (this.activeContext().chatId !== context.chatId || this.activeContext().characterId !== context.characterId) {
         modal.dismiss();
@@ -52532,7 +52532,7 @@ ${body}`;
       return;
     this.setupModalOpen = true;
     this.setupPersonaEditing = false;
-    const modal = this.ctx.ui.showModal({ title: "Set up Pocket", width: 620, maxHeight: 760 });
+    const modal = this.ctx.ui.showModal({ title: "Pocket 설정", width: 620, maxHeight: 760 });
     const body = el("div", "lp-settings-section lp-setup");
     this.setupModalBody = body;
     this.setupModalDismiss = () => modal.dismiss();
@@ -52560,7 +52560,7 @@ ${body}`;
     diagram.innerHTML = PHONE_ICON;
     diagram.setAttribute("aria-hidden", "true");
     const intro = el("div", "lp-setup-intro");
-    intro.append(el("div", "lp-setup-code", "POCKET / INITIALIZE"), el("h1", "lp-setup-title", "A phone for your story."), el("p", "lp-copy", "Connect a model, choose its owner, and bring your world along."));
+    intro.append(el("div", "lp-setup-code", "POCKET / INITIALIZE"), el("h1", "lp-setup-title", "당신의 이야기를 위한 휴대폰."), el("p", "lp-copy", "모델을 연결하고, 휴대폰 주인을 선택한 뒤, 세계관을 불러오세요."));
     hero.append(intro, diagram);
     body.appendChild(hero);
     const stage = (section, number, title, status, ready = false) => {
@@ -52575,14 +52575,14 @@ ${body}`;
       section.prepend(heading);
     };
     const authorship = el("section", "lp-card lp-settings-section");
-    stage(authorship, "01", "Who writes your character?", "This chat");
+    stage(authorship, "01", "내 캐릭터를 누가 작성하나요?", "현재 채팅");
     const mode = el("input");
     mode.type = "hidden";
     mode.value = state.setup.authorship || "roleplay";
     const modes = el("div", "lp-setup-modes");
     modes.setAttribute("role", "radiogroup");
-    modes.setAttribute("aria-label", "Character authorship");
-    for (const [value, title, copy] of [["roleplay", "Roleplay", "You write your character. Pocket writes the people around them."], ["impersonation", "Impersonation", "AI can write both sides, including your character’s phone messages."]]) {
+    modes.setAttribute("aria-label", "캐릭터 작성 방식");
+    for (const [value, title, copy] of [["roleplay", "롤플레이", "사용자가 내 캐릭터를 직접 작성하고, Pocket은 주변 인물들을 작성합니다."], ["impersonation", "대리 작성", "AI가 내 캐릭터의 휴대폰 메시지를 포함해 양쪽 모두를 작성할 수 있습니다."]]) {
       const choice = el("label", "lp-setup-mode");
       const radio = el("input");
       radio.type = "radio";
@@ -52600,18 +52600,18 @@ ${body}`;
       choice.append(radio, wording);
       modes.append(choice);
     }
-    authorship.append(modes, el("p", "lp-copy", "You can always send messages manually inside Pocket."));
+    authorship.append(modes, el("p", "lp-copy", "Pocket 안에서는 언제든지 직접 메시지를 보낼 수 있습니다."));
     const effective = this.generation?.effective;
     const latestTest = [...this.generation?.history || this.preferences.generationHistory || []].reverse().find((entry) => entry.task === "connection-test");
     const llmReady = Boolean(this.caps?.generation && effective?.configured);
     const llm = el("section", "lp-card lp-settings-section");
-    llm.append(el("strong", "", effective?.name || "No effective connection"), el("p", "lp-copy", effective ? `${effective.provider} · ${effective.model || "model not set"}` : "Pocket needs a usable Lumiverse text-generation connection."));
+    llm.append(el("strong", "", effective?.name || "유효한 연결 없음"), el("p", "lp-copy", effective ? `${effective.provider} · ${effective.model || "model not set"}` : "Pocket needs a usable Lumiverse text-generation connection."));
     if (latestTest) {
-      llm.appendChild(el("p", "lp-copy", latestTest.status === "started" ? "● Testing…" : latestTest.status === "completed" ? `✓ Test passed · ${latestTest.latencyMs ?? 0} ms` : `Test failed · ${latestTest.error || "Unknown provider error"}`));
+      llm.appendChild(el("p", "lp-copy", latestTest.status === "started" ? "● Testing…" : latestTest.status === "completed" ? `✓ Test passed · ${latestTest.latencyMs ?? 0} ms` : `Test failed · ${latestTest.error || "알 수 없는 제공자 오류"}`));
     }
-    stage(llm, "02", "Connect your model", llmReady ? "Connected" : "Needs connection", llmReady);
+    stage(llm, "02", "모델 연결", llmReady ? "연결됨" : "연결 필요", llmReady);
     const llmActions = el("div", "lp-row");
-    const test = button("Test LLM", "lp-button lp-button-quiet");
+    const test = button("LLM 테스트", "lp-button lp-button-quiet");
     test.disabled = !this.caps?.generation || latestTest?.status === "started";
     test.addEventListener("click", () => {
       test.disabled = true;
@@ -52622,7 +52622,7 @@ ${body}`;
         sidecarModelOverride: this.preferences.sidecarModelOverride
       });
     });
-    const configureLlm = button("Generation settings", "lp-button lp-button-quiet");
+    const configureLlm = button("생성 설정", "lp-button lp-button-quiet");
     configureLlm.addEventListener("click", () => {
       this.setupModalDismiss?.();
       this.openPocket({ app: "settings", section: "generation" });
@@ -52657,8 +52657,8 @@ ${body}`;
     };
     const sourceControls = el("div", "lp-setup-generation");
     const source = el("select", "lp-select");
-    source.setAttribute("aria-label", "Pocket generation source");
-    for (const [value, label] of [["roleplay", "Follow roleplay connection"], ["sidecar", "Choose a Pocket connection"]]) {
+    source.setAttribute("aria-label", "Pocket 생성 소스");
+    for (const [value, label] of [["roleplay", "롤플레이 연결 따라가기"], ["sidecar", "Pocket 연결 선택"]]) {
       const option = el("option", "", label);
       option.value = value;
       option.selected = this.preferences.generationMode === value;
@@ -52671,17 +52671,17 @@ ${body}`;
     sourceControls.append(source);
     if (this.preferences.generationMode === "sidecar") {
       const connectionMount = el("div", "lp-model-combobox");
-      const connectionOptions = (this.generation?.connections || []).map((entry) => ({ value: entry.id, label: entry.name, sublabel: `${entry.provider} · ${entry.model || "Choose model"}` }));
+      const connectionOptions = (this.generation?.connections || []).map((entry) => ({ value: entry.id, label: entry.name, sublabel: `${entry.provider} · ${entry.model || "모델 선택"}` }));
       const changeConnection = (value) => {
         this.updatePreferences({ ...this.preferences, sidecarConnectionId: value, sidecarModelOverride: "" });
         this.renderFirstChatSetupBody();
       };
       if (this.ctx.components.mountSelect) {
-        afterAttachment(connectionMount, () => this.ctx.components.mountSelect(connectionMount, { value: this.preferences.sidecarConnectionId, options: connectionOptions, ariaLabel: "Pocket connection", placeholder: "Choose connection", portal: false, className: "lp-setup-connection-select", maxHeight: 220, onChange: changeConnection }));
+        afterAttachment(connectionMount, () => this.ctx.components.mountSelect(connectionMount, { value: this.preferences.sidecarConnectionId, options: connectionOptions, ariaLabel: "Pocket connection", placeholder: "연결 선택", portal: false, className: "lp-setup-connection-select", maxHeight: 220, onChange: changeConnection }));
       } else {
         const connection = el("select", "lp-select");
         connection.setAttribute("aria-label", "Pocket connection");
-        connection.append(new Option("Choose connection", ""));
+        connection.append(new Option("연결 선택", ""));
         for (const entry of connectionOptions)
           connection.append(new Option(entry.label, entry.value, false, entry.value === this.preferences.sidecarConnectionId));
         connection.addEventListener("change", () => changeConnection(connection.value));
@@ -52689,17 +52689,17 @@ ${body}`;
       }
       const modelMount = el("div", "lp-model-combobox");
       afterAttachment(modelMount, () => this.ctx.components.mountModelCombobox(modelMount, { value: this.preferences.sidecarModelOverride, connection: { kind: "llm", id: this.preferences.sidecarConnectionId || undefined }, disabled: !this.preferences.sidecarConnectionId, appearance: "standard", placeholder: "Use connection model", onChange: (value) => this.updatePreferences({ ...this.preferences, sidecarModelOverride: value }) }));
-      const connectionLabel = el("div", "lp-setup-field", "Connection");
+      const connectionLabel = el("div", "lp-setup-field", "연결");
       connectionLabel.append(connectionMount);
-      const modelLabel = el("div", "lp-setup-field", "Model");
+      const modelLabel = el("div", "lp-setup-field", "모델");
       modelLabel.append(modelMount);
       sourceControls.append(connectionLabel, modelLabel);
     }
     llm.append(sourceControls);
     const personaReady = Boolean(state.setup.personaConfigured);
     const persona = el("section", "lp-card lp-settings-section");
-    persona.append(el("strong", "", personaReady ? state.pocketPersona.displayName : this.activePersona?.name || "Choose the phone owner"), el("p", "lp-copy", personaReady ? "This character owns Pocket and is the recipient role for private DMs." : "Choose who Pocket follows as the phone owner."));
-    stage(persona, "03", "Choose the phone owner", personaReady ? "Linked" : "Choose owner", personaReady);
+    persona.append(el("strong", "", personaReady ? state.pocketPersona.displayName : this.activePersona?.name || "휴대폰 소유자 선택"), el("p", "lp-copy", personaReady ? "이 캐릭터가 Pocket의 소유자이며 개인 DM의 수신자가 됩니다." : "Pocket이 휴대폰 소유자로 따를 인물을 선택하세요."));
+    stage(persona, "03", "휴대폰 소유자 선택", personaReady ? "연결됨" : "소유자 선택", personaReady);
     const personaActions = el("div", "lp-row");
     if (this.activePersona) {
       const follow = button(`Follow ${this.activePersona.name}`, "lp-button");
@@ -52710,7 +52710,7 @@ ${body}`;
       });
       personaActions.appendChild(follow);
     }
-    const customize = button("Customize", "lp-button lp-button-quiet");
+    const customize = button("사용자 지정", "lp-button lp-button-quiet");
     customize.addEventListener("click", () => {
       this.setupPersonaEditing = true;
       this.personaPreview = null;
@@ -52721,11 +52721,11 @@ ${body}`;
     const worldStatus = state.setup.worldStatus || "unconfigured";
     const goal = state.events.find((event) => event.lane === "Current goal" && !event.completed);
     const world = el("section", "lp-card lp-settings-section");
-    world.append(el("strong", "", worldStatus === "seeded" ? "Seeded from this roleplay" : worldStatus === "skipped" ? "Skipped" : "No world baseline yet"), el("p", "lp-copy", worldStatus === "seeded" ? goal ? `Timeline goal: ${goal.title}` : "Weather and Timeline were seeded; no clear current goal was found." : worldStatus === "skipped" ? "Pocket will start without situational first-turn hooks. You can add world state later." : "Seed a sanitized world snapshot from the current RP. Raw narrative is not used as phone history."));
-    stage(world, "04", "Bring in your world", worldStatus === "seeded" ? "Seeded" : "Optional", worldStatus === "seeded");
+    world.append(el("strong", "", worldStatus === "seeded" ? "현재 롤플레이에서 추출됨" : worldStatus === "skipped" ? "건너뜀" : "아직 세계관 기준이 없습니다"), el("p", "lp-copy", worldStatus === "seeded" ? goal ? `Timeline goal: ${goal.title}` : "Weather and Timeline were seeded; no clear current goal was found." : worldStatus === "skipped" ? "첫 턴 상황 훅 없이 Pocket을 시작합니다. 세계관 상태는 나중에 추가할 수 있습니다." : "현재 RP에서 정제된 세계관 스냅샷을 추출합니다. 원본 서사는 휴대폰 대화 기록으로 사용되지 않습니다."));
+    stage(world, "04", "세계관 불러오기", worldStatus === "seeded" ? "추출 완료" : "선택 사항", worldStatus === "seeded");
     const worldActions = el("div", "lp-row");
     const worldOperation = [...this.operations.values()].find((entry) => entry.task === "world-seed" && entry.phase !== "complete" && entry.phase !== "error");
-    const seed = button(worldOperation ? "Seeding…" : worldStatus === "seeded" ? "Reseed from RP" : "Seed from current RP", "lp-button");
+    const seed = button(worldOperation ? "Seeding…" : worldStatus === "seeded" ? "RP에서 다시 추출" : "현재 RP에서 추출", "lp-button");
     seed.disabled = !this.caps?.generation || Boolean(worldOperation);
     seed.addEventListener("click", () => {
       seed.disabled = true;
@@ -52740,7 +52740,7 @@ ${body}`;
       progress.append(el("span", "lp-indeterminate"), label);
       world.appendChild(progress);
     });
-    const skip = button("Skip", "lp-button lp-button-quiet");
+    const skip = button("건너뛰기", "lp-button lp-button-quiet");
     skip.addEventListener("click", () => this.send("lumiphone:setup_world_skip"));
     worldActions.append(seed, skip);
     world.appendChild(worldActions);
@@ -52756,7 +52756,7 @@ ${body}`;
     }
     const start = button("Pocket 시작하기", "lp-button");
     start.disabled = !llmReady || !personaReady;
-    start.title = !llmReady ? "Pocket needs a working LLM first." : !personaReady ? "Choose the phone owner first." : "";
+    start.title = !llmReady ? "먼저 작동하는 LLM 연결이 필요합니다." : !personaReady ? "먼저 휴대폰 소유자를 선택하세요." : "";
     start.addEventListener("click", () => {
       start.disabled = true;
       start.textContent = "Starting…";
@@ -52768,7 +52768,7 @@ ${body}`;
       this.setupModalDismiss?.();
     });
     const footer = el("footer", "lp-setup-footer");
-    const readiness = el("p", "lp-copy", !llmReady ? "Connect a model to continue." : !personaReady ? "Choose a phone owner to continue." : "Your phone is ready. World setup is optional.");
+    const readiness = el("p", "lp-copy", !llmReady ? "계속하려면 모델을 연결하세요." : !personaReady ? "계속하려면 휴대폰 소유자를 선택하세요." : "휴대폰 준비가 완료되었습니다. 세계관 설정은 선택 사항입니다.");
     readiness.setAttribute("role", "status");
     start.classList.add("lp-setup-start");
     footer.append(readiness, later, start);
@@ -52790,9 +52790,9 @@ ${body}`;
       this.personaPreview = null;
       this.renderFirstChatSetupBody();
     });
-    body.append(back, el("div", "lp-setup-code", "POCKET / IDENTITY"), el("h1", "lp-setup-title", "Make it their phone."), el("p", "lp-copy", "Keep this compact and useful for texting. Pocket does not need a full prose character card to generate a DM."));
+    body.append(back, el("div", "lp-setup-code", "POCKET / IDENTITY"), el("h1", "lp-setup-title", "그들의 휴대폰으로 꾸며보세요."), el("p", "lp-copy", "문자 대화에 알맞게 간결히 유지하세요. DM 생성을 위해 긴 산문형 캐릭터 카드는 필요하지 않습니다."));
     const source = el("select", "lp-select");
-    for (const [value, label] of [["lumiverse", "Follow Lumiverse Persona"], ["manual", "Use Pocket profile"]]) {
+    for (const [value, label] of [["lumiverse", "Lumiverse 페르소나 따르기"], ["manual", "Pocket 프로필 사용"]]) {
       const option = el("option", "", label);
       option.value = value;
       option.selected = profile.source === value || profile.source === "generated" && value === "manual";
@@ -52830,11 +52830,11 @@ ${body}`;
       label.append(control);
       return label;
     };
-    fields.append(labelled("Profile source", source), labelled("Display name", name), labelled("Pronouns", pronouns), labelled("역할", role), labelled("성격", personality), labelled("외모", appearance), labelled("문자 스타일", textingStyle));
+    fields.append(labelled("Profile source", source), labelled("표시 이름", name), labelled("대명사", pronouns), labelled("역할", role), labelled("성격", personality), labelled("외모", appearance), labelled("문자 스타일", textingStyle));
     const actions = el("div", "lp-row");
     const personaOperation = [...this.operations.values()].find((entry) => entry.task === "persona-profile" && entry.phase !== "complete" && entry.phase !== "error");
     const stopButton = (requestId) => {
-      const stop = button("Stop enrichment", "lp-button lp-enrichment-stop");
+      const stop = button("보강 중지", "lp-button lp-enrichment-stop");
       stop.dataset.operationStop = requestId;
       stop.addEventListener("click", () => {
         this.send("lumiphone:cancel_persona_generation", { operationRequestId: requestId });
@@ -52842,7 +52842,7 @@ ${body}`;
       });
       return stop;
     };
-    const enrich = button(personaOperation ? "Enriching…" : "Enrich with LLM", "lp-button lp-button-quiet");
+    const enrich = button(personaOperation ? "Enriching…" : "LLM으로 프로필 보강", "lp-button lp-button-quiet");
     enrich.disabled = !this.caps?.generation || Boolean(personaOperation);
     enrich.addEventListener("click", () => {
       enrich.disabled = true;
@@ -54517,7 +54517,7 @@ var LUMISTRY_STYLES_MODERN = `
 /* ---------- clarity pass (Modern only) ----------
    These rules sit above the shared polish layer (which loads last), so they use the
    full theme selector to win without !important. */
-/* header: "Back" stays on one line; decorative badge no longer looks like a notification */
+/* header: "뒤로" stays on one line; decorative badge no longer looks like a notification */
 .lumistry[data-lumistry-theme="modern"] .lumistry-brand {width:36px;height:36px;font-size:19px}
 /* Discover: three views read as one segmented control instead of three loose buttons */
 .lumistry[data-lumistry-theme="modern"] .lp-content > .lumistry-actions:has(> .lp-button[aria-pressed]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--md-soft);box-shadow:inset 0 0 0 1px var(--md-line)}
@@ -55599,7 +55599,7 @@ var SOCIAL_STYLES = `
   .lp-social-instagram .lp-social-photo-description { padding:32px; background:linear-gradient(145deg,color-mix(in srgb,var(--social-text) 7%,var(--social-bg)),var(--social-bg)); }
   .lp-social-instagram .lp-social-post-actions { order:1; justify-content:flex-start; padding:8px 10px 0; margin:0; gap:5px; color:var(--social-text); }
   .lp-social-instagram .lp-social-post-actions .lp-social-glyph { width:23px; height:23px; }
-  .lp-social-instagram .lp-social-post-actions [aria-label^="Delete"] { margin-left:auto; }
+  .lp-social-instagram .lp-social-post-actions [aria-label^="삭제"] { margin-left:auto; }
   .lp-social-instagram .lp-social-caption { order:2; margin:0; padding:7px 14px 0; font-size:14px; }
   .lp-social-instagram .lp-social-tags { order:3; padding:0 14px; color:#86b9df; margin:5px 0 0; }
   .lp-social-instagram .lp-social-quote { order:0; margin:0 12px 10px; }

@@ -115,7 +115,7 @@ export const SOCIAL_STYLES = `
   .lp-social-instagram .lp-social-photo-description { padding:32px; background:linear-gradient(145deg,color-mix(in srgb,var(--social-text) 7%,var(--social-bg)),var(--social-bg)); }
   .lp-social-instagram .lp-social-post-actions { order:1; justify-content:flex-start; padding:8px 10px 0; margin:0; gap:5px; color:var(--social-text); }
   .lp-social-instagram .lp-social-post-actions .lp-social-glyph { width:23px; height:23px; }
-  .lp-social-instagram .lp-social-post-actions [aria-label^="Delete"] { margin-left:auto; }
+  .lp-social-instagram .lp-social-post-actions [aria-label^="삭제"] { margin-left:auto; }
   .lp-social-instagram .lp-social-caption { order:2; margin:0; padding:7px 14px 0; font-size:14px; }
   .lp-social-instagram .lp-social-tags { order:3; padding:0 14px; color:#86b9df; margin:5px 0 0; }
   .lp-social-instagram .lp-social-quote { order:0; margin:0 12px 10px; }

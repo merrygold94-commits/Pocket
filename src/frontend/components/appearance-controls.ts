@@ -2,7 +2,7 @@ import {button,el} from '../shared.js'
 import {launcherIcon} from './launcher-icons.js'
 import type {DevicePreferences} from '../../types.js'
 
-export const ICON_PACKS = {classic:{label:'Classic',background:'#329e6b',glyph:'#ffffff'},paper:{label:'Paper',background:'#f3ead6',glyph:'#40382f'},midnight:{label:'Midnight',background:'#302442',glyph:'#e6d6ff'},pastel:{label:'Pastel',background:'#edcbd5',glyph:'#593450'},custom:{label:'Custom',background:'#524478',glyph:'#ffffff'}} as const
+export const ICON_PACKS = {classic:{label:'Classic',background:'#329e6b',glyph:'#ffffff'},paper:{label:'Paper',background:'#f3ead6',glyph:'#40382f'},midnight:{label:'Midnight',background:'#302442',glyph:'#e6d6ff'},pastel:{label:'Pastel',background:'#edcbd5',glyph:'#593450'},custom:{label:'사용자 지정',background:'#524478',glyph:'#ffffff'}} as const
 
 export function iconPackPicker(preferences:DevicePreferences,save:(value:DevicePreferences)=>void):HTMLElement {
   const root=el('div','lp-icon-pack-picker'),group=el('div','lp-icon-pack-grid')

@@ -145,13 +145,13 @@ function renderTrackerDisplay(current: PhoneTracker, state: PhoneState): HTMLDiv
   const latest = current.history.at(-1)
   if (latest && current.presentation !== 'compact') {
     const delta = typeof latest.next === 'number' && typeof latest.previous === 'number' ? latest.next - latest.previous : null
-    const source = { jev: 'Tracker judge', model: 'Story', tag: 'Story', automatic: 'Time', migration: 'Imported', user: 'You' }[latest.source]
+    const source = { jev: '트래커 판정', model: '스토리', tag: '스토리', automatic: 'Time', migration: 'Imported', user: '나' }[latest.source]
     const change = delta === null ? `${latest.previous} → ${latest.next}` : `${delta > 0 ? '+' : ''}${Number(delta.toFixed(2))}${current.unit}`
     const history = el('div', 'lp-tracker-last-change', `${change} · ${source}`)
     if (latest.reason) history.title = latest.reason
     card.append(history)
   }
-  if(Object.values(state.nativeApps||{}).some(data=>data.wallet.trackerId===current.id))card.append(el('small','lp-tracker-bank-sync','Synced with Pocket Bank'))
+  if(Object.values(state.nativeApps||{}).some(data=>data.wallet.trackerId===current.id))card.append(el('small','lp-tracker-bank-sync','Pocket 뱅크와 동기화됨'))
   return card
 }
 

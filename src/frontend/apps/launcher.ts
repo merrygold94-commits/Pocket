@@ -38,7 +38,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
   const meta = (app: LauncherApp) => LAUNCHER_APPS.find(entry => entry.app === app)!
   const trackerLabel = (id: string) => {
     const tracker = host.state.trackers.find(entry => entry.id === id)
-    if (!tracker) return 'Unavailable tracker'
+    if (!tracker) return '사용할 수 없는 트래커'
     const duplicates = host.state.trackers.filter(entry => entry.label === tracker.label)
     return duplicates.length > 1 ? `${tracker.label} · ${tracker.target.label || tracker.target.type} (${duplicates.findIndex(entry => entry.id === id) + 1})` : tracker.label
   }
@@ -70,15 +70,15 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
     }
     const canAdd = launcherItemCount(layout) < MAX_LAUNCHER_ITEMS
     const selectedItem = allItems().find(item => item.id === ui.selectedItem)
-    let selectedLabel = ui.selected ? meta(ui.selected).label : selectedItem?.kind === 'folder' ? selectedItem.name : selectedItem?.kind === 'clock' ? 'Clock & date widget' : selectedItem?.kind === 'weather' ? 'Weather widget' : selectedItem?.kind === 'tracker' ? `${widgetLabel(selectedItem)} widget` : ''
+    let selectedLabel = ui.selected ? meta(ui.selected).label : selectedItem?.kind === 'folder' ? selectedItem.name : selectedItem?.kind === 'clock' ? '시계 및 날짜 위젯' : selectedItem?.kind === 'weather' ? '날씨 위젯' : selectedItem?.kind === 'tracker' ? `${widgetLabel(selectedItem)} widget` : ''
     const toolbar = el('div', 'lp-launcher-toolbar')
-    toolbar.append(action(ui.drawer ? '‹ Home' : 'All apps', ui.drawer ? 'Return to Home' : 'Open app drawer', () => {
-      ui.drawer = !ui.drawer; ui.placingSlot = undefined; ui.widgetPicker = false; ui.folderId = undefined; ui.query = ''; paint(ui.drawer ? '앱 검색' : 'Open app drawer')
+    toolbar.append(action(ui.drawer ? '‹ Home' : '모든 앱', ui.drawer ? '홈으로 돌아가기' : '앱 서랍 열기', () => {
+      ui.drawer = !ui.drawer; ui.placingSlot = undefined; ui.widgetPicker = false; ui.folderId = undefined; ui.query = ''; paint(ui.drawer ? '앱 검색' : '앱 서랍 열기')
     }))
     if (ui.draft) {
-      toolbar.append(action('취소', 'Cancel layout changes', () => { ui.draft = undefined; clearSelection(); ui.folderId = undefined; ui.widgetPicker = false; ui.error = undefined; ui.drawer = false; paint('Edit home screen') }),
-        action(ui.pending ? '저장 중…' : '완료', 'Save home layout', () => { ui.pending = true; ui.error = undefined; host.save(structuredClone(ui.draft!)); paint('Save home layout') }))
-    } else toolbar.append(action('수정', 'Edit home screen', () => { ui.draft = structuredClone(layout); paint('Cancel layout changes') }))
+      toolbar.append(action('취소', '배치 변경 취소', () => { ui.draft = undefined; clearSelection(); ui.folderId = undefined; ui.widgetPicker = false; ui.error = undefined; ui.drawer = false; paint('홈 화면 편집') }),
+        action(ui.pending ? '저장 중…' : '완료', '홈 화면 저장', () => { ui.pending = true; ui.error = undefined; host.save(structuredClone(ui.draft!)); paint('홈 화면 저장') }))
+    } else toolbar.append(action('수정', '홈 화면 편집', () => { ui.draft = structuredClone(layout); paint('배치 변경 취소') }))
     root.append(toolbar)
     if (ui.error) { const error = el('p', 'lp-launcher-error', ui.error); error.setAttribute('role', 'alert'); root.append(error) }
     const appButton = (app: LauncherApp) => {
@@ -100,19 +100,19 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
     }
     if (ui.widgetPicker && ui.draft) {
       const picker = el('section', 'lp-launcher-widget-picker'); picker.setAttribute('aria-label', '위젯')
-      picker.append(el('h2', 'lp-launcher-title', '위젯'), action('‹ Home', 'Close widget picker', () => { ui.widgetPicker = false; paint('위젯 추가') }))
+      picker.append(el('h2', 'lp-launcher-title', '위젯'), action('‹ Home', '위젯 선택 닫기', () => { ui.widgetPicker = false; paint('위젯 추가') }))
       if (installed('weather') && !allItems().some(item => item.kind === 'weather')) {
-        const add = action('Weather · Current story weather', 'Add Weather widget', () => {
+        const add = action('Weather · Current story weather', '날씨 위젯 추가', () => {
           const item: LauncherItem = { id: requestId('weather'), kind: 'weather', size: 'compact', variant: 'stripe' }
-          page.items.push(item); clearSelection(); ui.selectedItem = item.id; ui.widgetPicker = false; paint('Move Weather widget to')
+          page.items.push(item); clearSelection(); ui.selectedItem = item.id; ui.widgetPicker = false; paint('날씨 위젯 이동:')
         })
         add.disabled ||= !canAdd; picker.append(add)
       }
-      if (!installed('weather')) picker.append(action('Get Weather in App Store', 'Get Weather in App Store', () => host.open('weather')))
+      if (!installed('weather')) picker.append(action('앱 스토어에서 날씨 받기', '앱 스토어에서 날씨 받기', () => host.open('weather')))
       if (!allItems().some(item => item.kind === 'clock')) {
-        const add = action('Clock & date · Story time', 'Add Clock & date widget', () => {
+        const add = action('Clock & date · Story time', '시계 및 날짜 위젯 추가', () => {
           const item: LauncherItem = { id: requestId('clock'), kind: 'clock', size: 'compact' }
-          page.items.push(item); clearSelection(); ui.selectedItem = item.id; ui.widgetPicker = false; paint('Move Clock & date widget to')
+          page.items.push(item); clearSelection(); ui.selectedItem = item.id; ui.widgetPicker = false; paint('시계 및 날짜 위젯 이동:')
         })
         add.disabled ||= !canAdd; picker.append(add)
       }
@@ -126,17 +126,17 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
         })
         add.disabled ||= !canAdd; picker.append(add)
       }
-      if (!installed('trackers')) picker.append(action('Get Trackers in App Store', 'Get Trackers in App Store', () => host.open('trackers')))
-      else if (!available.length) picker.append(el('p', 'lp-launcher-subtitle', host.state.trackers.length ? 'Every tracker already has a widget.' : 'No trackers yet. Create one in Trackers.'), action('Open Trackers', 'Open Trackers', () => host.open('trackers')))
+      if (!installed('trackers')) picker.append(action('앱 스토어에서 트래커 받기', '앱 스토어에서 트래커 받기', () => host.open('trackers')))
+      else if (!available.length) picker.append(el('p', 'lp-launcher-subtitle', host.state.trackers.length ? '모든 트래커에 이미 위젯이 있습니다.' : '아직 트래커가 없습니다. 트래커에서 새로 만드세요.'), action('트래커 열기', '트래커 열기', () => host.open('trackers')))
       root.append(picker)
     } else if (ui.drawer) {
-      const drawer = el('section', 'lp-launcher-drawer'); drawer.setAttribute('aria-label', 'App drawer')
+      const drawer = el('section', 'lp-launcher-drawer'); drawer.setAttribute('aria-label', '앱 서랍')
       drawer.append(el('h2', 'lp-launcher-title', '모든 앱'), el('p', 'lp-launcher-subtitle', ui.draft ? '휴대폰 화면에 배치할 앱을 선택하세요.' : '휴대폰에 설치된 모든 앱입니다.'))
       const label = el('label', 'lp-launcher-search'), search = el('input')
       label.append(el('span', 'lp-sr-only', '앱 검색'), search)
       search.type = 'search'; search.placeholder = '앱 검색'; search.value = ui.query || ''; search.dataset.launcherFocus = '앱 검색'
       const grid = el('div', 'lp-app-grid'), empty = el('p', 'lp-launcher-subtitle')
-      empty.append(el('span', 'lp-sr-only', 'No matching apps.'), document.createTextNode('일치하는 앱이 없습니다.'))
+      empty.append(el('span', 'lp-sr-only', '일치하는 앱이 없습니다.'), document.createTextNode('일치하는 앱이 없습니다.'))
       const apps = [...LAUNCHER_APPS].filter(entry => installed(entry.app)).sort((a, b) => a.label.localeCompare(b.label)).map(entry => {
         const control = appButton(entry.app); grid.append(control); return { control, label: entry.label.toLowerCase() }
       })
@@ -146,7 +146,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
         empty.hidden = apps.some(entry => !entry.control.hidden)
       }
       search.oninput = () => { ui.query = search.value; filter() }; filter()
-      drawer.append(label, grid, empty, action('Find apps in App Store', 'Open App Store', () => host.open('appstore'))); root.append(drawer)
+      drawer.append(label, grid, empty, action('앱 스토어에서 앱 찾기', '앱 스토어 열기', () => host.open('appstore'))); root.append(drawer)
     } else {
       const body = el('div', 'lp-launcher-body')
       body.onscroll = () => { ui.scrollTop = body.scrollTop }
@@ -154,29 +154,29 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
       const openFolder = allItems().find(item => item.kind === 'folder' && item.id === ui.folderId)
       if (openFolder?.kind === 'folder') {
         const folderHead = el('div', 'lp-launcher-folder-heading')
-        folderHead.append(el('h2', 'lp-launcher-title', openFolder.name), action('닫기', 'Close folder', () => { ui.folderId = undefined; paint(`Open folder: ${folderLabel(layout, openFolder)}`) }))
+        folderHead.append(el('h2', 'lp-launcher-title', openFolder.name), action('닫기', '폴더 닫기', () => { ui.folderId = undefined; paint(`Open folder: ${folderLabel(layout, openFolder)}`) }))
         body.append(folderHead)
       } else ui.folderId = undefined
       if (ui.draft) {
         const tools = el('div', 'lp-launcher-edit-tools')
-        const widget = action('Widget', '위젯 추가', () => { ui.widgetPicker = true; ui.folderId = undefined; paint('Close widget picker') })
-        const folder = action('Folder', 'Create folder', () => {
+        const widget = action('Widget', '위젯 추가', () => { ui.widgetPicker = true; ui.folderId = undefined; paint('위젯 선택 닫기') })
+        const folder = action('폴더', '폴더 만들기', () => {
           const names = new Set(allItems().flatMap(item => item.kind === 'folder' ? [item.name] : []))
-          let name = 'Folder'
+          let name = '폴더'
           for (let number = 2; names.has(name); number++) name = `Folder ${number}`
           const item: LauncherItem = { id: requestId('folder'), kind: 'folder', name, apps: [] }
-          page.items.push(item); clearSelection(); ui.folderId = undefined; ui.selectedItem = item.id; paint('Folder name')
+          page.items.push(item); clearSelection(); ui.folderId = undefined; ui.selectedItem = item.id; paint('폴더 이름')
         })
         widget.disabled ||= !canAdd; folder.disabled ||= !canAdd; tools.append(widget, folder)
         if (layout.pages.length > 1) {
           const receiver = layout.pages[layout.pages.indexOf(page) === 0 ? 1 : layout.pages.indexOf(page) - 1]
-          tools.append(action('Remove screen', `Remove ${page.name} screen and move its items to ${receiver.name}`, () => {
-            ui.draft = removeLauncherPage(layout, page.id); ui.pageId = receiver.id; ui.folderId = undefined; clearSelection(); paint('Cancel layout changes')
+          tools.append(action('화면 삭제', `Remove ${page.name} screen and move its items to ${receiver.name}`, () => {
+            ui.draft = removeLauncherPage(layout, page.id); ui.pageId = receiver.id; ui.folderId = undefined; clearSelection(); paint('배치 변경 취소')
           }))
         }
         body.append(tools)
       }
-      const grid = el('section', 'lp-app-grid'); grid.setAttribute('aria-label', 'Home apps')
+      const grid = el('section', 'lp-app-grid'); grid.setAttribute('aria-label', '홈 앱')
       if (openFolder?.kind === 'folder') {
         grid.setAttribute('aria-label', `${openFolder.name} folder apps`)
         for (const app of openFolder.apps.filter(installed)) grid.append(appButton(app))
@@ -187,8 +187,8 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
         if (item.kind === 'folder') {
           const name = ui.draft ? `Arrange folder: ${folderLabel(layout, item)}` : `Open folder: ${folderLabel(layout, item)}`
           const tile = action('', name, () => {
-            if (ui.draft) { clearSelection(); ui.selectedItem = item.id; paint('Folder name') }
-            else { ui.folderId = item.id; paint('Close folder') }
+            if (ui.draft) { clearSelection(); ui.selectedItem = item.id; paint('폴더 이름') }
+            else { ui.folderId = item.id; paint('폴더 닫기') }
           })
           tile.className = 'lp-app-icon'
           tile.dataset.launcherItem = item.id
@@ -202,7 +202,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
           }
           box.append(preview); tile.append(box, el('span', 'lp-app-label', item.name)); grid.append(tile)
         } else if (item.kind === 'weather' || item.kind === 'clock') {
-          const name = item.kind === 'weather' ? '날씨' : 'Clock & date'
+          const name = item.kind === 'weather' ? '날씨' : '시계 및 날짜'
           const widget = el('div', 'lp-launcher-widget'); widget.dataset.size = item.size; widget.dataset.systemWidget = item.kind
           if (item.kind === 'weather') widget.dataset.weatherVariant = item.variant || 'card'
           const open = action('', ui.draft ? `Arrange ${name} widget` : `Open ${name} widget`, () => {
@@ -231,7 +231,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
       if (!openFolder && !page.items.length) grid.append(el('p', 'lp-launcher-empty', ui.draft ? '이 화면에 앱, 폴더, 트래커 위젯을 추가해 보세요.' : '여유로운 공간입니다. 모든 앱에서 설치된 앱을 확인하세요.'))
       body.append(grid)
       if (ui.draft) {
-        const editor = el('section', 'lp-launcher-editor'); editor.setAttribute('aria-label', 'Arrange shortcut')
+        const editor = el('section', 'lp-launcher-editor'); editor.setAttribute('aria-label', '바로가기 정렬')
         const selected = ui.selected
         const heading = el('div', 'lp-launcher-editor-heading')
         heading.append(el('strong', '', selectedLabel || '앱 배치하기'))
@@ -243,14 +243,14 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
               ui.draft.dock = ui.draft.dock.map(app => app === selected ? null : app)
               for (const page of ui.draft.pages) for (const item of page.items) if (item.kind === 'folder') item.apps = item.apps.filter(app => app !== selected)
             } else ui.draft = removeLauncherItem(layout, selectedItem!.id)
-            clearSelection(); paint('Cancel layout changes')
+            clearSelection(); paint('배치 변경 취소')
           }))
           if (selectedItem?.kind === 'folder') {
             const name = el('label', 'lp-launcher-location'), input = el('input')
-            name.append(el('span', 'lp-sr-only', 'Folder name'), input); input.type = 'text'; input.maxLength = 40; input.value = selectedItem.name; input.dataset.launcherFocus = 'Folder name'; input.disabled = Boolean(ui.pending)
+            name.append(el('span', 'lp-sr-only', '폴더 이름'), input); input.type = 'text'; input.maxLength = 40; input.value = selectedItem.name; input.dataset.launcherFocus = '폴더 이름'; input.disabled = Boolean(ui.pending)
             input.oninput = () => {
               const previous = selectedLabel
-              selectedItem.name = input.value.trim().slice(0, 40) || 'Folder'; selectedLabel = selectedItem.name
+              selectedItem.name = input.value.trim().slice(0, 40) || '폴더'; selectedLabel = selectedItem.name
               heading.querySelector('strong')!.textContent = selectedLabel
               const names = new Map([['Remove ' + previous, 'Remove ' + selectedLabel], ['Edit apps in ' + previous, 'Edit apps in ' + selectedLabel], ['Move ' + previous + ' to', 'Move ' + selectedLabel + ' to'], ['Move earlier: ' + previous, 'Move earlier: ' + selectedLabel], ['Move later: ' + previous, 'Move later: ' + selectedLabel]])
               for (const control of editor.querySelectorAll<HTMLElement>('[aria-label],[data-launcher-focus]')) {
@@ -264,14 +264,14 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
                 tile.setAttribute('aria-label', `Arrange folder: ${folderLabel(layout, selectedItem)}`); tile.dataset.launcherFocus = `Arrange folder: ${folderLabel(layout, selectedItem)}`
               }
             }
-            editor.append(name, action('Open folder', `Edit apps in ${selectedItem.name}`, () => { ui.folderId = selectedItem.id; clearSelection(); paint('Close folder') }))
+            editor.append(name, action('폴더 열기', `Edit apps in ${selectedItem.name}`, () => { ui.folderId = selectedItem.id; clearSelection(); paint('폴더 닫기') }))
           }
           const controls = el('div', 'lp-launcher-editor-actions'), location = el('label', 'lp-launcher-location')
           location.append(el('span', 'lp-sr-only', `Move ${selectedLabel} to`))
           const destination = el('select')
           for (const screen of layout.pages) { const option = el('option', '', screen.name); option.value = `page:${screen.id}`; destination.append(option) }
           if (selected) layout.dock.forEach((app, index) => {
-            const option = el('option', '', `Dock ${index + 1} · ${app ? meta(app).label : 'Empty'}`)
+            const option = el('option', '', `Dock ${index + 1} · ${app ? meta(app).label : '비어 있음'}`)
             option.value = String(index); destination.append(option)
           })
           if (selected) for (const folder of allItems().filter(item => item.kind === 'folder')) {
@@ -300,7 +300,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
           location.append(destination); controls.append(location)
           const siblings = sourceFolder?.kind === 'folder' ? sourceFolder.apps : sourcePage?.items
           const index = selected && sourceFolder?.kind === 'folder' ? sourceFolder.apps.indexOf(selected) : sourcePage?.items.findIndex(item => item.id === selectedItem?.id || (item.kind === 'app' && item.app === selected)) ?? -1
-          for (const [offset, text] of [[-1, 'Move earlier'], [1, 'Move later']] as const) {
+          for (const [offset, text] of [[-1, '앞으로 이동'], [1, '뒤로 이동']] as const) {
             const move = action(offset < 0 ? '←' : '→', `${text}: ${selectedLabel}`, () => {
               if (siblings) [siblings[index], siblings[index + offset]] = [siblings[index + offset], siblings[index]]; paint(`${text}: ${selectedLabel}`)
             })
@@ -310,7 +310,7 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
           }
           editor.append(controls)
           if (selectedItem?.kind === 'tracker' || selectedItem?.kind === 'weather' || selectedItem?.kind === 'clock') {
-            const name = selectedItem.kind === 'weather' ? '날씨' : selectedItem.kind === 'clock' ? 'Clock & date' : trackerLabel(selectedItem.trackerId)
+            const name = selectedItem.kind === 'weather' ? '날씨' : selectedItem.kind === 'clock' ? '시계 및 날짜' : trackerLabel(selectedItem.trackerId)
             const label = el('label', 'lp-launcher-location'), size = el('select')
             label.append(el('span', 'lp-sr-only', `Widget size: ${name}`), size)
             for (const value of ['compact', 'wide'] as const) { const option = el('option', '', value === 'compact' ? 'Compact · half width' : 'Wide · full width'); option.value = value; size.append(option) }
@@ -319,17 +319,17 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
           }
           if (selectedItem?.kind === 'weather') {
             const label = el('label', 'lp-launcher-location'), variant = el('select')
-            label.append(el('span', 'lp-sr-only', 'Weather layout'), variant)
+            label.append(el('span', 'lp-sr-only', '날씨 레이아웃'), variant)
             for (const [value, text] of [['card', 'Card · 2 app rows'], ['stripe', 'Stripe · 1 app row']]) { const option = el('option', '', text); option.value = value; variant.append(option) }
-            variant.value = selectedItem.variant || 'card'; variant.disabled = Boolean(ui.pending); variant.dataset.launcherFocus = 'Weather layout'
-            variant.onchange = () => { if (variant.value === 'stripe') selectedItem.variant = 'stripe'; else delete selectedItem.variant; paint('Weather layout') }
+            variant.value = selectedItem.variant || 'card'; variant.disabled = Boolean(ui.pending); variant.dataset.launcherFocus = '날씨 레이아웃'
+            variant.onchange = () => { if (variant.value === 'stripe') selectedItem.variant = 'stripe'; else delete selectedItem.variant; paint('날씨 레이아웃') }
             editor.append(label)
           }
-        } else editor.append(el('p', '', 'Select an app, or add one from All apps.'))
+        } else editor.append(el('p', '', '앱을 선택하거나 모든 앱에서 추가하세요.'))
         body.append(editor)
       } else body.append(...extras)
       const footer = el('div', 'lp-launcher-footer'), dock = el('nav', 'lp-home-dock'); dock.setAttribute('aria-label', '독')
-      const dots = el('nav', 'lp-launcher-pages'); dots.setAttribute('aria-label', 'Home screens')
+      const dots = el('nav', 'lp-launcher-pages'); dots.setAttribute('aria-label', '홈 화면')
       layout.pages.forEach((screen, index) => {
         const dot = action('', `Go to Home screen ${index + 1}: ${screen.name}`, () => { ui.pageId = screen.id; ui.folderId = undefined; clearSelection(); ui.scrollTop = 0; paint(`Go to Home screen ${index + 1}: ${screen.name}`) })
         dot.classList.add('lp-launcher-page-dot'); dot.title = screen.name
@@ -337,11 +337,11 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
         const mark = el('span'); mark.setAttribute('aria-hidden', 'true'); dot.append(mark); dots.append(dot)
       })
       if (ui.draft) {
-        const add = action('+', 'Add Home screen', () => {
+        const add = action('+', '홈 화면 추가', () => {
           let number = layout.pages.length + 1
           while (layout.pages.some(page => page.name === `Screen ${number}`)) number++
           const screen = { id: requestId('screen'), name: `Screen ${number}`, items: [] }
-          layout.pages.push(screen); ui.pageId = screen.id; ui.folderId = undefined; ui.scrollTop = 0; clearSelection(); paint('Add Home screen')
+          layout.pages.push(screen); ui.pageId = screen.id; ui.folderId = undefined; ui.scrollTop = 0; clearSelection(); paint('홈 화면 추가')
         })
         add.classList.add('lp-launcher-page-add'); add.disabled ||= layout.pages.length >= MAX_LAUNCHER_PAGES; dots.append(add)
         add.title = `Up to ${MAX_LAUNCHER_PAGES} Home screens`
@@ -367,10 +367,10 @@ export function renderLauncher(host: LauncherHost, extras: HTMLElement[]): HTMLD
   // The controller handles the phone-level Escape path after this local surface.
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || ui.pending) return
-    if (ui.folderId) { const layout = ui.draft || host.layout; const folder = layout.pages.flatMap(page => page.items).find(item => item.id === ui.folderId); ui.folderId = undefined; paint(folder?.kind === 'folder' ? `Open folder: ${folderLabel(layout, folder)}` : 'Open app drawer') }
+    if (ui.folderId) { const layout = ui.draft || host.layout; const folder = layout.pages.flatMap(page => page.items).find(item => item.id === ui.folderId); ui.folderId = undefined; paint(folder?.kind === 'folder' ? `Open folder: ${folderLabel(layout, folder)}` : '앱 서랍 열기') }
     else if (ui.widgetPicker) { ui.widgetPicker = false; paint('위젯 추가') }
-    else if (ui.drawer) { ui.placingSlot = undefined; ui.drawer = false; ui.query = ''; paint('Open app drawer') }
-    else if (ui.draft) { ui.draft = undefined; clearSelection(); ui.error = undefined; paint('Edit home screen') }
+    else if (ui.drawer) { ui.placingSlot = undefined; ui.drawer = false; ui.query = ''; paint('앱 서랍 열기') }
+    else if (ui.draft) { ui.draft = undefined; clearSelection(); ui.error = undefined; paint('홈 화면 편집') }
     else return
     event.preventDefault(); event.stopPropagation()
   })

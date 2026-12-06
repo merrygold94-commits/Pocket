@@ -206,7 +206,7 @@ function quickGenerateView(host: ContactsViewHost): HTMLDivElement {
     save.disabled=Boolean(active)||Boolean(host.collectionSaving)
     if(host.collectionSaving)save.textContent='Saving contact…'
     save.onclick=()=>{save.disabled=true;save.textContent='Saving contact…';host.saveCollection('lumiphone:save_contact',{contact:draftPayload(draft)})}
-    const portraits=el('div','lp-npc-review-tools');portraits.setAttribute('role','group');portraits.setAttribute('aria-label','Contact portrait')
+    const portraits=el('div','lp-npc-review-tools');portraits.setAttribute('role','group');portraits.setAttribute('aria-label','연락처 프로필 사진')
     const gallery=button('갤러리','lp-button lp-button-quiet');gallery.disabled=!host.capabilities?.images;gallery.onclick=()=>host.choosePhoto()
     const upload=button('업로드','lp-button lp-button-quiet');upload.disabled=!host.capabilities?.images;upload.onclick=()=>host.uploadPhoto()
     const generate=button(draft.avatarUrl?'초상화 다시 촬영':'초상화 생성','lp-button lp-button-quiet');generate.disabled=!host.capabilities?.imageGen||Boolean(active);generate.onclick=()=>host.generateDraftPhoto()
@@ -250,8 +250,8 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
       if (phoneProfile.textingStyle) profileCard.appendChild(el('p', 'lp-copy', `문자: ${phoneProfile.textingStyle}`))
       content.appendChild(disclosure('음성 및 외모', profileCard))
     }
-    const source = contact.source.kind === 'character' ? 'Linked Character' : contact.source.kind === 'council' ? 'Linked Council member' : `Pocket NPC · ${contact.source.origin}`
-    hero.append(el('span', 'lp-eyebrow', `${source} · ${contact.relationship === 'close' ? 'Close connection' : 'Background actor'}`))
+    const source = contact.source.kind === 'character' ? '연결된 캐릭터' : contact.source.kind === 'council' ? '연결된 위원회 멤버' : `Pocket NPC · ${contact.source.origin}`
+    hero.append(el('span', 'lp-eyebrow', `${source} · ${contact.relationship === 'close' ? '가까운 관계' : '배경 인물'}`))
     const profileMode = el('select', 'lp-select')
     for (const [value, label] of [['default', '컨텍스트 설정 사용'], ['compact', '간단 프로필'], ['full', '전체 프로필']]) { const option = el('option', '', label); option.value = value; profileMode.append(option) }
     profileMode.value = contact.contextPolicy.profileMode || 'default'
@@ -265,7 +265,7 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
     )
     const presenceControls = el('div', 'lp-row')
     presenceControls.setAttribute('role', 'group')
-    presenceControls.setAttribute('aria-label', 'Current scene presence')
+    presenceControls.setAttribute('aria-label', '현재 장면 등장 여부')
     for (const [label, inScene] of [['참여 중', true], ['자리 비움', false]] as const) {
       const choice = button(label, 'lp-button lp-button-quiet')
       choice.setAttribute('aria-pressed', String(contact.presence.inScene === inScene))
@@ -279,21 +279,21 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
     } else {
       const ambient = el('input'); ambient.type = 'checkbox'; ambient.checked = contact.messagingPolicy.ambientEnabled === true
       ambient.addEventListener('change', () => host.send('lumiphone:set_ambient_contact', { contactId: contact.id, enabled: ambient.checked }))
-      presence.append(controlRow('Ambient chats', ambient), el('p', 'lp-copy', 'Let this profile independently start DMs and scheduled notifications for this Pocket conversation. Other contacts stay out unless you enable them too.'))
+      presence.append(controlRow('주변 자동 채팅', ambient), el('p', 'lp-copy', 'Let this profile independently start DMs and scheduled notifications for this Pocket conversation. Other contacts stay out unless you enable them too.'))
     }
     presence.append(el('p', 'lp-copy', 'Correct their location now. Later story updates can change it.'))
-    const message = button('Message')
+    const message = button('메시지')
     message.addEventListener('click', () => host.openDirect(contact.id))
     content.prepend(hero); content.append(presence)
     if (contact.source.kind === 'npc') {
       const bankId = contact.source.bankId
       const bankEntry = bankId ? host.npcBank.find((entry) => entry.id === bankId) || null : null
       const { section: bankCard, body: bankBody } = sectionBlock(
-        bankEntry ? 'Saved to NPC Bank' : contact.source.bankId ? 'NPC Bank copy missing' : 'Reusable NPC',
+        bankEntry ? 'NPC 뱅크에 저장됨' : contact.source.bankId ? 'NPC Bank copy missing' : '재사용 가능 NPC',
         'Stable identity and texting style saved separately from this story.',
         'lp-card',
       )
-      const saveBank = button(bankEntry ? 'Update NPC Bank' : contact.source.bankId ? 'Restore NPC Bank' : 'NPC 뱅크에 저장', 'lp-button lp-button-quiet')
+      const saveBank = button(bankEntry ? 'NPC 뱅크 업데이트' : contact.source.bankId ? 'NPC 뱅크 복원' : 'NPC 뱅크에 저장', 'lp-button lp-button-quiet')
       saveBank.addEventListener('click', () => host.send('lumiphone:npc_bank_save', { contactId: contact.id }))
       bankBody.appendChild(saveBank)
       content.appendChild(bankCard)

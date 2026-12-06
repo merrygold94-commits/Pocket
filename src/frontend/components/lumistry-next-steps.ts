@@ -102,8 +102,8 @@ function renderDatingToolsContent(h: NextStepsHost): HTMLElement {
     if (h.ui.planner) {
         const v = h.ui.planner;
         const editor = el('section', 'lumistry-date-editor');
-        editor.setAttribute('aria-label', 'Plan a date');
-        editor.append(el('strong', '', 'Plan a date'), el('p', '', 'Prepare an invitation. A date is agreed only after both of you agree in chat.'));
+        editor.setAttribute('aria-label', '데이트 계획하기');
+        editor.append(el('strong', '', '데이트 계획하기'), el('p', '', 'Prepare an invitation. A date is agreed only after both of you agree in chat.'));
         const use = action('Use invitation', () => {
             if (h.ui.planner === v && v.activity.trim())
                 stage(invitationText(v));
@@ -157,13 +157,13 @@ function renderDatingToolsContent(h: NextStepsHost): HTMLElement {
         const recap = el('details');
         recap.append(el('summary', '', 'Where you left off'));
         for (const message of recent)
-            recap.append(el('p', '', (message.sender === 'persona' ? 'You: ' : m.p.alias + ': ') + (message.text || message.datingPhoto?.description || 'Photo attachment')));
+            recap.append(el('p', '', (message.sender === 'persona' ? 'You: ' : m.p.alias + ': ') + (message.text || message.datingPhoto?.description || '사진 첨부')));
         more.append(recap);
     }
     const connection = connectionHistory(h.state, h.owner, h.conversationId);
     if (connection) {
         const history = el('details');
-        history.append(el('summary', '', 'This conversation'), el('p', '', connection.rhythm));
+        history.append(el('summary', '', '현재 대화'), el('p', '', connection.rhythm));
         if (connection.pause)
             history.append(el('p', '', 'Pocket records this conversation as paused. Silence alone does not mean rejection.'));
         if (connection.matchedStoryAt || connection.matchedStoryLabel)
@@ -293,7 +293,7 @@ function renderDatingToolsContent(h: NextStepsHost): HTMLElement {
             voice.append(el('p', '', 'Private rehearsal only — these lines were not sent and establish no events.'), el('pre', '', m.p.development.voiceLab.text));
         more.append(voice);
     }
-    more.append(action('Plan a date', () => {
+    more.append(action('데이트 계획하기', () => {
         if (!h.valid())
             return;
         h.ui.planner = { activity: '', place: '', when: '' };

@@ -15,15 +15,15 @@ export function renderBank(h:NativeHost,root:HTMLElement,back:HTMLElement):void 
   const editor=(title:string,...children:Node[])=>{root.append(header(title,subBack(h,['loan_add','bill_add'].includes(panel)?'plans':'home')),scroll(...children));root.classList.add('na-editor')}
   if(['add','pay','transfer'].includes(panel)){
     const incoming=panel==='add',transfer=panel==='transfer',title=incoming?'돈 추가':transfer?'송금':'결제 기록'
-    const amount=input(h,'bank-amount','금액','number'),label=input(h,'bank-label',transfer?'받는 사람':'설명'),category=select(h,'bank-category','카테고리',['Food','Travel','홈','Shopping','Gift','Salary','Transfer','Other'].map(c=>[c,c]),incoming?'Salary':transfer?'Transfer':'Food')
+    const amount=input(h,'bank-amount','금액','number'),label=input(h,'bank-label',transfer?'받는 사람':'설명'),category=select(h,'bank-category','카테고리',['식비','교통/여행','홈','쇼핑','선물','급여','이체','기타'].map(c=>[c,c]),incoming?'급여':transfer?'이체':'식비')
     amount.classList.add('bk-amount-field');const available=el('div','bk-available');available.append(el('span','','사용 가능 잔액'),el('strong','',money(wallet.balance)))
-    editor(title,available,form(h,title,[amount,label,category,...(!incoming?[input(h,'bank-payer','결제자','text','You')]:[])],incoming?'잔액에 추가':transfer?'송금하기':'결제 저장',d=>send('transaction',{amount:Math.abs(Number(d['bank-amount']))*(incoming?1:-1),label:transfer?`${d['bank-label']}에게 송금`:d['bank-label'],category:d['bank-category'],payer:d['bank-payer']||'You'})));return
+    editor(title,available,form(h,title,[amount,label,category,...(!incoming?[input(h,'bank-payer','결제자','text','나')]:[])],incoming?'잔액에 추가':transfer?'송금하기':'결제 저장',d=>send('transaction',{amount:Math.abs(Number(d['bank-amount']))*(incoming?1:-1),label:transfer?`${d['bank-label']}에게 송금`:d['bank-label'],category:d['bank-category'],payer:d['bank-payer']||'나'})));return
   }
   if(panel==='transaction'){
     const tx=wallet.transactions.find(t=>t.id===h.ui.selected.bank);if(!tx){navigate('home');return}
     const detail=el('div','bk-receipt');detail.append(avatar(tx.category,'bk-receipt-icon'),el('h2','',tx.label),el('strong','bk-receipt-amount',money(tx.amount)),el('span','',tx.at.slice(0,10)||'이야기 속 날짜 미설정'))
     const fields=el('dl','bk-receipt-fields');for(const [a,b]of [['카테고리',tx.category],['결제자',tx.payer],['계좌',wallet.currency]])fields.append(el('dt','',a),el('dd','',b));detail.append(fields)
-    if(!['Loan','Bill','Stream'].includes(tx.category))detail.append(textButton('이 거래 취소',()=>send('transaction_delete',{id:tx.id}),'na-button na-danger'));editor('거래',detail);return
+    if(!['대출','청구서','스트리밍'].includes(tx.category))detail.append(textButton('이 거래 취소',()=>send('transaction_delete',{id:tx.id}),'na-button na-danger'));editor('거래',detail);return
   }
   if(panel==='settings'){
     root.append(header('지갑 설정',back));const body=scroll();body.classList.add('bk-settings')
@@ -44,7 +44,7 @@ export function renderBank(h:NativeHost,root:HTMLElement,back:HTMLElement):void 
   if(panel==='loan'){
     const loan=wallet.loans.find(l=>l.id===h.ui.selected.bank);if(!loan){navigate('plans');return}
     const summary=el('section','bk-loan-detail');summary.append(el('span','','남은 금액'),el('strong','',money(loan.remaining)),el('p','',`월 ${money(loan.payment)} · 연 이자율 ${(loan.annualRate*100).toFixed(1)}%`));const progress=el('progress');progress.max=loan.principal;progress.value=loan.principal-loan.remaining;progress.setAttribute('aria-label','대출 상환율');summary.append(progress,textButton('할부금 납부',()=>send('loan_pay',{id:loan.id,mode:'installment'},'plans'),'na-button na-primary'),textButton('전액 상환',()=>send('loan_pay',{id:loan.id,mode:'full'},'plans')))
-    editor(loan.name,summary,form(h,'중도 상환',[input(h,'early-amount','납부 금액','number'),input(h,'early-payer','결제자','text','You')],'중도 상환하기',d=>send('loan_pay',{id:loan.id,mode:'early',amount:d['early-amount'],payer:d['early-payer']},'plans')));return
+    editor(loan.name,summary,form(h,'중도 상환',[input(h,'early-amount','납부 금액','number'),input(h,'early-payer','결제자','text','나')],'중도 상환하기',d=>send('loan_pay',{id:loan.id,mode:'early',amount:d['early-amount'],payer:d['early-payer']},'plans')));return
   }
   if(panel==='plans'){
     const bills=h.ui.drafts['bank-plan-kind']==='bills',switcher=el('div','bk-plan-switch');for(const [id,label]of [['loans','대출'],['bills','청구서']]){const b=textButton(label,()=>{h.ui.drafts['bank-plan-kind']=id;h.render()});b.setAttribute('aria-pressed',String(bills===(id==='bills')));switcher.append(b)}

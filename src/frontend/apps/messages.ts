@@ -118,14 +118,14 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
   if (host.readOnlyDevice) return host.empty('조회 전용 모드', '대화를 생성하거나 전송하려면 롤플레이 페르소나 기기로 전환하세요.')
   const { page, content } = host.page('새 메시지', '연락처를 선택하거나 그룹을 시작하세요')
   const search = el('input', 'lp-input')
-  search.type = 'search'; search.placeholder = 'Who are we texting?'; search.setAttribute('aria-label', 'Search recipients')
+  search.type = 'search'; search.placeholder = '누구에게 문자를 보낼까요?'; search.setAttribute('aria-label', '받는 사람 검색')
   const startGroup = button('＋ New group', 'lp-button lp-button-primary')
   startGroup.disabled = listPocketActors(host.state).length < 2
   startGroup.addEventListener('click', () => host.selectConversation('', 'group-editor'))
   content.append(search, startGroup)
   const collections = host.state.contactGroups || []
   if (collections.length) {
-    const { section, body } = sectionBlock('Your contact groups', 'Start a chat with a saved collection.')
+    const { section, body } = sectionBlock('내 연락처 그룹', '저장된 그룹과 대화를 시작합니다.')
     for (const group of collections) {
       const start = button(`${group.name} · ${group.memberIds.length}`, 'lp-button lp-button-quiet')
       start.disabled = group.memberIds.length < 2
@@ -136,8 +136,8 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
   }
 
   const { section: directSection, body: directBody } = sectionBlock(
-    'Direct message',
-    'Start or reopen a private Pocket conversation.',
+    '개인 메시지',
+    '개인 Pocket 대화를 시작하거나 다시 엽니다.',
   )
   const latest = new Map<string, number>()
   for (const conversation of host.state.conversations) {
@@ -148,7 +148,7 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
   const contacts = [...host.state.contacts].sort((a, b) => (latest.get(b.id) || 0) - (latest.get(a.id) || 0) || a.name.localeCompare(b.name))
   let sectionLabel = ''
   for (const contact of contacts) {
-    const label = latest.has(contact.id) ? 'Recent' : 'All contacts'
+    const label = latest.has(contact.id) ? '최근' : '모든 연락처'
     if (label !== sectionLabel) { directBody.append(el('div', 'lp-eyebrow', label)); sectionLabel = label }
     const row = button('', 'lp-message-picker-row')
     row.type = 'button'
@@ -167,11 +167,11 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
     row.dataset.search = `${contact.name} ${contact.role}`.toLocaleLowerCase()
     directBody.appendChild(row)
   }
-  if (!contacts.length) directBody.appendChild(el('p', 'lp-copy', 'No contacts are available yet.'))
+  if (!contacts.length) directBody.appendChild(el('p', 'lp-copy', '아직 사용 가능한 연락처가 없습니다.'))
 
   const { section: groupSection, body: groupBody } = sectionBlock(
-    'Someone missing?',
-    'Bring another person into your Pocket.',
+    '찾는 사람이 없나요?',
+    'Pocket에 새로운 인물을 추가하세요.',
   )
   const addContact = button('＋ Add a contact', 'lp-button lp-button-quiet')
   addContact.addEventListener('click', () => host.openContacts())
@@ -195,9 +195,9 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
 function groupEditor(host: MessagesViewHost, conversation: PocketConversation | null): HTMLDivElement {
   if (host.readOnlyDevice) return host.empty('Inspection mode', 'Switch back to the roleplay Persona device to modify group membership.')
   let saveGroup = () => {}
-  const { page, content } = host.page(conversation ? 'Group Details' : 'New Group', 'Choose at least two contacts', { label: '저장', callback: () => saveGroup() })
+  const { page, content } = host.page(conversation ? '그룹 상세' : '새 그룹', '연락처를 두 명 이상 선택하세요', { label: '저장', callback: () => saveGroup() })
   const title = el('input', 'lp-input')
-  title.placeholder = 'Group name'
+  title.placeholder = '그룹 이름'
   title.value = host.groupDraft?.title ?? conversation?.title ?? ''
   const choices = el('div', 'lp-contact-checklist lp-participant-picker')
   const selected = new Set(host.groupDraft?.participants ?? (conversation ? conversationActorIds(conversation) : []))
@@ -213,7 +213,7 @@ function groupEditor(host: MessagesViewHost, conversation: PocketConversation | 
     if (host.groupSaving) save.textContent = '저장 중…'
   }
   title.addEventListener('input', remember)
-  const search = el('input', 'lp-input'); search.type = 'search'; search.placeholder = 'Search group members'
+  const search = el('input', 'lp-input'); search.type = 'search'; search.placeholder = '그룹 멤버 검색'
   search.addEventListener('input', () => { for (const row of choices.querySelectorAll<HTMLElement>('.lp-picker-row')) row.hidden = !row.textContent!.toLowerCase().includes(search.value.trim().toLowerCase()) })
 
   for (const actor of listPocketActors(host.state)) {
@@ -252,10 +252,10 @@ function groupEditor(host: MessagesViewHost, conversation: PocketConversation | 
     })
   }
 
-  content.append(fieldBlock('Group name', title), count, selectedNames, search, choices)
+  content.append(fieldBlock('그룹 이름', title), count, selectedNames, search, choices)
   remember()
   if (conversation) {
-    const remove = button('Delete group', 'lp-button lp-button-danger')
+    const remove = button('그룹 삭제', 'lp-button lp-button-danger')
     remove.addEventListener('click', () => host.send('lumiphone:delete', { kind: 'conversation', id: conversation.id }))
     content.appendChild(remove)
   }
@@ -277,7 +277,7 @@ function handoffActivity(host: MessagesViewHost, conversation: PocketConversatio
   const generating = !failed && !completed && Boolean(relay.injectedAt || continuation.state === 'started')
   const accepted = !failed && !completed && !generating && continuation.state === 'accepted'
   const state = completed ? 'completed' : failed ? 'failed' : generating ? 'generating' : accepted ? 'accepted' : 'preparing'
-  const actor = host.state.contacts.find((entry) => entry.id === relay.contactId)?.name || conversation.title || 'Conversation'
+  const actor = host.state.contacts.find((entry) => entry.id === relay.contactId)?.name || conversation.title || '대화'
   const activity = el('div', 'lp-handoff-activity')
   activity.dataset.relayId = relay.id
   activity.dataset.state = state
@@ -295,20 +295,20 @@ function handoffActivity(host: MessagesViewHost, conversation: PocketConversatio
   copy.append(el('strong', '', title), el('span', 'lp-copy', subtitle))
   primary.append(mark, copy)
   if (completed) {
-    const open = button('Open RP', 'lp-handoff-action'); open.addEventListener('click', () => host.openRoleplay()); primary.appendChild(open)
+    const open = button('RP 열기', 'lp-handoff-action'); open.addEventListener('click', () => host.openRoleplay()); primary.appendChild(open)
   } else if (failed) {
     const retry = button('다시 시도', 'lp-handoff-action'); retry.addEventListener('click', () => host.continueRelay()); primary.appendChild(retry)
   }
   activity.appendChild(primary)
 
   const more = el('details', 'lp-handoff-more')
-  const summary = el('summary', '', 'More')
+  const summary = el('summary', '', '더보기')
   const secondary = el('div', 'lp-handoff-secondary')
   if (relay.status === 'pending') {
-    const anyway = button('Message anyway', 'lp-button lp-button-quiet'); anyway.addEventListener('click', () => host.messageAnyway(conversation.id)); secondary.appendChild(anyway)
+    const anyway = button('그래도 메시지 보내기', 'lp-button lp-button-quiet'); anyway.addEventListener('click', () => host.messageAnyway(conversation.id)); secondary.appendChild(anyway)
   }
   if (relay.timelineEventId) {
-    const timeline = button('Timeline handoff', 'lp-button lp-button-quiet'); timeline.addEventListener('click', () => host.openTimeline(relay.timelineEventId)); secondary.appendChild(timeline)
+    const timeline = button('타임라인 전달', 'lp-button lp-button-quiet'); timeline.addEventListener('click', () => host.openTimeline(relay.timelineEventId)); secondary.appendChild(timeline)
   }
   const permissions = continuation.permissions
     ? `chat mutation ${continuation.permissions.chatMutation ? 'granted' : 'missing'} · generation ${continuation.permissions.generation ? 'granted' : 'missing'}`
@@ -337,7 +337,7 @@ function handoffActivity(host: MessagesViewHost, conversation: PocketConversatio
   secondary.appendChild(diagnostics)
   if (relay.serializedRelay) {
     const serialized = el('details', 'lp-channel-diagnostic')
-    serialized.append(el('summary', '', 'View serialized relay'), el('pre', 'lp-code-block', relay.serializedRelay))
+    serialized.append(el('summary', '', '직렬화된 릴레이 보기'), el('pre', 'lp-code-block', relay.serializedRelay))
     secondary.appendChild(serialized)
   }
   more.append(summary, secondary)
@@ -368,15 +368,15 @@ function referenceAttachment(host: MessagesViewHost, reference: PocketContextRef
   const mark = el('span', 'lp-reference-mark', reference.status === 'failed' ? '!' : reference.status === 'injected' ? '↗' : '✓')
   const actions = el('div', 'lp-reference-actions')
   if (reference.status === 'armed') {
-    const roleplay = button('Return to roleplay', 'lp-reference-action')
+    const roleplay = button('롤플레이로 돌아가기', 'lp-reference-action')
     roleplay.addEventListener('click', () => host.openRoleplay())
     const cancel = button('취소', 'lp-reference-action lp-reference-action-quiet')
     cancel.addEventListener('click', () => host.cancelReference(reference.id))
     actions.append(roleplay, cancel)
   } else if (reference.status === 'failed') {
-    const retry = button('Attach again', 'lp-reference-action')
+    const retry = button('다시 첨부', 'lp-reference-action')
     retry.addEventListener('click', () => host.rearmReference(reference.id))
-    const cancel = button('Dismiss', 'lp-reference-action lp-reference-action-quiet')
+    const cancel = button('닫기', 'lp-reference-action lp-reference-action-quiet')
     cancel.addEventListener('click', () => host.cancelReference(reference.id))
     actions.append(retry, cancel)
   }
@@ -405,7 +405,7 @@ function referenceAttachment(host: MessagesViewHost, reference: PocketContextRef
     serialized.append(el('summary', '', 'View serialized reference'), el('pre', 'lp-code-block', reference.serializedReference))
     body.appendChild(serialized)
   }
-  diagnostics.append(el('summary', '', 'Diagnostics'), body)
+  diagnostics.append(el('summary', '', '진단'), body)
   node.appendChild(diagnostics)
   return node
 }
@@ -422,13 +422,13 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     const selecting = Boolean(host.selectionMode && !host.readOnlyDevice && !dating)
     const inboxMenu = !dating && !host.readOnlyDevice && Boolean(host.setSelectionMode)
     const { page, content } = host.page('메시지', `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`, !host.readOnlyDevice && (selecting || !inboxMenu) ? {
-      label: selecting ? '취소' : 'New', callback: () => selecting ? host.setSelectionMode?.(false) : host.selectConversation('', 'new-group'),
+      label: selecting ? '취소' : '새로 만들기', callback: () => selecting ? host.setSelectionMode?.(false) : host.selectConversation('', 'new-group'),
     } : undefined)
     content.classList.add('lp-conversation-list')
     if (inboxMenu && !selecting) {
       const menu = el('details', 'lp-conversation-menu lp-inbox-actions'), toggle = el('summary', 'lp-nav-action', '⋯'), choices = el('div', 'lp-conversation-menu-sheet')
-      toggle.setAttribute('aria-label', 'Messages actions')
-      const add = button('New chat', 'lp-conversation-menu-action'), select = button('Select chats', 'lp-conversation-menu-action')
+      toggle.setAttribute('aria-label', '메시지 작업')
+      const add = button('새 채팅', 'lp-conversation-menu-action'), select = button('채팅 선택', 'lp-conversation-menu-action')
       select.disabled = !conversations.length || Boolean(host.deletingConversations)
       add.onclick = () => { menu.open = false; host.selectConversation('', 'new-group') }
       select.onclick = () => { menu.open = false; host.setSelectionMode?.(true) }
@@ -447,7 +447,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     }
     if (selecting) {
       const toolbar = el('div', 'lp-conversation-selection-tools')
-      const select = button('Select all', 'lp-button lp-button-quiet')
+      const select = button('전체 선택', 'lp-button lp-button-quiet')
       select.disabled = !conversations.length || Boolean(host.deletingConversations)
       select.onclick = () => host.selectAllConversations?.(conversations.map(thread => thread.id))
       toolbar.append(select)
@@ -486,7 +486,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       }
       content.appendChild(row)
     }
-    if (!conversations.length) content.appendChild(host.empty('No conversations yet', 'Open Contacts to message a character, Council member, or Pocket NPC.'))
+    if (!conversations.length) content.appendChild(host.empty('아직 대화가 없습니다', '연락처를 열어 캐릭터, 위원회 멤버 또는 Pocket NPC에게 메시지를 보내세요.'))
     return page
   }
 
@@ -500,28 +500,28 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   const title = el('div', 'lp-nav-title', titleText)
   const memberActorIds = conversationDeviceActorIds(host.state, conversation)
   const counterpartIds = counterpartActorIds(host.state, conversation, host.deviceOwnerActorId)
-  title.appendChild(el('span', 'lp-nav-subtitle', host.readOnlyDevice ? `${conversation.kind === 'group' ? memberActorIds.length : 2} participants · inspection mode` : conversation.kind === 'group' ? `${memberActorIds.length} participants` : 'Direct message'))
+  title.appendChild(el('span', 'lp-nav-subtitle', host.readOnlyDevice ? `${conversation.kind === 'group' ? memberActorIds.length : 2} participants · inspection mode` : conversation.kind === 'group' ? `${memberActorIds.length} participants` : '개인 메시지'))
   const menu = el('details', 'lp-conversation-menu')
   const menuToggle = el('summary', 'lp-nav-action', '⋯')
-  menuToggle.setAttribute('aria-label', 'Conversation menu');menuToggle.dataset.appearanceFocus='chat-menu'
+  menuToggle.setAttribute('aria-label', '대화 메뉴');menuToggle.dataset.appearanceFocus='chat-menu'
   const menuSheet = el('div', 'lp-conversation-menu-sheet')
   const menuAction = (label: string, callback: () => void): HTMLButtonElement => {
     const action = button(label, 'lp-conversation-menu-action')
     action.addEventListener('click', () => { menu.open = false; callback() })
     return action
   }
-  menuSheet.appendChild(menuAction(conversation.kind === 'group' ? 'Participants' : 'Contact info', () => {
+  menuSheet.appendChild(menuAction(conversation.kind === 'group' ? '참여자' : '연락처 정보', () => {
     if (conversation.kind === 'group') host.selectConversation(conversation.id, 'group-detail')
     else if (counterpartIds[0]) host.openActor(counterpartIds[0])
   }))
-  const referenceAction = menuAction('Reference in roleplay', () => host.showReferenceSheet(conversation.id))
+  const referenceAction = menuAction('롤플레이에서 참조', () => host.showReferenceSheet(conversation.id))
   referenceAction.disabled = host.readOnlyDevice || !conversation.messages.some((message) => message.sender !== 'system')
   menuSheet.appendChild(referenceAction)
-  if(host.timeskip){const skip=menuAction('Timeskip',()=>host.timeskip!(conversation.id));skip.disabled=host.readOnlyDevice;menuSheet.append(skip)}
-  if(host.chatTheme)menuSheet.append(menuAction('Chat theme',()=>host.chatTheme!(conversation.id)))
-  menuSheet.appendChild(menuAction('View Timeline', () => host.openTimeline('')))
-  menuSheet.appendChild(menuAction('Generation info', () => host.showConversationGenerationInfo(conversation.id)))
-  menuSheet.appendChild(menuAction('Outgoing prompt', () => host.showOutgoingPrompt(conversation.id)))
+  if(host.timeskip){const skip=menuAction('시간 건너뛰기',()=>host.timeskip!(conversation.id));skip.disabled=host.readOnlyDevice;menuSheet.append(skip)}
+  if(host.chatTheme)menuSheet.append(menuAction('채팅 테마',()=>host.chatTheme!(conversation.id)))
+  menuSheet.appendChild(menuAction('타임라인 보기', () => host.openTimeline('')))
+  menuSheet.appendChild(menuAction('생성 정보', () => host.showConversationGenerationInfo(conversation.id)))
+  menuSheet.appendChild(menuAction('전송 프롬프트', () => host.showOutgoingPrompt(conversation.id)))
   if (!dating && !host.readOnlyDevice && host.deleteConversations) {
     const remove = menuAction('대화 삭제', () => host.deleteConversations?.([conversation.id], menuToggle)); menuSheet.append(remove)
   }
@@ -546,7 +546,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   bubbles.dataset.conversationKind = conversation.kind
   const conversationRelays = host.readOnlyDevice ? [] : host.state.relays.filter((entry) => entry.conversationId === conversation.id && entry.status !== 'dismissed')
   const renderedRelayIds = new Set<string>()
-  const eventStrip = el('section', 'lp-event-strip'); eventStrip.setAttribute('aria-label','Conversation plans')
+  const eventStrip = el('section', 'lp-event-strip'); eventStrip.setAttribute('aria-label','대화 계획')
   const eventList = el('div', 'lp-event-strip-list')
   const seenInvites = new Set<string>(), seenEvents = new Set<string>(), pendingRows:HTMLElement[] = [], scheduledRows:HTMLElement[] = []
   const inviteKey = (invite: NonNullable<PhoneMessage['eventSuggestion']>) => invite.updateEventId ? `event:${invite.updateEventId}` : invite.id
@@ -598,23 +598,23 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     else bubble.append(message.format === 'voice' && host.renderVoiceMessage ? host.renderVoiceMessage(message) : document.createTextNode(message.sender === 'contact' ? cleanPhoneMessageText(message.text) : message.text), el('span', 'lp-bubble-time', `${formatTime(message.createdAt)} · ${message.status}`))
     if(message.spotifyShare)bubble.prepend(renderSpotifyShareCard(message.spotifyShare))
     if(message.sharedCapture)bubble.prepend(renderLumistryCapture(message.sharedCapture))
-    if(message.datingPhoto && !message.imageUrl){const described=el('div','lumistry-chat-photo');described.append(el('p','lp-copy',`Photo: ${message.datingPhoto.description}`));if(!host.readOnlyDevice&&host.datingPhotoAction){const make=button('Generate image','lp-button');make.disabled=!host.datingPhotoAvailable||host.datingPhotoBusy===true;make.onclick=()=>host.datingPhotoAction!(conversation.id,message.id);described.append(make)}bubble.prepend(described)}
+    if(message.datingPhoto && !message.imageUrl){const described=el('div','lumistry-chat-photo');described.append(el('p','lp-copy',`Photo: ${message.datingPhoto.description}`));if(!host.readOnlyDevice&&host.datingPhotoAction){const make=button('이미지 생성','lp-button');make.disabled=!host.datingPhotoAvailable||host.datingPhotoBusy===true;make.onclick=()=>host.datingPhotoAction!(conversation.id,message.id);described.append(make)}bubble.prepend(described)}
     if(message.sticker){bubble.classList.add('lp-sticker-message');if(message.sticker.caption)bubble.prepend(el('span','lp-sticker-caption',message.sticker.caption))}
     const stickerImage=message.imageUrl||builtinStickerUrl(message.sticker?.builtinId)
     if (stickerImage) {
       const photo=button('','lp-message-photo');photo.type='button';photo.setAttribute('aria-label',`Open photo from ${message.senderName}`)
-      const image=el('img');image.src=stickerImage;image.alt=message.sticker?.description||(message.text==='Photo'?'Photo attachment':message.text);image.loading='lazy'
+      const image=el('img');image.src=stickerImage;image.alt=message.sticker?.description||(message.text==='Photo'?'사진 첨부':message.text);image.loading='lazy'
       photo.append(image);photo.onclick=()=>host.openPhoto?.({...message,imageUrl:stickerImage});bubble.prepend(photo)
     }
     if (message.photo && message.photo.status !== 'ready') {
       const pending=message.photo.status==='pending',status=el('div',`lp-message-photo-status ${pending?'is-pending':'is-failed'}`)
       const indicator=el('span','lp-message-photo-indicator');indicator.setAttribute('aria-hidden','true')
       const copy=el('span','lp-message-photo-copy')
-      copy.append(el('strong','',pending?'Developing photo…':'Photo interrupted'),el('span','',pending?'Rendering the shot':message.photo.error||'Photo generation stopped.'))
+      copy.append(el('strong','',pending?'Developing photo…':'사진 생성 중단됨'),el('span','',pending?'Rendering the shot':message.photo.error||'Photo generation stopped.'))
       status.append(indicator,copy)
       if (!host.readOnlyDevice) {
-        const action=pending?'stop':'retry',control=button(action==='stop'?'Stop':'다시 시도','lp-message-photo-control')
-        control.type='button';control.setAttribute('aria-label',`${action==='stop'?'Stop':'다시 시도'} photo from ${message.senderName}`)
+        const action=pending?'stop':'retry',control=button(action==='stop'?'중지':'다시 시도','lp-message-photo-control')
+        control.type='button';control.setAttribute('aria-label',`${action==='stop'?'중지':'다시 시도'} photo from ${message.senderName}`)
         control.onclick=()=>host.send('lumiphone:message_photo_control',{conversationId:conversation.id,messageId:message.id,action});status.append(control)
       }
       bubble.append(status)
@@ -625,28 +625,28 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       tools.addEventListener('click', event => { if ((event.target as HTMLElement).closest('button')) dismissActions?.() }, { capture: true })
       if (message.generation && !host.readOnlyDevice) {
         const retry = button('↻', 'lp-bubble-action')
-        retry.textContent = 'Retry message'; retry.type = 'button'; retry.title = '다시 시도'
+        retry.textContent = '메시지 다시 시도'; retry.type = 'button'; retry.title = '다시 시도'
         retry.setAttribute('aria-label', `Retry message from ${message.senderName}`)
         retry.addEventListener('click', () => host.send('lumiphone:retry_message', { conversationId: conversation.id, messageId: message.id }))
         tools.appendChild(retry)
       }
       if (message.generation || message.origin) {
         const generationInfo = button('ⓘ', 'lp-bubble-action')
-        generationInfo.textContent = 'Generation info'; generationInfo.type = 'button'; generationInfo.title = 'Generation info'
-        generationInfo.setAttribute('aria-label', 'Generation info')
+        generationInfo.textContent = '생성 정보'; generationInfo.type = 'button'; generationInfo.title = '생성 정보'
+        generationInfo.setAttribute('aria-label', '생성 정보')
         generationInfo.addEventListener('click', () => host.showGenerationInfo(message))
         tools.appendChild(generationInfo)
       }
       if (!host.readOnlyDevice) {
         const remove = button('×', 'lp-bubble-action')
-        remove.textContent = 'Delete message'; remove.type = 'button'; remove.title = 'Delete message'
-        remove.setAttribute('aria-label', 'Delete message')
+        remove.textContent = '메시지 삭제'; remove.type = 'button'; remove.title = '메시지 삭제'
+        remove.setAttribute('aria-label', '메시지 삭제')
         remove.dataset.destructive = 'true'
         remove.addEventListener('click', () => host.send('lumiphone:delete', { kind: 'message', conversationId: conversation.id, id: message.id }))
         tools.appendChild(remove)
       }
-      const more = button('⋯', 'lp-message-more'); more.setAttribute('aria-label', 'Message actions')
-      more.addEventListener('click', () => { dismissActions = showPocketSheet(more, 'Message actions', tools)?.dismiss })
+      const more = button('⋯', 'lp-message-more'); more.setAttribute('aria-label', '메시지 작업')
+      more.addEventListener('click', () => { dismissActions = showPocketSheet(more, '메시지 작업', tools)?.dismiss })
       bubble.appendChild(more)
     }
     if (!message.call && conversation.kind === 'group' && direction !== 'outbound' && senderActor) {
@@ -695,7 +695,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   if (eventList.childElementCount) { eventStrip.append(eventList); referenceSlot.append(eventStrip) }
   if (conversation.replyFailure && !busy && !host.readOnlyDevice) {
     const failure = conversation.replyFailure, card = el('aside', 'lp-reply-failure'); card.setAttribute('role', 'status')
-    const retry = button('Retry reply', 'lp-button lp-button-quiet'); retry.disabled = !host.generationAvailable
+    const retry = button('답장 다시 시도', 'lp-button lp-button-quiet'); retry.disabled = !host.generationAvailable
     retry.onclick = () => { retry.disabled = true; if (failure.retryMessageId) host.send('lumiphone:retry_message', { conversationId: conversation.id, messageId: failure.retryMessageId }); else host.generateReply(conversation.id, failure.speakerActorId) }
     card.append(el('strong', '', failure.kind === 'length' ? 'Reply hit the output limit' : 'Reply interrupted'), el('p', '', failure.message), retry); bubbles.append(card)
   }
@@ -710,9 +710,9 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   } else if (busy) {
     const pending = el('div', conversation.kind === 'group' ? 'lp-group-typing' : 'lp-bubble lp-bubble-pending')
     const busyActor = resolvePocketActor(host.state, busy.speakerContactId)
-    if (conversation.kind === 'group') pending.appendChild(el('span', '', `${busyActor?.name || 'Someone'} is typing…`))
+    if (conversation.kind === 'group') pending.appendChild(el('span', '', `${busyActor?.name || '누군가'} is typing…`))
     else pending.dataset.sender = 'contact'
-    pending.setAttribute('role', 'status'); pending.setAttribute('aria-label', conversation.kind === 'group' ? `${busyActor?.name || 'Someone'} is typing` : 'Contact is typing')
+    pending.setAttribute('role', 'status'); pending.setAttribute('aria-label', conversation.kind === 'group' ? `${busyActor?.name || '누군가'} is typing` : '상대방이 입력 중...')
     const dots = el('span', 'lp-typing-dots')
     dots.append(el('i'), el('i'), el('i'))
     pending.appendChild(dots)
@@ -729,7 +729,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     if (availability.state === 'arriving' && directContact && !host.readOnlyDevice) {
       const activeArrivalRelay = conversationRelays.some((entry) => entry.kind === 'arrival' && entry.status === 'pending' && (entry.continuation.state === 'launching' || entry.continuation.state === 'accepted' || entry.continuation.state === 'started'))
       if (!activeArrivalRelay) {
-        const continueButton = button('Continue to arrival', 'lp-handoff-action')
+        const continueButton = button('도착 장면으로 이어가기', 'lp-handoff-action')
         continueButton.type = 'button'
         continueButton.addEventListener('click', () => host.continueArrival(conversation.id))
         banner.appendChild(continueButton)
@@ -737,7 +737,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     }
     bubbles.appendChild(banner)
   }
-  if (!conversation.messages.length && !conversation.replyFailure) bubbles.appendChild(host.empty('Say hello', 'This thread is private to this Pocket roleplay state.'))
+  if (!conversation.messages.length && !conversation.replyFailure) bubbles.appendChild(host.empty('인사를 건네보세요', '이 대화는 현재 Pocket 롤플레이 상태 전용 비공개 스레드입니다.'))
 
   if (host.readOnlyDevice) {
     const inspect = el('div', 'lp-conversation-status', `Viewing ${resolvePocketActor(host.state, host.deviceOwnerActorId)?.name || 'this actor'}'s Pocket · inspection mode`)
@@ -755,22 +755,22 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   const compose = el('form', 'lp-compose')
   const sparkle = replyBusy ? button('■', 'lp-button lp-button-icon lp-reply-stop') : scenePresent || conversation.pause
     ? button('⋯', 'lp-button lp-button-icon lp-manual-reply')
-    : host.iconButton('sparkle', 'Generate one contact reply')
+    : host.iconButton('sparkle', '상대방 답장 1회 생성')
   const selectedGroupSpeaker = conversation.kind === 'group' && memberActorIds.includes(host.selectedGroupSpeakerId) ? host.selectedGroupSpeakerId : 'auto'
   const selectedGroupActor = selectedGroupSpeaker === 'auto' ? null : resolvePocketActor(host.state, selectedGroupSpeaker)
-  const generationLabel = conversation.kind === 'group' ? selectedGroupActor ? `Generate one reply from ${selectedGroupActor.name}` : 'Generate the next natural group burst' : 'Generate one contact reply'
+  const generationLabel = conversation.kind === 'group' ? selectedGroupActor ? `Generate one reply from ${selectedGroupActor.name}` : 'Generate the next natural group burst' : '상대방 답장 1회 생성'
   sparkle.setAttribute('aria-label', scenePresent ? 'Manually generate a reply while contact is here' : conversation.pause ? 'Manually generate a reply in paused conversation' : generationLabel)
   sparkle.title = scenePresent ? 'Manual reply — this contact is currently with you' : conversation.pause ? 'Manual reply — conversation is paused' : generationLabel
   if (replyBusy) {
-    sparkle.setAttribute('aria-label', 'Stop generating reply')
-    sparkle.title = 'Stop generating reply'
+    sparkle.setAttribute('aria-label', '답장 생성 중지')
+    sparkle.title = '답장 생성 중지'
   }
   sparkle.disabled = !host.generationAvailable && !replyBusy
   const speakerMenu = el('details', 'lp-speaker-menu')
   if (conversation.kind === 'group') {
     const summary = el('summary', '', selectedGroupActor ? `Next reply: ${selectedGroupActor.name} ×` : `${memberActorIds.length} participants · Auto speaker`)
     const sheet = el('div', 'lp-speaker-sheet')
-    sheet.appendChild(el('strong', '', 'Who replies?'))
+    sheet.appendChild(el('strong', '', '누가 답장할까요?'))
     const auto = button(`${selectedGroupSpeaker === 'auto' ? '✓ ' : ''}Auto`, 'lp-speaker-option')
     auto.addEventListener('click', () => { speakerMenu.open = false; host.selectGroupSpeaker(conversation.id, 'auto') })
     sheet.appendChild(auto)
@@ -794,17 +794,17 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
   textarea.addEventListener('focus', () => host.composerState(conversation.id, true))
   textarea.addEventListener('input', () => { host.updateDraft(conversation.id, textarea.value); host.composerState(conversation.id, true); resizeComposer() })
   textarea.addEventListener('blur', () => host.composerState(conversation.id, false))
-  const submit = host.iconButton('send', 'Send message')
+  const submit = host.iconButton('send', '메시지 전송')
   submit.type = 'submit'
   textarea.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
     event.preventDefault()
     compose.requestSubmit()
   })
-  textarea.setAttribute('aria-label', 'Message')
+  textarea.setAttribute('aria-label', '메시지')
   const inputShell = el('div', 'lp-compose-input')
   if (host.attach) {
-    const attach=button('','lp-compose-attach');attach.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';attach.type='button';attach.setAttribute('aria-label','Attach to message');attach.title='Attach to conversation';attach.setAttribute('aria-haspopup','menu');attach.setAttribute('aria-expanded','false')
+    const attach=button('','lp-compose-attach');attach.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';attach.type='button';attach.setAttribute('aria-label','메시지에 첨부');attach.title='대화에 첨부';attach.setAttribute('aria-haspopup','menu');attach.setAttribute('aria-expanded','false')
     attach.onclick=()=>host.attach!(conversation.id);inputShell.append(attach)
   }
   inputShell.append(textarea, submit)

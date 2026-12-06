@@ -92,7 +92,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
       const choice = button('', 'lp-lorebook-book'); choice.disabled = busy; choice.setAttribute('aria-pressed', String(book.id === activeBookId))
       choice.append(el('strong', '', book.name))
       const badges = el('span', 'lp-lorebook-badges')
-      for (const tag of book.attachedTo || []) badges.append(el('span', '', tag === 'chat' ? 'This chat' : 'Character'))
+      for (const tag of book.attachedTo || []) badges.append(el('span', '', tag === 'chat' ? '현재 채팅' : 'Character'))
       if (!badges.childElementCount) badges.append(el('span', '', 'Library'))
       choice.append(badges); choice.onclick = () => { void chooseBook(book) }; bookRows.append(choice)
     }

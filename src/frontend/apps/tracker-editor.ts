@@ -48,7 +48,7 @@ export function trackerEditor(host: TrackerViewHost, current: PhoneTracker | nul
   const kind = choice('유형', [['meter', '수치'], ['counter', '수량'], ['state', '상태'], ['field', '텍스트 필드'], ['timer', '타이머']], source.kind === 'state' && source.freeText ? 'field' : source.kind)
   const targets: TrackerTarget[] = ([
     { type: 'character', id: host.state.characterId, label: host.state.characterName },
-    { type: 'persona', id: host.state.pocketPersonaActorId, label: host.state.pocketPersona.displayName || 'You' },
+    { type: 'persona', id: host.state.pocketPersonaActorId, label: host.state.pocketPersona.displayName || '나' },
     ...listPocketActors(host.state).map(actor => ({ type: 'character' as const, id: actor.actorId, label: actor.name })),
     ...listPocketActors(host.state).map(actor => ({ type: 'relationship' as const, id: actor.actorId, label: `You & ${actor.name}` })),
     { type: 'scene', id: '', label: '현재 장면' }, { type: 'world', id: '', label: '세계관' }, { type: 'custom', id: '', label: '기타' },
@@ -72,7 +72,7 @@ export function trackerEditor(host: TrackerViewHost, current: PhoneTracker | nul
   const jev = sectionBlock('트래커 판정관', '최근 이야기 메시지로부터 이 값을 추정합니다. 불확실한 경우 현재 값을 유지합니다.')
   const question = el('textarea', 'lp-textarea'); question.maxLength = 240; question.value = source.jev?.question || `What is the current ${source.label.toLowerCase()}?`; question.placeholder = 'Ask one specific question about this target.'
   const confidence = el('input', 'lp-input'); confidence.type = 'number'; confidence.min = '0'; confidence.max = '1'; confidence.step = '.05'; confidence.value = String(source.jev?.minConfidence ?? .65)
-  const levels = el('textarea', 'lp-textarea'); levels.value = (source.jev?.levels.length ? source.jev.levels : [{ value: source.min, label: source.bands[0]?.label || 'Low' }, { value: (source.min + source.max) / 2, label: source.bands[Math.floor(source.bands.length / 2)]?.label || 'Moderate' }, { value: source.max, label: source.bands.at(-1)?.label || 'High' }]).map(level => `${level.value} | ${level.label}`).join('\n')
+  const levels = el('textarea', 'lp-textarea'); levels.value = (source.jev?.levels.length ? source.jev.levels : [{ value: source.min, label: source.bands[0]?.label || '최저' }, { value: (source.min + source.max) / 2, label: source.bands[Math.floor(source.bands.length / 2)]?.label || 'Moderate' }, { value: source.max, label: source.bands.at(-1)?.label || '최고' }]).map(level => `${level.value} | ${level.label}`).join('\n')
   const levelField = fieldBlock('Rubric', levels, '2–10 levels, low to high: value | description. Describe what each level looks like in the story.')
   jev.body.append(fieldBlock('Question', question), levelField, fieldBlock('Minimum confidence', confidence, '0–1. TypeSafe uses provider confidence; LLM confidence is an estimate.'))
   const visible = el('input'); visible.type = 'checkbox'; visible.checked = source.visibleToModel
@@ -101,8 +101,8 @@ export function trackerEditor(host: TrackerViewHost, current: PhoneTracker | nul
     clinical.body.append(fieldBlock(label, input)); return [key, input] as const
   })
   const alignment = sectionBlock('성향/진영 극단', '이 트래커 척도의 양 끝 명칭을 입력하세요.')
-  const lowLabel = el('input', 'lp-input'); lowLabel.value = source.alignment?.lowLabel || 'Outlaw'; lowLabel.maxLength = 80
-  const highLabel = el('input', 'lp-input'); highLabel.value = source.alignment?.highLabel || 'Paragon'; highLabel.maxLength = 80
+  const lowLabel = el('input', 'lp-input'); lowLabel.value = source.alignment?.lowLabel || '무법자'; lowLabel.maxLength = 80
+  const highLabel = el('input', 'lp-input'); highLabel.value = source.alignment?.highLabel || '모범'; highLabel.maxLength = 80
   alignment.body.append(fieldBlock('하한측 성향', lowLabel), fieldBlock('상한측 성향', highLabel))
   const range = el('div', 'lp-tracker-config-fields'); range.append(fieldBlock('최솟값', min), fieldBlock('최댓값', max), fieldBlock('초기화 값', initial), fieldBlock('단위', unit), stepField)
   const bandList = el('div', 'lp-band-list')

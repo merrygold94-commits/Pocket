@@ -76,7 +76,7 @@ export function renderStickerLibrary(h:NativeHost,root:HTMLElement,back:HTMLElem
 }
 
 export function stickerTray(options:{library:StickerLibrary;pack?:string;query?:string;remember?(pack:string,query:string):void;busy:boolean;send(id:string):void;close():void;manage():void}):HTMLElement {
-  const tray=el('section','st-chat-tray');tray.setAttribute('aria-label','Stickers');const head=el('header');head.append(el('strong','','스티커'),tool('스티커 보관함 관리','add',options.manage),tool('스티커 닫기','close',options.close));tray.append(head)
+  const tray=el('section','st-chat-tray');tray.setAttribute('aria-label','스티커');const head=el('header');head.append(el('strong','','스티커'),tool('스티커 보관함 관리','add',options.manage),tool('스티커 닫기','close',options.close));tray.append(head)
   const collection=stickerCollection({...options,verb:'보내기',choose:s=>options.send(s.id)});tray.append(collection.root)
   tray.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();options.close()}};return tray
 }

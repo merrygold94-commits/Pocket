@@ -296,7 +296,7 @@ export const LUMISTRY_STYLES_MODERN = `
 /* ---------- clarity pass (Modern only) ----------
    These rules sit above the shared polish layer (which loads last), so they use the
    full theme selector to win without !important. */
-/* header: "Back" stays on one line; decorative badge no longer looks like a notification */
+/* header: "뒤로" stays on one line; decorative badge no longer looks like a notification */
 .lumistry[data-lumistry-theme="modern"] .lumistry-brand {width:36px;height:36px;font-size:19px}
 /* Discover: three views read as one segmented control instead of three loose buttons */
 .lumistry[data-lumistry-theme="modern"] .lp-content > .lumistry-actions:has(> .lp-button[aria-pressed]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--md-soft);box-shadow:inset 0 0 0 1px var(--md-line)}

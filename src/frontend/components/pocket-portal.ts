@@ -37,7 +37,7 @@ function renderPowerControl(power: PocketPowerControl): HTMLElement {
 export function renderPocketPortal(view: PocketPortalView, navigate: (view: PocketPortalView) => void, content: HTMLElement | null, power?: PocketPowerControl): HTMLElement {
   const root = el('section', 'pocket-portal lumiphone-device-drawer')
   root.setAttribute('aria-label', 'Pocket')
-  const nav = el('nav', 'pocket-portal-nav'); nav.setAttribute('aria-label', 'Pocket navigation')
+  const nav = el('nav', 'pocket-portal-nav'); nav.setAttribute('aria-label', 'Pocket 탐색')
   const home = button('pocket', 'pocket-portal-wordmark'); home.setAttribute('aria-label', 'Pocket 홈'); home.onclick = () => navigate('home')
   nav.append(home, el('span', 'pocket-portal-mode', view === 'home' ? '손끝에서 닿는 세상' : view === 'devices' ? '롤플레이' : '자유 모드'))
   root.append(nav)
@@ -55,7 +55,7 @@ export function renderPocketPortal(view: PocketPortalView, navigate: (view: Pock
       ['devices', '스토리 속에서', '롤플레이', '현재 채팅에 담긴 휴대폰, 사람, 순간들.', '<rect x="35" y="9" width="42" height="68" rx="9"/><path d="M49 17h14M51 68h10M45 32h22M45 40h15"/><circle cx="87" cy="27" r="4"/><path d="M18 48h10m-5-5v10"/>'],
       ['freeform', '나만의 방식대로', '자유 모드', '페르소나를 선택하고 온전한 나만의 세상에 로그인하세요.', '<rect x="15" y="18" width="65" height="45" rx="8"/><path d="M27 32h35M27 41h24M32 63l-9 11V63"/><rect x="64" y="46" width="32" height="28" rx="6"/><path d="M73 56h14M73 63h9"/>'],
     ] as const) {
-      const card = button('', 'pocket-portal-destination'); card.setAttribute('aria-label', id === 'devices' ? 'Open Roleplay' : 'Open Freeform')
+      const card = button('', 'pocket-portal-destination'); card.setAttribute('aria-label', id === 'devices' ? '롤플레이 열기' : '자유 모드 열기')
       const artwork = el('span', 'pocket-portal-art'); artwork.setAttribute('aria-hidden', 'true')
       artwork.innerHTML = `<svg viewBox="0 0 112 88" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`
       const arrow = el('span', 'pocket-portal-arrow', '↗'); arrow.setAttribute('aria-hidden', 'true')

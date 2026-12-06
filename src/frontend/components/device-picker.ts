@@ -38,7 +38,7 @@ export function renderDevicePicker(state: PhoneState, selected: string, deviceKe
     row.dataset.persona = String(isPersona)
     row.dataset.pocketDeviceOwner = actorId
     row.dataset.pocketDeviceKey = deviceKey(actorId)
-    row.setAttribute('aria-label', `${isPersona || !latest ? 'Open' : 'Last interaction on'} ${actor.name}'s phone${actorId === selected ? ', current device' : ''}`)
+    row.setAttribute('aria-label', `${isPersona || !latest ? '열기' : 'Last interaction on'} ${actor.name}'s phone${actorId === selected ? ', current device' : ''}`)
     row.setAttribute('aria-pressed', String(actorId === selected))
     const avatar = el('span', 'lumiphone-device-avatar', actor.name.trim().slice(0, 1).toUpperCase() || '?')
     if (actor.avatarUrl) {
@@ -63,7 +63,7 @@ export function renderDevicePicker(state: PhoneState, selected: string, deviceKe
       }
     } else {
       if (latest && !compact) {
-        const preview = latest.message.call ? `Call ${latest.message.call.status}` : latest.message.text || (latest.message.imageId || latest.message.imageUrl ? 'Photo' : 'Message')
+        const preview = latest.message.call ? `Call ${latest.message.call.status}` : latest.message.text || (latest.message.imageId || latest.message.imageUrl ? 'Photo' : '메시지')
         const line = el('span', 'lumiphone-device-preview')
         line.append(glyph(latest.message.call ? 'call' : 'message'), el('span', '', preview)); identity.append(line)
         row.title = `${conversationTitleForDevice(state, latest.conversation, actorId)}: ${preview}`

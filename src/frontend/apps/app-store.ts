@@ -83,7 +83,7 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     rail.onkeydown = event => {
       if (event.target !== rail || ui.pending) return
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(rail.clientWidth * (event.key === 'ArrowRight' ? .9 : -.9)) }
-      else if (event.key === '홈' || event.key === 'End') { event.preventDefault(); rail.scrollLeft = event.key === '홈' ? 0 : rail.scrollWidth }
+      else if (event.key === '홈' || event.key === '종료') { event.preventDefault(); rail.scrollLeft = event.key === '홈' ? 0 : rail.scrollWidth }
     }
     controls.append(previous, next); heading.append(label, controls); section.append(heading, rail); rails.push({ node: rail, key, update }); discovery.append(section)
     return rail
@@ -97,7 +97,7 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
   const primaryAction = (app: Exclude<LauncherApp, 'appstore'>, context = '', focusKey = `app:${app}`) => {
     const meta = LAUNCHER_APPS.find(meta => meta.app === app)!
     const action = button('', 'lp-store-get'); action.dataset.storeFocus = focusKey
-    const update = () => { const verb = pocketAppInstalled(layout, app) ? 'Open' : 'Get'; action.textContent = verb; action.setAttribute('aria-label', `${verb} ${meta.label}${context ? ` from ${context}` : ''}`); action.disabled = Boolean(ui.pending) }
+    const update = () => { const verb = pocketAppInstalled(layout, app) ? '열기' : '받기'; action.textContent = verb; action.setAttribute('aria-label', `${verb} ${meta.label}${context ? ` from ${context}` : ''}`); action.disabled = Boolean(ui.pending) }
     installControls.push(update); update()
     action.onclick = () => { rememberScroll(); if (pocketAppInstalled(layout, app)) host.open(app); else { if (ui.filter && ui.filter !== 'all') ui.retainedApps = [...new Set([...(ui.retainedApps || []), app])]; host.install(app, true, focusKey) } }
     return action
@@ -108,7 +108,7 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     art.dataset.bannerApp = app; headline.append(el('span', 'lp-store-eyebrow', kicker), el('h3', '', title)); art.append(headline)
     const caption = el('div', 'lp-store-feature-caption'), icon = el('span', `lp-store-app-icon lp-icon-${app}`), copy = el('div')
     icon.append(launcherIcon(app)); copy.append(el('h3', '', LAUNCHER_APPS.find(meta => meta.app === app)!.label), el('span', '', POCKET_APP_DESCRIPTIONS[app][0]))
-    caption.append(icon, copy, primaryAction(app, 'Spotlight', `spotlight:${app}`)); card.append(art, caption); spotlight.append(card)
+    caption.append(icon, copy, primaryAction(app, '추천', `spotlight:${app}`)); card.append(art, caption); spotlight.append(card)
   }
   const everyday = collection('매일 쓰는 인기 앱', 'everyday')
   for (const app of ['messages', 'notes', 'gallery'] as const) {
@@ -117,7 +117,7 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
     tile.dataset.storeFocus = `everyday:${app}`
     const action = el('span', 'lp-store-tile-action')
     art.append(launcherIcon(app)); tile.append(art, el('strong', '', meta.label), el('span', 'lp-store-tile-tagline', POCKET_APP_DESCRIPTIONS[app][0]), action)
-    const update = () => { const installed = pocketAppInstalled(layout, app); tile.setAttribute('aria-label', `${installed ? 'Open' : 'Get'} ${meta.label} from Everyday favorites`); action.textContent = installed ? 'Open ↗' : 'Get +'; tile.disabled = Boolean(ui.pending) }; installControls.push(update); update()
+    const update = () => { const installed = pocketAppInstalled(layout, app); tile.setAttribute('aria-label', `${installed ? '열기' : '받기'} ${meta.label} from Everyday favorites`); action.textContent = installed ? 'Open ↗' : 'Get +'; tile.disabled = Boolean(ui.pending) }; installControls.push(update); update()
     tile.onclick = () => { rememberScroll(); if (pocketAppInstalled(layout, app)) host.open(app); else host.install(app, true, `everyday:${app}`) }; everyday.append(tile)
   }
   content.append(discovery)
@@ -161,7 +161,7 @@ export function renderAppStore(host: AppStoreHost): HTMLDivElement {
   for (const app of ['twitter', 'discord', 'instagram', 'tumblr'] as const) {
     const row = el('div', 'lp-store-feature-caption'), art = el('span', `lp-store-app-icon lp-icon-${app}`), copy = el('div')
     art.append(launcherIcon(app)); copy.append(el('h3', '', LAUNCHER_APPS.find(meta => meta.app === app)!.label), el('span', '', POCKET_APP_DESCRIPTIONS[app][0]))
-    row.append(art, copy, primaryAction(app, 'Socials', `socials:${app}`)); soon.append(row)
+    row.append(art, copy, primaryAction(app, '소셜', `socials:${app}`)); soon.append(row)
   }
   discovery.insertBefore(soon, everyday.parentElement)
   const note = el('p', 'lp-store-note', '앱을 삭제하면 이 폰 화면에서만 숨겨집니다. 저장된 데이터와 레이아웃은 안전하게 유지됩니다.')

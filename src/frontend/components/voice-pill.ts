@@ -83,7 +83,7 @@ export function buildVoicePill(options: {
   const setPlaying = (playing: boolean) => {
     root.classList.toggle('is-playing', playing)
     playButton.setAttribute('aria-pressed', String(playing))
-    playButton.setAttribute('aria-label', `${playing ? 'Stop' : 'Play'} voice message from ${senderName}`)
+    playButton.setAttribute('aria-label', `${playing ? '중지' : '재생'} voice message from ${senderName}`)
     playButton.replaceChildren(pocketIcon(playing ? 'pause' : 'play'))
   }
 

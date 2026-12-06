@@ -22,8 +22,8 @@ export function eventStripe(message: PhoneMessage, conversationId: string, host:
   row.append(icon,text)
   const actions=el('div','lp-plan-stripe-actions')
   if(pending){
-    const review=button(update?'검토':'일정 잡기','lp-plan-stripe-action');review.setAttribute('aria-label',`${update?'Review event update':'Schedule event'}: ${invite.title}`);review.onclick=()=>host.scheduleEventSuggestion(conversationId,message.id)
+    const review=button(update?'검토':'일정 잡기','lp-plan-stripe-action');review.setAttribute('aria-label',`${update?'Review event update':'일정 예약'}: ${invite.title}`);review.onclick=()=>host.scheduleEventSuggestion(conversationId,message.id)
     const dismiss=button('×','lp-plan-stripe-dismiss');dismiss.setAttribute('aria-label',`${update?'Keep current event':'Decline invitation'}: ${invite.title}`);dismiss.title=update?'현재 이벤트 유지':'초대 거절';dismiss.onclick=()=>host.declineEventSuggestion(conversationId,message.id);actions.append(review,dismiss)
-  } else if(invite.scheduledEventId&&host.quickstartEvent){const start=button('Start','lp-plan-stripe-action');start.setAttribute('aria-label',`Quickstart event: ${invite.title}`);start.onclick=()=>host.quickstartEvent!(conversationId,invite.scheduledEventId!);actions.append(start)}
+  } else if(invite.scheduledEventId&&host.quickstartEvent){const start=button('시작','lp-plan-stripe-action');start.setAttribute('aria-label',`Quickstart event: ${invite.title}`);start.onclick=()=>host.quickstartEvent!(conversationId,invite.scheduledEventId!);actions.append(start)}
   row.append(actions);return row
 }

@@ -61,7 +61,7 @@ export function renderContactDirectory(host: ContactsViewHost): HTMLDivElement {
   page.classList.add('lp-directory')
   const top=el('div','lp-directory-sticky'), search=searchBox('연락처 검색',ui.query||''), filters=el('div','lp-directory-pills')
   filters.setAttribute('role','group');filters.setAttribute('aria-label','연락처 필터')
-  const group=el('select','lp-select');group.setAttribute('aria-label','Contact group')
+  const group=el('select','lp-select');group.setAttribute('aria-label','연락처 그룹')
   group.append(new Option('모든 그룹',''))
   for(const item of host.state.contactGroups||[])group.append(new Option(item.name,item.id))
   group.value=ui.groupId||''; group.hidden=ui.filter!=='groups'
@@ -191,7 +191,7 @@ export function renderContactImport(host: ContactsViewHost): HTMLDivElement {
 export function renderNpcBank(host: ContactsViewHost): HTMLDivElement {
   const ui=session(host),entry=host.npcBank.find(item=>item.id===ui.bankDetail),cast=host.bankGroups.find(item=>item.id===ui.castDetail)
   const {page,content}=host.page(entry?.name||cast?.name||'NPC 뱅크',entry?'재사용 가능한 프로필':cast?'휴대용 캐스트':`${host.npcBank.length} people · ${host.bankGroups.length} casts`,
-    entry?{label:'수정',callback:()=>host.select(entry.id,'bank-entry')}:cast?{label:'수정',callback:()=>host.selectGroup(cast.id,'cast-config')}:ui.bankTab==='casts'?{label:'New cast',callback:()=>host.selectGroup('','cast-config')}:undefined)
+    entry?{label:'수정',callback:()=>host.select(entry.id,'bank-entry')}:cast?{label:'수정',callback:()=>host.selectGroup(cast.id,'cast-config')}:ui.bankTab==='casts'?{label:'새 캐스트',callback:()=>host.selectGroup('','cast-config')}:undefined)
   page.classList.add('lp-directory','lp-npc-library')
   if(entry||cast){
     page.querySelector<HTMLElement>('.lp-nav-title')?.setAttribute('tabindex','-1')
@@ -234,7 +234,7 @@ export function renderNpcBank(host: ContactsViewHost): HTMLDivElement {
   for(const [key,label] of [['npcs','NPC'],['casts','캐스트']] as const){
     const tab=button(label,'lp-directory-pill');tab.id='lp-bank-tab-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panelId);tab.setAttribute('aria-selected',String((ui.bankTab||'npcs')===key));tab.tabIndex=(ui.bankTab||'npcs')===key?0:-1
     tab.onclick=()=>{ui.bankTab=key;ui.bankScroll=0;rerenderBank(host);requestAnimationFrame(()=>document.getElementById('lp-bank-tab-'+key)?.focus({preventScroll:true}))}
-    tab.onkeydown=event=>{if(['ArrowLeft','ArrowRight','홈','End'].includes(event.key)){event.preventDefault();const next=key==='npcs'?'casts':'npcs';ui.bankTab=event.key==='홈'?'npcs':event.key==='End'?'casts':next;rerenderBank(host);requestAnimationFrame(()=>document.getElementById('lp-bank-tab-'+ui.bankTab)?.focus())}}
+    tab.onkeydown=event=>{if(['ArrowLeft','ArrowRight','홈','종료'].includes(event.key)){event.preventDefault();const next=key==='npcs'?'casts':'npcs';ui.bankTab=event.key==='홈'?'npcs':event.key==='종료'?'casts':next;rerenderBank(host);requestAnimationFrame(()=>document.getElementById('lp-bank-tab-'+ui.bankTab)?.focus())}}
     tabs.append(tab)
   }
   list.setAttribute('aria-labelledby','lp-bank-tab-'+(ui.bankTab||'npcs'))

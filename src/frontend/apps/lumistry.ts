@@ -345,8 +345,8 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
     if(h.ui.editorSource!==p){h.ui.editorSource=p;h.ui.editorInitial=profileEditSignature(p);}
     card.addEventListener('submit', e => e.preventDefault());
     const section=h.ui.characterSection||'identity';
-    if(self){const nav=el('nav','lumistry-library-actions');nav.setAttribute('aria-label','Character Studio sections');for(const [id,name] of [['identity','Basics'],['appearance','외모'],['details','More details']]){const b=act(name,()=>{h.ui.characterSection=id;h.render();});b.setAttribute('aria-current',section===id?'page':'false');nav.append(b);}card.append(nav);}
-    if(!self||section==='identity'){card.append(el('h2', 'lp-title', self ? 'Your Lumistry profile' : 'Review profile draft'), control('Display name / alias', p.alias, v => p.alias = v), control('Age', String(p.age || ''), v => p.age = Number(v), 'number'), choices('Pronouns', p.pronouns, DATING_OPTIONS.pronouns, v => p.pronouns = v), control('About me', p.bio, v => p.bio = v, 'textarea'));
+    if(self){const nav=el('nav','lumistry-library-actions');nav.setAttribute('aria-label','Character Studio sections');for(const [id,name] of [['identity','기본 정보'],['appearance','외모'],['details','상세 정보']]){const b=act(name,()=>{h.ui.characterSection=id;h.render();});b.setAttribute('aria-current',section===id?'page':'false');nav.append(b);}card.append(nav);}
+    if(!self||section==='identity'){card.append(el('h2', 'lp-title', self ? 'Your Lumistry profile' : 'Review profile draft'), control('Display name / alias', p.alias, v => p.alias = v), control('Age', String(p.age || ''), v => p.age = Number(v), 'number'), choices('대명사', p.pronouns, DATING_OPTIONS.pronouns, v => p.pronouns = v), control('자기소개', p.bio, v => p.bio = v, 'textarea'));
     const anon = el('label', 'lp-row'), check = el('input');
     check.type = 'checkbox';
     check.checked = p.anonymous;
@@ -354,7 +354,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
     anon.append(check, el('span', 'lp-copy', 'Anonymous profile — use an alias and optional photos'));
     card.append(anon);}
     if(!self||section==='appearance'){
-    const looks=el('details','lumistry-editor-appearance');looks.dataset.lumistryDetail='profile-appearance';looks.append(el('summary','','Physical appearance'),el('p','lp-copy','These details guide your photos. Public profile selections and private interests are edited separately.'));
+    const looks=el('details','lumistry-editor-appearance');looks.dataset.lumistryDetail='profile-appearance';looks.append(el('summary','','외모 묘사'),el('p','lp-copy','These details guide your photos. Public profile selections and private interests are edited separately.'));
     if(p.person){const labels:Record<string,string>={tags:'Species / overall appearance',skin:'Skin, fur or scales',face:'Face',eyes:'Eyes',hair:'Hair',build:'Build',height:'Height',distinctive:'Distinctive features',usualStyle:'Usual clothing & style'};for(const [key,label] of Object.entries(labels)){if(key==='height'&&!p.person.appearance.height)continue;looks.append(control(label,p.person.appearance[key as keyof typeof p.person.appearance]||'',v=>(p.person!.appearance as Record<string,string>)[key]=v,'textarea'));}}
     else looks.append(control('외모',p.phoneProfile.appearance,v=>p.phoneProfile.appearance=v,'textarea'));
     if(self){looks.open=true;looks.dataset.forceOpen='true';}
@@ -403,7 +403,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
             dossier.append(section);
         }
         const a = person.availability;
-        if (!self) dossier.append(control('Daily routine', a.routine, v => a.routine = v, 'textarea'), control('App habits', a.appHabits, v => a.appHabits = v, 'textarea'), control('Typical reply minimum (seconds)', String(a.minReplySeconds), v => a.minReplySeconds = Number(v), 'number'), control('Typical reply maximum (seconds)', String(a.maxReplySeconds), v => a.maxReplySeconds = Number(v), 'number'));
+        if (!self) dossier.append(control('일상 루틴', a.routine, v => a.routine = v, 'textarea'), control('앱 사용 습관', a.appHabits, v => a.appHabits = v, 'textarea'), control('Typical reply minimum (seconds)', String(a.minReplySeconds), v => a.minReplySeconds = Number(v), 'number'), control('Typical reply maximum (seconds)', String(a.maxReplySeconds), v => a.maxReplySeconds = Number(v), 'number'));
         privateSection.append(dossier);
     }
     if (!self && p.photoPlan.length) {
@@ -411,7 +411,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
         plans.append(el('summary', '', 'Individual photo descriptions'));
         p.photoPlan.forEach((plan, i) => {
             const row = el('div', 'lp-stack');
-            row.append(el('h3', 'lp-title', `Photo ${i + 1}`), control('Caption', plan.caption, v => plan.caption = v), control('What the photo shows', plan.description, v => plan.description = v, 'textarea'), control(plan.visual ? 'Fallback prompt (editing switches to custom prompt)' : 'Image prompt', plan.prompt, v => { plan.prompt = v; plan.visual = undefined; }, 'textarea'));
+            row.append(el('h3', 'lp-title', `Photo ${i + 1}`), control('캡션', plan.caption, v => plan.caption = v), control('What the photo shows', plan.description, v => plan.description = v, 'textarea'), control(plan.visual ? 'Fallback prompt (editing switches to custom prompt)' : 'Image prompt', plan.prompt, v => { plan.prompt = v; plan.visual = undefined; }, 'textarea'));
             if (plan.visual) {
                 const visual = plan.visual, fields = el('details');
                 fields.append(el('summary', '', 'Structured generation plan'));
@@ -432,7 +432,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
     }
     card.append(privateSection);}
     card.append(el('p', 'lp-copy', 'Public fields are visible to matches. Private fields are in-character secrets; relevant facts can still be sent to your model/provider as private context. Comma-separate multiple values.'));
-    const save = act(self ? 'Save profile' : 'Accept NPC', () => {if(self)h.ui.profileDiffPending=publicProfileDiff(datingFor(h.state,h.owner).self,p);h.action(self ? 'self' : h.ui.editingNpc ? 'edit' : 'accept', { profile: p, ...(self&&h.ui.selfBaseline!==undefined?{baseline:h.ui.selfBaseline}:{}) });}, true, 'check');
+    const save = act(self ? '프로필 저장' : 'Accept NPC', () => {if(self)h.ui.profileDiffPending=publicProfileDiff(datingFor(h.state,h.owner).self,p);h.action(self ? 'self' : h.ui.editingNpc ? 'edit' : 'accept', { profile: p, ...(self&&h.ui.selfBaseline!==undefined?{baseline:h.ui.selfBaseline}:{}) });}, true, 'check');
     save.disabled = h.ui.busy;
     const bar=el('div','lumistry-save-bar'),dirty=el('span','','Review your draft');dirty.setAttribute('role','status');
     const discard=act(self?'Discard character edits':'Discard draft',()=>{clearProfileEditor(h.ui);h.render();},false,'x');
@@ -483,14 +483,14 @@ function profileCard(h: DatingHost, p: DatingProfile, canManage = false): HTMLEl
         nextHero.classList.add('lumistry-hero');
         if (inventory.length > 1) {
             const pagination = el('div', 'lumistry-photo-pagination');
-            pagination.setAttribute('aria-label', 'Profile photos');
+            pagination.setAttribute('aria-label', '프로필 사진');
             inventory.forEach((_, i) => {
                 const dot = button('', 'lumistry-photo-segment'); dot.setAttribute('aria-label', `Photo ${i + 1} of ${inventory.length}`);
                 dot.setAttribute('aria-current', i === index ? 'true' : 'false');
                 dot.addEventListener('click', () => showPhoto(i, `Photo ${i + 1} of ${inventory.length}`)); pagination.append(dot);
             });
             nextHero.append(pagination);
-            for (const [label, offset, cls, ico] of [['Previous photo', -1, 'previous', 'chevronLeft'], ['Next photo', 1, 'next', 'chevronRight']] as const) {
+            for (const [label, offset, cls, ico] of [['이전 사진', -1, 'previous', 'chevronLeft'], ['다음 사진', 1, 'next', 'chevronRight']] as const) {
                 const arrow = act(label, () => showPhoto((index + offset + inventory.length) % inventory.length, label), false, ico);
                 arrow.classList.add('lumistry-photo-arrow', 'lumistry-photo-' + cls);
                 arrow.setAttribute('aria-label', label); nextHero.append(arrow);
@@ -564,7 +564,7 @@ function profileCard(h: DatingHost, p: DatingProfile, canManage = false): HTMLEl
         const rewriting=el('details','lp-stack');rewriting.append(el('summary','','Rewrite one public item'));
         const item=el('select','lp-select');item.setAttribute('aria-label','Public item to rewrite');
         const addItem=(value:string,label:string)=>{const option=el('option','',label);option.value=value;item.append(option);};
-        addItem('bio','Bio');p.person?.prompts.forEach((_q,i)=>addItem(`answer:${i}`,`Answer ${i+1}`));p.photoPlan.forEach((_plan,i)=>addItem(`caption:${i}`,`Caption ${i+1}`));
+        addItem('bio','소개');p.person?.prompts.forEach((_q,i)=>addItem(`answer:${i}`,`Answer ${i+1}`));p.photoPlan.forEach((_plan,i)=>addItem(`caption:${i}`,`Caption ${i+1}`));
         const rewrite=act('다시 쓰기 초안 작성',()=>{const [target,index]=item.value.split(':');h.action('rewrite_item',{profileId:p.id,target,...(index!==undefined?{index:Number(index)}:{})});},false,'sparkle');rewrite.disabled=!h.generation||!!h.ui.profileBusy;rewriting.append(item,rewrite);actions.append(rewriting);
         actions.append(generate, act('갤러리에서 선택', () => h.gallery(p.id), false, 'image'));
         const currentPhoto = () => inventory[h.ui.photoIndex[p.id] || 0]?.photo;
@@ -610,7 +610,7 @@ function connectionActions(h: DatingHost, p: DatingProfile, x: DatingDecision): 
     const card = el('div', 'lumistry-connection-actions lp-stack');
     if (x.status === 'matched' && x.conversationId) {
         card.append(act('데이트 채팅 열기', () => h.openConversation(x.conversationId!), true, 'chat'));
-        if(h.planDate)card.append(act('Plan a date',()=>h.planDate!(x.conversationId!)));
+        if(h.planDate)card.append(act('데이트 계획하기',()=>h.planDate!(x.conversationId!)));
         card.append(renderAgreedDateSummaries(h.state,h.owner,x.conversationId,id=>h.openTimeline?.(id)));
         if (p.privateFields.photoOpener && !h.state.conversations.find(c => c.id === x.conversationId)?.messages.length) {
             const opener = act('받는 사진 만들기', () => h.action('photo', { profileId: p.id, incoming: true }), false, 'camera');
@@ -625,7 +625,7 @@ function connectionActions(h: DatingHost, p: DatingProfile, x: DatingDecision): 
         check.checked = agreed;
         check.addEventListener('change', () => { agreed = check.checked; ordinary.disabled = !agreed || h.ui.busy; });
         label.append(check, el('span', 'lp-copy', 'Both characters have agreed to exchange contact details.'));
-        const ordinary = act('Open ordinary Messages', () => {
+        const ordinary = act('일반 메시지 열기', () => {
             if (agreed)
                 h.action('exchange', { profileId: p.id, confirmed: true });
         }, false, 'chat');
@@ -642,7 +642,7 @@ function connectionActions(h: DatingHost, p: DatingProfile, x: DatingDecision): 
     return card;
 }
 function connectionStatus(x: DatingDecision): string {
-    return x.status === 'error' ? 'Needs attention' : x.status === 'evaluating' ? 'Checking interest' : x.status === 'pending' ? 'Pending' : x.status === 'matched' ? 'Matched' : title(x.status);
+    return x.status === 'error' ? 'Needs attention' : x.status === 'evaluating' ? 'Checking interest' : x.status === 'pending' ? '대기 중' : x.status === 'matched' ? '매치됨' : title(x.status);
 }
 function matchTile(h: DatingHost, p: DatingProfile, x: DatingDecision): HTMLElement {
     const tile = button('', 'lumistry-match-card'); tile.setAttribute('aria-label', `${p.alias}, ${p.age} · ${connectionStatus(x)} · View profile`);
@@ -661,7 +661,7 @@ function inboxRow(h: DatingHost, p: DatingProfile, x: DatingDecision, cachedConv
     const latest = c.messages.filter(m => m.sender !== 'system').at(-1);
     top.append(el('strong', '', p.alias));
     if (latest) { const time = el('time', '', formatTime(latest.createdAt)); time.dateTime = latest.createdAt; top.append(time); }
-    const preview = latest ? `${latest.sender === 'persona' ? 'You: ' : ''}${latest.text || (latest.datingPhoto || latest.imageId ? 'Photo' : 'Message')}` : 'You matched. Say hello.';
+    const preview = latest ? `${latest.sender === 'persona' ? 'You: ' : ''}${latest.text || (latest.datingPhoto || latest.imageId ? 'Photo' : '메시지')}` : '매치되었습니다. 인사를 건네보세요.';
     copy.append(top, el('span', 'lumistry-inbox-preview', preview)); row.append(avatar, copy);
     const unread = conversationUnreadForDevice(h.state, c, h.owner);
     row.dataset.datingConversation=c.id;row.dataset.unreadCount=String(unread);
@@ -675,7 +675,7 @@ function sectionHeading(titleText: string, subtitle: string): HTMLElement {
 
 function savedProfileControls(h:DatingHost):HTMLElement {
  const box=el('details','lp-card lp-stack lumistry-saved-profiles');box.dataset.lumistryDetail='saved-profiles';
- box.append(el('summary','','Saved dating profiles'),el('p','lp-copy','Keep private reusable copies for your other chats. Load a copy to review it, then Save profile to apply. Matches and conversations stay in their original chat.'));
+ box.append(el('summary','','저장된 데이팅 프로필'),el('p','lp-copy','Keep private reusable copies for your other chats. Load a copy to review it, then Save profile to apply. Matches and conversations stay in their original chat.'));
  const refresh=act(h.ui.savedProfiles?'Refresh saved copies':'Browse saved copies',()=>h.action('saved_profile_list'));refresh.disabled=h.ui.busy;box.append(refresh);
  const entries=h.ui.savedProfiles;
  if(entries){
@@ -746,7 +746,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     }
     const tabs = el('nav', 'lumistry-tabs');
     tabs.setAttribute('aria-label', 'Lumistry tabs');
-    for (const [key, label, ico] of [['discover', 'Discover', 'flask'], ['matches', 'Matches', 'molecule'], ['inbox', 'Inbox', 'testChat'], ['self', 'Me', 'beakerPerson']]) {
+    for (const [key, label, ico] of [['discover', '탐색', 'flask'], ['matches', '매치', 'molecule'], ['inbox', '받은편지함', 'testChat'], ['self', '내 정보', 'beakerPerson']]) {
         const b = act(label, () => {
             if(profileEditorDirty(h.ui)){h.ui.editorLeave=()=>{clearProfileEditor(h.ui);h.ui.tab=key;h.render();};h.render();return;}
             if(h.ui.preferenceDraft&&preferenceDraftDirty(h.ui.preferenceDraft)){h.ui.preferenceLeave=()=>{h.ui.preferenceDraft=undefined;h.ui.selfPage=undefined;h.ui.tab=key;h.render();};h.render();return;}
@@ -765,13 +765,13 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     page.append(tabs);
     const content = el('div', 'lp-content');
     const d = datingFor(h.state, h.owner);
-    if(h.matchNotices?.length){const notices=h.matchNotices,notice=el('section','lumistry-match-notice');const key=JSON.stringify(notices.map(n=>[n.profileId,n.conversationId,n.forced])),fresh=h.ui.matchNoticeKey!==key;h.ui.matchNoticeKey=key;notice.dataset.new=String(fresh);notice.setAttribute('role',fresh?'status':'region');notice.setAttribute('aria-label','New matches');notice.setAttribute('aria-live',fresh?'polite':'off');notice.append(el('strong','',notices.length>1?`${notices.length} new matches`:notices[0].forced?'Match created':'You liked each other.'));for(const n of notices){const person=d.profiles.find(p=>p.id===n.profileId);notice.append(act(`Say hello${notices.length>1?' to '+(person?.alias||'your match'):''}`,()=>{h.dismissMatchNotices?.();h.openConversation(n.conversationId);}));}notice.append(act('닫기',()=>{h.dismissMatchNotices?.();h.render();}));content.append(notice);}
+    if(h.matchNotices?.length){const notices=h.matchNotices,notice=el('section','lumistry-match-notice');const key=JSON.stringify(notices.map(n=>[n.profileId,n.conversationId,n.forced])),fresh=h.ui.matchNoticeKey!==key;h.ui.matchNoticeKey=key;notice.dataset.new=String(fresh);notice.setAttribute('role',fresh?'status':'region');notice.setAttribute('aria-label','새 매치');notice.setAttribute('aria-live',fresh?'polite':'off');notice.append(el('strong','',notices.length>1?`${notices.length} new matches`:notices[0].forced?'Match created':'You liked each other.'));for(const n of notices){const person=d.profiles.find(p=>p.id===n.profileId);notice.append(act(`Say hello${notices.length>1?' to '+(person?.alias||'your match'):''}`,()=>{h.dismissMatchNotices?.();h.openConversation(n.conversationId);}));}notice.append(act('닫기',()=>{h.dismissMatchNotices?.();h.render();}));content.append(notice);}
 
     page.append(content);
     const preferenceScope=JSON.stringify([h.state.chatId,h.state.characterId,h.owner]);
     if(h.ui.preferenceDraft&&h.ui.preferenceDraft.scope!==preferenceScope){h.ui.preferenceDraft=undefined;h.ui.preferenceLeave=undefined;h.ui.selfPage=undefined;}
-    if(h.ui.editorLeave){const warning=el('section','lp-card lp-stack');warning.setAttribute('role','alertdialog');warning.setAttribute('aria-label','Unsaved profile changes');warning.append(el('h2','lp-title','Unsaved changes'),el('p','lp-copy','Keep editing or discard this draft. Your saved profile has not changed.'),act('Keep editing',()=>{h.ui.editorLeave=undefined;h.render();}),act('Discard changes and leave',()=>{const go=h.ui.editorLeave;clearProfileEditor(h.ui);go?.();h.render();},false,undefined,true));content.append(warning);return page;}
-    if(h.ui.preferenceLeave){const warning=el('div','lp-card lp-stack');warning.dataset.draftWarning='true';warning.setAttribute('role','alertdialog');warning.setAttribute('aria-label','Unsaved preferences');warning.append(el('h2','lp-title','Unsaved preferences'),el('p','lp-copy','Keep editing or discard this draft before leaving. Saved preferences have not changed.'),act('Keep editing',()=>{h.ui.preferenceLeave=undefined;h.render();}),act('Discard changes and leave',()=>{const go=h.ui.preferenceLeave;h.ui.preferenceLeave=undefined;go?.();h.render();},false,undefined,true));content.append(warning);return page;}
+    if(h.ui.editorLeave){const warning=el('section','lp-card lp-stack');warning.setAttribute('role','alertdialog');warning.setAttribute('aria-label','Unsaved profile changes');warning.append(el('h2','lp-title','Unsaved changes'),el('p','lp-copy','Keep editing or discard this draft. Your saved profile has not changed.'),act('계속 편집',()=>{h.ui.editorLeave=undefined;h.render();}),act('Discard changes and leave',()=>{const go=h.ui.editorLeave;clearProfileEditor(h.ui);go?.();h.render();},false,undefined,true));content.append(warning);return page;}
+    if(h.ui.preferenceLeave){const warning=el('div','lp-card lp-stack');warning.dataset.draftWarning='true';warning.setAttribute('role','alertdialog');warning.setAttribute('aria-label','Unsaved preferences');warning.append(el('h2','lp-title','Unsaved preferences'),el('p','lp-copy','Keep editing or discard this draft before leaving. Saved preferences have not changed.'),act('계속 편집',()=>{h.ui.preferenceLeave=undefined;h.render();}),act('Discard changes and leave',()=>{const go=h.ui.preferenceLeave;h.ui.preferenceLeave=undefined;go?.();h.render();},false,undefined,true));content.append(warning);return page;}
     const settingsTools=h.ui.tab==='settings'?el('details','lp-card lumistry-settings-section'):undefined;
     const diagnostics=el('div','lp-stack');
     if(settingsTools)settingsTools.append(el('summary','','Troubleshooting & archives'),diagnostics,qualityTools(d));
@@ -783,7 +783,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
 
     if (h.ui.tab === 'filters') {
         content.append(renderSimpleFilters(h,d,{ageRange,choices,height:(value,change)=>heightControl(h,value,change,true)}));
-        const extras=el('details');extras.append(el('summary','','Your private interests · separate from filters'),act('My interests',()=>{h.ui.tab='self';h.ui.selfPage='interests';h.render();}),act('세계관 및 고급 설정',()=>openPanel(h,'settings')));content.append(extras);
+        const extras=el('details');extras.append(el('summary','','Your private interests · separate from filters'),act('내 관심사',()=>{h.ui.tab='self';h.ui.selfPage='interests';h.render();}),act('세계관 및 고급 설정',()=>openPanel(h,'settings')));content.append(extras);
         return page;
     }
     if (h.ui.tab === 'self' && (!d.self || h.ui.selfEditing)) page.dataset.lumistryView = 'self:edit';
@@ -881,7 +881,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         if (h.ui.profileBusy)
             status.append(act(imageChecking?'Cancel image inspection':worldReading?'Cancel world reading':'Cancel profile generation', () => h.action('cancel_profiles'), false, 'x'));
         else
-            status.append(act('Dismiss', () => { h.ui.profileStatus = ''; h.ui.profileError = ''; h.ui.profileAction=undefined; h.render(); }));
+            status.append(act('닫기', () => { h.ui.profileStatus = ''; h.ui.profileError = ''; h.ui.profileAction=undefined; h.render(); }));
         content.append(status);
     }
     if (h.ui.error) {
@@ -898,7 +898,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     }
     if (h.ui.photoTarget) {
         const p = h.ui.photoTarget, box = el('div', 'lp-card lp-stack');
-        box.append(control('Photo description', h.ui.photoBrief || '', v => h.ui.photoBrief = v, 'textarea'), act('사진 1장 생성', () => h.action('photo', { profileId: p, description: h.ui.photoBrief || '' }), true, 'camera'), act('뒤로', () => { h.ui.photoTarget = undefined; h.render(); }, false, 'chevronLeft'));
+        box.append(control('사진 설명', h.ui.photoBrief || '', v => h.ui.photoBrief = v, 'textarea'), act('사진 1장 생성', () => h.action('photo', { profileId: p, description: h.ui.photoBrief || '' }), true, 'camera'), act('뒤로', () => { h.ui.photoTarget = undefined; h.render(); }, false, 'chevronLeft'));
         content.append(box);
         return page;
     }
@@ -979,7 +979,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
             preview.append(el('h2', 'lp-title', 'Review setting suggestions'), control('World context', h.ui.worldContext || '', v => h.ui.worldContext = v, 'textarea'));
             for (const w of h.ui.world)
                 preview.append(control('Category name', w.label, v => w.label = v), control(`${w.label} options`, w.options.join(', '), v => w.options = v.split(',').map(x => x.trim()).filter(Boolean)));
-            preview.append(act('제안 수락', () => h.action('world_accept', { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, 'check'), act('Discard', () => { h.ui.world = undefined; h.render(); }, false, 'x'));
+            preview.append(act('제안 수락', () => h.action('world_accept', { worldFields: h.ui.world, worldContext: h.ui.worldContext }), true, 'check'), act('버리기', () => { h.ui.world = undefined; h.render(); }, false, 'x'));
             worldOverview.append(preview);
         }
 
@@ -1077,26 +1077,26 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         }
         if(h.ui.selfPage==='play'){content.append(act('Back to Me',()=>go(''),false,'chevronLeft'),renderSimplePlay(h,d));return page;}
         if(h.ui.selfPage==='type'){
-            content.append(sectionHeading('My Type','Personal attraction and discovery rules are separate choices.'),act('Back to Me',()=>go(''),false,'chevronLeft'),act('My interests',()=>go('interests'),true),el('p','lp-copy','Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters.'),act('탐색 필터',()=>openPanel(h,'filters')),el('p','lp-copy',`${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter(f=>f.mode==='required'&&f.value).length} strict requirements`));return page;
+            content.append(sectionHeading('My Type','Personal attraction and discovery rules are separate choices.'),act('Back to Me',()=>go(''),false,'chevronLeft'),act('내 관심사',()=>go('interests'),true),el('p','lp-copy','Your private attraction library does not automatically change who Discover requires. Set preferences or must-haves explicitly in Discovery filters.'),act('탐색 필터',()=>openPanel(h,'filters')),el('p','lp-copy',`${d.filters.minAge}–${d.filters.maxAge} · ${Object.values(d.filters.fields).filter(f=>f.mode==='required'&&f.value).length} strict requirements`));return page;
         }
         if(h.ui.selfPage!=='profile'){
-            content.append(sectionHeading('Me','Make it yours.'));
+            content.append(sectionHeading('내 정보','Make it yours.'));
             const hub=el('div','lumistry-me-grid');
             const destination=(name:string,summary:string,fn:()=>void)=>{const b=act('',fn);b.classList.add('lumistry-settings-destination');b.append(el('strong','',name),el('span','lp-copy',summary));return b;};
-            hub.append(destination('My profile',d.self?d.self.alias+' · identity, appearance and dating card':'Create your dating profile',()=>go('character')),destination('Who I want',`${d.filters.minAge}–${d.filters.maxAge} · your dating preferences`,()=>openPanel(h,'filters')),destination('How it feels','Tone, adult content and boundaries',()=>go('play')));
-            const more=el('details','lumistry-me-more');more.append(el('summary','','More'),act('My interests',()=>go('interests')),act('빠른 설정 · 8가지 선택 항목',()=>{h.ui.setupQuick=true;h.ui.settingsPage='setup';openPanel(h,'settings','setup');}),act('고급 설정',()=>openPanel(h,'settings')));content.append(hub,more);return page;
+            hub.append(destination('내 프로필',d.self?d.self.alias+' · identity, appearance and dating card':'데이팅 프로필 만들기',()=>go('character')),destination('이상형 설정',`${d.filters.minAge}–${d.filters.maxAge} · your dating preferences`,()=>openPanel(h,'filters')),destination('분위기 및 성향','Tone, adult content and boundaries',()=>go('play')));
+            const more=el('details','lumistry-me-more');more.append(el('summary','','더보기'),act('내 관심사',()=>go('interests')),act('빠른 설정 · 8가지 선택 항목',()=>{h.ui.setupQuick=true;h.ui.settingsPage='setup';openPanel(h,'settings','setup');}),act('고급 설정',()=>openPanel(h,'settings')));content.append(hub,more);return page;
         }
     }
     if (h.ui.tab === 'self') {
-        content.append(sectionHeading('My profile', 'Your identity, appearance and dating card.'));
+        content.append(sectionHeading('내 프로필', 'Your identity, appearance and dating card.'));
         if(h.ui.savedProfileDiff?.length&&!h.ui.busy&&!h.ui.error){const diff=el('details');diff.append(el('summary','','Your last profile save · public changes'));for(const row of h.ui.savedProfileDiff)diff.append(el('strong','',row.field),el('pre','',JSON.stringify(row.before)+' → '+JSON.stringify(row.after)));content.append(diff);}
         if (d.self && !h.ui.selfEditing && h.ui.selfPage==='profile') {
-            content.append(savedProfileControls(h),act('My interests',()=>{h.ui.selfPage='interests';h.render();}),act('프로필 수정', () => { h.ui.selfEditing = true; h.ui.editor ||= structuredClone(d.self!);h.ui.selfBaseline??=profileEditSignature(d.self); h.render(); }, true, 'edit'), profileCard(h, d.self, true));
+            content.append(savedProfileControls(h),act('내 관심사',()=>{h.ui.selfPage='interests';h.render();}),act('프로필 수정', () => { h.ui.selfEditing = true; h.ui.editor ||= structuredClone(d.self!);h.ui.selfBaseline??=profileEditSignature(d.self); h.render(); }, true, 'edit'), profileCard(h, d.self, true));
             return page;
         }
         if (d.self) content.append(act('Back to Me', () => { if(profileEditorDirty(h.ui)){h.ui.editorLeave=()=>{clearProfileEditor(h.ui);h.render();};}else{h.ui.selfEditing = false; h.ui.selfPage=undefined;}h.render(); }, false, 'chevronLeft'));
         if(h.ui.selfBaseline===undefined)h.ui.selfBaseline=profileEditSignature(d.self);
-        h.ui.editor ||= structuredClone(d.self || normalizeDatingProfile({ id: 'self', alias: h.state.pocketPersona.displayName || 'Anonymous', age: 18, anonymous: false, bio: h.state.pocketPersona.identityBrief || '', pronouns: h.state.pocketPersona.pronouns, fields: {}, phoneProfile: h.state.pocketPersona.phoneProfile || {} })!);
+        h.ui.editor ||= structuredClone(d.self || normalizeDatingProfile({ id: 'self', alias: h.state.pocketPersona.displayName || '익명', age: 18, anonymous: false, bio: h.state.pocketPersona.identityBrief || '', pronouns: h.state.pocketPersona.pronouns, fields: {}, phoneProfile: h.state.pocketPersona.phoneProfile || {} })!);
         if (!d.self && !h.ui.editor.contactId) {
             h.ui.editor.age = 0;
             h.ui.editor.contactId = h.owner;
@@ -1109,10 +1109,10 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         return page;
     }
     if (h.ui.tab === 'generate') {
-        content.append(sectionHeading('Add someone', 'Create a new profile or adapt an existing contact.'));
+        content.append(sectionHeading('인물 추가', 'Create a new profile or adapt an existing contact.'));
         const box = el('div', 'lp-card lp-stack'), select = el('select', 'lp-select');
         select.setAttribute('aria-label', 'New NPC or existing contact');
-        const newOption = el('option', '', 'Create a new NPC');
+        const newOption = el('option', '', '새 NPC 만들기');
         newOption.value = '';
         select.append(newOption);
         for (const c of h.state.contacts) {
@@ -1122,7 +1122,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
             select.append(o);
         }
         select.addEventListener('change', () => h.ui.contactId = select.value);
-        const generate = act('Generate profile draft', () => h.action('generate', { description: h.ui.description, contactId: h.ui.contactId || undefined }), true, 'flask');
+        const generate = act('프로필 초안 생성', () => h.action('generate', { description: h.ui.description, contactId: h.ui.contactId || undefined }), true, 'flask');
         generate.disabled = h.ui.profileBusy || !h.generation || !d.self;
         box.append(select, control('Describe the person or profile', h.ui.description, v => h.ui.description = v, 'textarea'), generate, el('p', 'lp-copy', 'Existing contacts need an established age of at least 18. New NPCs are saved only after you accept their draft.'));
         content.append(box);
@@ -1130,24 +1130,24 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     }
     if (h.ui.tab === 'discover') {
         const toolbar = el('div', 'lumistry-discovery-toolbar'), actions = el('div', 'lumistry-toolbar-actions');
-        const options = el('details', 'lumistry-options'); options.append(el('summary', '', 'More'));
+        const options = el('details', 'lumistry-options'); options.append(el('summary', '', '더보기'));
         const menu = el('div', 'lumistry-options-menu');
         menu.append(act('고급 설정', () => openPanel(h, 'settings'), false, 'sliders'),
             act('프로필 추가', () => { openPanel(h, 'generate'); }, false, 'plus'), act('넘긴 프로필 복원', () => h.action('reset_passes'), false, 'refresh'));
         options.append(menu);
-        actions.append(act('Wishlist', () => { openPanel(h, 'filters'); }, false, 'sliders'), options);
-        toolbar.append(sectionHeading('Discover', 'See who catches your eye.'), actions); content.append(toolbar);
+        actions.append(act('위시리스트', () => { openPanel(h, 'filters'); }, false, 'sliders'), options);
+        toolbar.append(sectionHeading('탐색', 'See who catches your eye.'), actions); content.append(toolbar);
         if (!d.self) {
             content.append(empty('person', 'Create your profile in Me to start discovering people.'),sampleProfile());
             return page;
         }
         const available=discoverProfiles(d),incoming=available.filter(p=>hasPriorLike(p,d));
         const collections=el('div','lumistry-actions');
-        for(const [key,label] of [['all','Discover'],['liked',`Liked you · ${incoming.length}`],['saved',`Saved · ${available.filter(p=>d.tools?.shortlist.includes(p.id)).length}`]] as const){const b=act(label,()=>{h.ui.discoverCollection=key;h.render();});b.setAttribute('aria-pressed',String((h.ui.discoverCollection||'all')===key));collections.append(b);}content.append(collections);
+        for(const [key,label] of [['all','탐색'],['liked',`Liked you · ${incoming.length}`],['saved',`Saved · ${available.filter(p=>d.tools?.shortlist.includes(p.id)).length}`]] as const){const b=act(label,()=>{h.ui.discoverCollection=key;h.render();});b.setAttribute('aria-pressed',String((h.ui.discoverCollection||'all')===key));collections.append(b);}content.append(collections);
         const profiles=h.ui.discoverCollection==='liked'?incoming:h.ui.discoverCollection==='saved'?available.filter(p=>d.tools?.shortlist.includes(p.id)):available;
         const tools=browsingTools(h,d,available);
         const pool = el('div', 'lumistry-pool-status');
-        const find = act('Find more', () => h.action('discover'), true, 'refresh');
+        const find = act('더 찾아보기', () => h.action('discover'), true, 'refresh');
         find.disabled = Boolean(h.ui.profileBusy) || !h.generation;
         pool.append(find);
         const finding=h.ui.profileBusy&&h.ui.profileAction==='discover'&&!h.ui.profileError;
@@ -1167,7 +1167,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
         const hints=el('div','lumistry-shared-hints');for(const hint of sharedInterestHints(d.self,p))hints.append(el('span','lumistry-tag',hint));if(hints.childElementCount)profile.querySelector('.lumistry-profile-body')?.prepend(hints);
         content.append(profile);
         const swipe = el('div', 'lumistry-actions lumistry-swipe');
-        swipe.append(act('Pass', () => h.action('pass', { profileId: p.id }), false, 'x'), act('좋아요', () => h.action('like', { profileId: p.id }), true, 'doodle:heart'), act('Super Like', () => h.action('like', { profileId: p.id, super: true }), false, 'doodle:star'));
+        swipe.append(act('패스', () => h.action('pass', { profileId: p.id }), false, 'x'), act('좋아요', () => h.action('like', { profileId: p.id }), true, 'doodle:heart'), act('슈퍼 라이크', () => h.action('like', { profileId: p.id, super: true }), false, 'doodle:star'));
         for (const b of swipe.querySelectorAll('button'))
             b.disabled = h.ui.busy;
         page.classList.add('lumistry-discover');
@@ -1181,7 +1181,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     if (h.ui.selectedProfileId) {
         const p = d.profiles.find(p => p.id === h.ui.selectedProfileId), x = decisions.find(x => x.profileId === p?.id);
         if (p && x) {
-            const layout=el('div','lumistry-connections-layout'),side=el('nav','lumistry-connections-sidebar'),detail=el('section','lp-stack');side.setAttribute('aria-label','Your connections');
+            const layout=el('div','lumistry-connections-layout'),side=el('nav','lumistry-connections-sidebar'),detail=el('section','lp-stack');side.setAttribute('aria-label','나의 인연');
             for(const decision of decisions){const person=profilesById.get(decision.profileId);if(person)side.append(matchTile(h,person,decision));}
             detail.append(act('매칭 목록으로 돌아가기', () => { h.ui.selectedProfileId = undefined; h.render(); }, false, 'chevronLeft'),el('p', 'lumistry-detail-status', connectionStatus(x)), profileCard(h, p, true), h.owner===h.state.pocketPersonaActorId?renderLoveMeter(h.state,p.id,(a,v)=>h.action(a,v),h.ui.busy,h.visible!==false):el('div'), connectionActions(h, p, x));layout.append(side,detail);content.append(layout);
             return page;
@@ -1191,13 +1191,13 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     if (h.ui.tab === 'inbox') {
         const conversationsById=new Map(h.state.conversations.map(c=>[c.id,c]));
         const matched=decisions.filter(x=>x.status==='matched'&&x.conversationId).map(decision=>({decision,time:Date.parse(conversationsById.get(decision.conversationId!)?.updatedAt||'')||0})).sort((a,b)=>b.time-a.time).map(x=>x.decision);
-        content.append(sectionHeading('Inbox', 'A little chemistry starts with a hello.'));
+        content.append(sectionHeading('받은편지함', 'A little chemistry starts with a hello.'));
         const list = el('div', 'lumistry-inbox-list');
         for (const x of matched) { const p = profilesById.get(x.profileId); if (p) { const row = inboxRow(h, p, x,conversationsById.get(x.conversationId!)); if (row) list.append(row); } }
         content.append(list.childElementCount ? list : empty('chat', 'No conversations yet. Your matches will appear here.'));
     } else {
-        content.append(sectionHeading('Your connections', 'People you matched with, and likes you sent.'));
-        for (const [label, statuses] of [['Matches', ['matched']], ['Likes sent', ['pending', 'evaluating', 'error']], ['Past connections', ['declined', 'unmatched']]] as const) {
+        content.append(sectionHeading('나의 인연', 'People you matched with, and likes you sent.'));
+        for (const [label, statuses] of [['매치', ['matched']], ['보낸 좋아요', ['pending', 'evaluating', 'error']], ['지난 인연', ['declined', 'unmatched']]] as const) {
             const group = decisions.filter(x => (statuses as readonly string[]).includes(x.status) && profilesById.has(x.profileId));
             if (!group.length) continue;
             const section = el('section', 'lumistry-match-section'); section.append(el('h2', '', `${label} · ${group.length}`));

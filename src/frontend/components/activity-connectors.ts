@@ -77,7 +77,7 @@ function connector(group: ActivityConnectorEntry[], open: (activity: PocketActiv
       const row = document.createElement('button'); row.type = 'button'; row.className = 'pocket-connector-row'
       row.dataset.direction = message.direction; row.dataset.pocketConnectorActivity = activity.id
       const sender = document.createElement('span'); sender.className = 'pocket-connector-sender'
-      sender.textContent = activity.kind === 'call' ? 'Call' : message.senderName
+      sender.textContent = activity.kind === 'call' ? '통화' : message.senderName
       const body = document.createElement('span'); body.className = 'pocket-connector-copy'; body.textContent = message.text
       row.append(sender, body)
       row.setAttribute('aria-label', `Open ${message.senderName}'s ${activity.kind === 'call' ? 'call' : 'message'} in Pocket`)

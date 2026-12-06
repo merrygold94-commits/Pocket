@@ -25,7 +25,7 @@ export function tumblrHub(selected: 'activity' | 'messages', body: HTMLElement, 
       mount?.querySelector<HTMLElement>(`[data-social-focus="Tumblr ${label} tab"]`)?.focus({ preventScroll: true })
     }
     tab.onkeydown = event => {
-      const index = controls.indexOf(tab), next = event.key === 'ArrowRight' || event.key === 'ArrowLeft' ? (index + 1) % 2 : event.key === '홈' ? 0 : event.key === 'End' ? 1 : -1
+      const index = controls.indexOf(tab), next = event.key === 'ArrowRight' || event.key === 'ArrowLeft' ? (index + 1) % 2 : event.key === '홈' ? 0 : event.key === '종료' ? 1 : -1
       if (next >= 0) { event.preventDefault(); controls[next].click() }
     }
     controls.push(tab); tabs.append(tab); hub.append(panel)

@@ -65,7 +65,7 @@ export function polishLumistry(page:HTMLDivElement,h:DatingHost):HTMLDivElement 
     for(const alert of page.querySelectorAll<HTMLElement>('[role=alert]')){alert.classList.add('lumistry-semantic-error');}
     const current=d.profiles.filter(p=>!d.decisions.some(x=>x.profileId===p.id));
     const stamp=d.tools?.published[page.dataset.lumistryCandidate||''];
-    // "New" means the most recently published unseen saved person, not online/signup recency.
+    // "새로 만들기" means the most recently published unseen saved person, not online/signup recency.
     if(stamp&&current.every(p=>!d.tools?.published[p.id]||d.tools.published[p.id]<=stamp)){
         const ribbon=el('span','lumistry-new-ribbon','새로 추천된 인연');page.querySelector('.lumistry-hero')?.append(ribbon);
     }
