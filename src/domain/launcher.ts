@@ -1,29 +1,29 @@
 import type { PhoneApp } from '../types.js'
 
 export const LAUNCHER_APPS = [
-  { app: 'messages', label: 'Messages', icon: 'messages' },
-  { app: 'camera', label: 'Camera', icon: 'camera' },
-  { app: 'gallery', label: 'Gallery', icon: 'gallery' },
-  { app: 'notes', label: 'Notes', icon: 'notes' },
-  { app: 'weather', label: 'Weather', icon: 'weather' },
-  { app: 'contacts', label: 'Contacts', icon: 'contacts' },
-  { app: 'calendar', label: 'Timeline', icon: 'calendar' },
-  { app: 'trackers', label: 'Trackers', icon: 'trackers' },
-  { app: 'settings', label: 'Settings', icon: 'settings' },
-  { app: 'appstore', label: 'App Store', icon: 'appstore' },
-  { app: 'twitter', label: 'Twitter', icon: 'twitter' },
-  { app: 'discord', label: 'Discord', icon: 'discord' },
-  { app: 'instagram', label: 'Instagram', icon: 'instagram' },
-  { app: 'tumblr', label: 'Tumblr', icon: 'tumblr' },
+  { app: 'messages', label: '메시지', icon: 'messages' },
+  { app: 'camera', label: '카메라', icon: 'camera' },
+  { app: 'gallery', label: '갤러리', icon: 'gallery' },
+  { app: 'notes', label: '메모', icon: 'notes' },
+  { app: 'weather', label: '날씨', icon: 'weather' },
+  { app: 'contacts', label: '연락처', icon: 'contacts' },
+  { app: 'calendar', label: '타임라인', icon: 'calendar' },
+  { app: 'trackers', label: '트래커', icon: 'trackers' },
+  { app: 'settings', label: '설정', icon: 'settings' },
+  { app: 'appstore', label: '앱 스토어', icon: 'appstore' },
+  { app: 'twitter', label: '트위터', icon: 'twitter' },
+  { app: 'discord', label: '디스코드', icon: 'discord' },
+  { app: 'instagram', label: '인스타그램', icon: 'instagram' },
+  { app: 'tumblr', label: '텀블러', icon: 'tumblr' },
   {app:'dating',label:'Lumistry',icon:'dating'},
-  {app:'spotify',label:'Spotify Share',icon:'spotify'},
-  {app:'sharing',label:'Screenshots',icon:'sharing'},
-  {app:'bank',label:'Pocket Bank',icon:'bank'},
-  {app:'birthdays',label:'Birthdays',icon:'birthdays'},
-  {app:'browser',label:'Browser',icon:'browser'},
-  {app:'maps',label:'Maps',icon:'maps'},
-  {app:'twitch',label:'Twitch',icon:'twitch'},
-  {app:'stickers',label:'Stickers',icon:'stickers'},
+  {app:'spotify',label:'스포티파이 공유',icon:'spotify'},
+  {app:'sharing',label:'스크린샷',icon:'sharing'},
+  {app:'bank',label:'Pocket 뱅크',icon:'bank'},
+  {app:'birthdays',label:'생일',icon:'birthdays'},
+  {app:'browser',label:'브라우저',icon:'browser'},
+  {app:'maps',label:'지도',icon:'maps'},
+  {app:'twitch',label:'트위치',icon:'twitch'},
+  {app:'stickers',label:'스티커',icon:'stickers'},
 ] as const satisfies ReadonlyArray<{ app: PhoneApp; label: string; icon: string }>
 export type LauncherApp = typeof LAUNCHER_APPS[number]['app']
 export type LauncherItem = { id: string; kind: 'app'; app: LauncherApp }
@@ -45,14 +45,14 @@ export const launcherItemCount = (layout: LauncherLayout) => layout.pages.reduce
 const launcherAppIds = new Set<string>(LAUNCHER_APPS.map(entry => entry.app))
 export function defaultLauncherLayout(): LauncherLayout {
   const apps: LauncherItem[] = (['weather', 'contacts', 'calendar', 'trackers', 'settings', 'appstore'] as LauncherApp[]).map(app => ({ id: `app-${app}`, kind: 'app', app }))
-  return { version: 2, pages: [{ id: 'home', name: 'Home', items: [{ id: 'widget-clock', kind: 'clock', size: 'compact' }, { id: 'widget-weather', kind: 'weather', size: 'compact', variant: 'stripe' }, ...apps] }], dock: ['messages', 'camera', 'gallery', 'notes'] }
+  return { version: 2, pages: [{ id: 'home', name: '홈', items: [{ id: 'widget-clock', kind: 'clock', size: 'compact' }, { id: 'widget-weather', kind: 'weather', size: 'compact', variant: 'stripe' }, ...apps] }], dock: ['messages', 'camera', 'gallery', 'notes'] }
 }
 const isLauncherRecord = (raw: unknown): raw is Record<string, unknown> => Boolean(raw && typeof raw === 'object' && !Array.isArray(raw))
 const launcherText = (raw: unknown, max = 120) => typeof raw === 'string' ? raw.trim().slice(0, max) : ''
 export function normalizeLauncherLayout(raw: unknown): LauncherLayout {
   if (!isLauncherRecord(raw) || !Array.isArray(raw.dock)) return defaultLauncherLayout()
   const pages = raw.version === 1 && Array.isArray(raw.home)
-    ? [{ id: 'home', name: 'Home', items: raw.home.map(app => ({ id: `app-${app}`, kind: 'app', app })) }]
+    ? [{ id: 'home', name: '홈', items: raw.home.map(app => ({ id: `app-${app}`, kind: 'app', app })) }]
     : raw.version === 2 && Array.isArray(raw.pages) ? raw.pages : []
   if (!pages.length) return defaultLauncherLayout()
   const used = new Set<string>(), widgets = new Set<string>(), ids = new Set<string>(), pageIds = new Set<string>()
@@ -80,7 +80,7 @@ export function normalizeLauncherLayout(raw: unknown): LauncherLayout {
       if (item.kind === 'folder' && Array.isArray(item.apps)) {
         const apps = item.apps.filter(accept).slice(0, MAX_LAUNCHER_ITEMS - itemCount - 1)
         itemCount += apps.length
-        return [{ id: id(), kind: 'folder', name: launcherText(item.name, 40) || 'Folder', apps }]
+        return [{ id: id(), kind: 'folder', name: launcherText(item.name, 40) || '폴더', apps }]
       }
       if (item.kind === 'tracker' && launcherText(item.trackerId) && !widgets.has(launcherText(item.trackerId))) {
         widgets.add(launcherText(item.trackerId))

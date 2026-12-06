@@ -88,9 +88,9 @@ function normalizeBands(value: unknown, min: number, max: number, color: string)
   if (bands.length || max <= min) return bands
   const span = max - min
   return [
-    { min, max: min + span * .33, label: 'Low', color },
+    { min, max: min + span * .33, label: '낮음', color },
     { min: min + span * .33, max: min + span * .67, label: 'Steady', color },
-    { min: min + span * .67, max, label: 'High', color },
+    { min: min + span * .67, max, label: '높음', color },
   ]
 }
 
@@ -133,7 +133,7 @@ export function normalizeTracker(value: unknown, context: NormalizeTrackerContex
   const target = legacy
     ? { type: 'custom' as const, id: '', label: 'Unassigned' }
     : normalizeTrackerTarget(value.target, context.characterId
-      ? { type: 'character', id: context.characterId, label: context.characterName || 'Character' }
+      ? { type: 'character', id: context.characterId, label: context.characterName || '캐릭터' }
       : { type: 'custom', id: '', label: 'Unassigned' })
   const clock = legacy ? 'real' : CLOCKS.has(value.clock as TrackerClock) ? value.clock as TrackerClock : 'real'
   const updateMode = MODES.has(value.updateMode as TrackerUpdateMode)
@@ -168,14 +168,14 @@ export function normalizeTracker(value: unknown, context: NormalizeTrackerContex
 }
 
 export interface TrackerTemplate {
-  group: 'Character' | 'Relationship' | 'Scene' | 'Resource' | 'World' | 'Timer' | 'State' | 'Blank'
+  group: '캐릭터' | 'Relationship' | 'Scene' | 'Resource' | 'World' | 'Timer' | 'State' | 'Blank'
   name: string
   values: Partial<PhoneTracker> & Pick<PhoneTracker, 'kind' | 'label'>
 }
 
 export const TRACKER_TEMPLATES: TrackerTemplate[] = [
-  { group: 'Character', name: 'Health', values: { kind: 'meter', label: 'Health', key: 'health', value: 100, initialValue: 100, min: 0, max: 100, unit: '%', presentation: 'vitals', bands: [{ min: 0, max: 35, label: 'Critical', color: '#ef6b73', meaning: 'bad' }, { min: 35, max: 70, label: 'Recovering', color: '#e2b85c', meaning: 'neutral' }, { min: 70, max: 100, label: 'Healthy', color: '#62c994', meaning: 'good' }] } },
-  { group: 'Character', name: 'Hunger', values: { kind: 'meter', label: 'Hunger', key: 'hunger', presentation: 'hunger', value: 20, initialValue: 20, min: 0, max: 100, unit: '%', updateMode: 'automatic', ratePerHour: 3, clock: 'roleplay', bands: [{ min: 0, max: 30, label: 'Sated', color: '#62c994', meaning: 'good' }, { min: 30, max: 70, label: 'Hungry', color: '#e2b85c', meaning: 'neutral' }, { min: 70, max: 100, label: 'Starving', color: '#ef6b73', meaning: 'bad' }] } },
+  { group: '캐릭터', name: 'Health', values: { kind: 'meter', label: 'Health', key: 'health', value: 100, initialValue: 100, min: 0, max: 100, unit: '%', presentation: 'vitals', bands: [{ min: 0, max: 35, label: 'Critical', color: '#ef6b73', meaning: 'bad' }, { min: 35, max: 70, label: 'Recovering', color: '#e2b85c', meaning: 'neutral' }, { min: 70, max: 100, label: 'Healthy', color: '#62c994', meaning: 'good' }] } },
+  { group: '캐릭터', name: 'Hunger', values: { kind: 'meter', label: 'Hunger', key: 'hunger', presentation: 'hunger', value: 20, initialValue: 20, min: 0, max: 100, unit: '%', updateMode: 'automatic', ratePerHour: 3, clock: 'roleplay', bands: [{ min: 0, max: 30, label: 'Sated', color: '#62c994', meaning: 'good' }, { min: 30, max: 70, label: 'Hungry', color: '#e2b85c', meaning: 'neutral' }, { min: 70, max: 100, label: 'Starving', color: '#ef6b73', meaning: 'bad' }] } },
   { group: 'Relationship', name: 'Trust', values: { kind: 'meter', label: 'Trust', key: 'trust', value: 50, initialValue: 50, min: 0, max: 100, unit: '%', presentation: 'relationship', bands: [{ min: 0, max: 30, label: 'Wary', color: '#ef6b73', meaning: 'bad' }, { min: 30, max: 70, label: 'Building trust', color: '#8b7dff', meaning: 'neutral' }, { min: 70, max: 100, label: 'Trusted', color: '#62c994', meaning: 'good' }], target: { type: 'relationship', id: '', label: 'Current relationship' } } },
   { group: 'Relationship', name: 'Relationship Status', values: { kind: 'state', label: 'Relationship Status', key: 'relationship_status', state: 'Acquaintances', initialState: 'Acquaintances', states: ['Strangers', 'Acquaintances', 'Friends', 'Close', 'Partners'], presentation: 'orbit', target: { type: 'relationship', id: '', label: 'Current relationship' } } },
   { group: 'Scene', name: 'Tension', values: { kind: 'meter', label: 'Scene Tension', key: 'scene_tension', presentation: 'tension', value: 10, initialValue: 10, min: 0, max: 100, unit: '%', bands: [{ min: 0, max: 30, label: 'Calm', color: '#62c994', meaning: 'good' }, { min: 30, max: 70, label: 'Uneasy', color: '#e2b85c', meaning: 'neutral' }, { min: 70, max: 100, label: 'Flashpoint', color: '#ef6b73', meaning: 'bad' }], target: { type: 'scene', id: '', label: 'Current scene' } } },
@@ -188,7 +188,7 @@ export const TRACKER_TEMPLATES: TrackerTemplate[] = [
   { group: 'Blank', name: 'Blank state', values: { kind: 'state', label: 'New state', presentation: 'waypoint', states: ['Planned', 'Active', 'Complete'], state: 'Planned' } },
   { group: 'Blank', name: 'Blank field', values: { kind: 'state', label: 'New field', presentation: 'terminal', freeText: true, state: '', states: [] } },
   { group: 'Blank', name: 'Blank timer', values: { kind: 'timer', label: 'New timer', presentation: 'timer', value: 60, min: 0, max: 60, unit: ' min', direction: 'down' } },
-  { group: 'Character', name: 'Mental State', values: { kind: 'meter', label: 'Mental State', key: 'mental_state', presentation: 'sanity', min: 0, max: 100, value: 100, unit: '%', bands: [{ min: 0, max: 25, label: 'Overwhelmed', color: '#f472b6', meaning: 'bad' }, { min: 25, max: 50, label: 'Strained', color: '#c084fc', meaning: 'neutral' }, { min: 50, max: 75, label: 'Grounded', color: '#a5b4fc', meaning: 'neutral' }, { min: 75, max: 100, label: 'Clear', color: '#67e8f9', meaning: 'good' }] } },
+  { group: '캐릭터', name: 'Mental State', values: { kind: 'meter', label: 'Mental State', key: 'mental_state', presentation: 'sanity', min: 0, max: 100, value: 100, unit: '%', bands: [{ min: 0, max: 25, label: 'Overwhelmed', color: '#f472b6', meaning: 'bad' }, { min: 25, max: 50, label: 'Strained', color: '#c084fc', meaning: 'neutral' }, { min: 50, max: 75, label: 'Grounded', color: '#a5b4fc', meaning: 'neutral' }, { min: 75, max: 100, label: '맑음', color: '#67e8f9', meaning: 'good' }] } },
   { group: 'World', name: 'Faction Alignment', values: { kind: 'meter', label: 'Faction Alignment', key: 'faction_alignment', presentation: 'alignment', min: -100, max: 100, value: 0, unit: '', target: { type: 'world', id: '', label: 'Faction standing' }, bands: [{ min: -100, max: -25, label: 'Outlaw', color: '#f87171', meaning: 'neutral' }, { min: -25, max: 25, label: 'Neutral', color: '#c4b5fd', meaning: 'neutral' }, { min: 25, max: 100, label: 'Paragon', color: '#fcd34d', meaning: 'neutral' }] } },
 ]
 

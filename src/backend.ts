@@ -340,13 +340,13 @@ function statePath(chatId: string, characterId: string): string {
 
 function defaultWeather(): RoleplayWeather {
   return {
-    location: 'The current scene',
-    condition: 'Clear',
+    location: '현재 장면',
+    condition: '맑음',
     temperature: 21,
     unit: 'C',
     high: 24,
     low: 16,
-    details: 'Quiet, clear conditions in the roleplay timeline.',
+    details: '롤플레이 타임라인의 고요하고 맑은 날씨입니다.',
     updatedAt: nowIso(),
   }
 }
@@ -402,7 +402,7 @@ function pocketPersonaPhoneBrief(persona: ChatPocketPersona): string {
   return text(persona.identityBrief, 520)
 }
 
-function defaultState(chatId: string, characterId: string, characterName = 'Character'): PhoneState {
+function defaultState(chatId: string, characterId: string, characterName = '캐릭터'): PhoneState {
   const createdAt = nowIso()
   const personaActorId = canonicalPocketPersonaActorId(chatId, characterId)
   const collections = normalizeContactCollections({}, { characterId, characterName, now: createdAt, makeId: id, personaActorId })
@@ -410,7 +410,7 @@ function defaultState(chatId: string, characterId: string, characterName = 'Char
     version: STATE_VERSION,
     chatId,
     characterId,
-    characterName: characterName || 'Character',
+    characterName: characterName || '캐릭터',
     roleplayNow: createdAt,
     stateRevision: 0,
     hostSwipeSelections: [],
@@ -588,7 +588,7 @@ function normalizeState(value: unknown, chatId: string, characterId: string, cha
     details: text(weatherValue.details, 2_000) || fallback.weather.details,
     updatedAt: text(weatherValue.updatedAt, 40) || nowIso(),
   }
-  if (weather.details === 'A quiet, clear day in the roleplay timeline.') weather.details = 'Quiet, clear conditions in the roleplay timeline.'
+  if (weather.details === '롤플레이 타임라인의 고요하고 맑은 하루입니다.') weather.details = '롤플레이 타임라인의 고요하고 맑은 날씨입니다.'
   const snapshotValue = isRecord(value.sceneSnapshot) ? value.sceneSnapshot : null
   const sceneSnapshot: SceneActorSnapshot | null = snapshotValue ? {
     actors: (Array.isArray(snapshotValue.actors) ? snapshotValue.actors : []).slice(0, 8).flatMap((entry) => {
@@ -858,7 +858,7 @@ function normalizeState(value: unknown, chatId: string, characterId: string, cha
 }
 
 async function characterPresentationFor(characterId: string, userId?: string): Promise<{ name: string; avatarUrl: string; accent: string }> {
-  if (!characterId || !spindle.permissions.has('characters')) return { name: 'Character', avatarUrl: '', accent: '' }
+  if (!characterId || !spindle.permissions.has('characters')) return { name: '캐릭터', avatarUrl: '', accent: '' }
   try {
     const character: any = await (spindle.characters.get as any)(characterId, userId)
     let avatarUrl = text(character?.avatar_url ?? character?.avatarUrl, 2_000)
@@ -869,12 +869,12 @@ async function characterPresentationFor(characterId: string, userId?: string): P
     }
     const accentCandidate = text(character?.color ?? character?.accent ?? character?.metadata?.color ?? character?.metadata?.accent, 20)
     return {
-      name: text(character?.name, 120) || 'Character',
+      name: text(character?.name, 120) || '캐릭터',
       avatarUrl,
       accent: /^#[0-9a-f]{6}$/i.test(accentCandidate) ? accentCandidate : '',
     }
   } catch {
-    return { name: 'Character', avatarUrl: '', accent: '' }
+    return { name: '캐릭터', avatarUrl: '', accent: '' }
   }
 }
 async function characterNameFor(characterId: string, userId?: string): Promise<string> {
@@ -1048,7 +1048,7 @@ async function loadState(chatId: string, characterId: string, userId?: string): 
   })
   const contact = state.contacts.find((item) => item.source.kind === 'character' && item.source.characterId === characterId)
   if (contact) {
-    if (characterName !== 'Character' && contact.name !== characterName) {
+    if (characterName !== '캐릭터' && contact.name !== characterName) {
       contact.name = characterName
       stateChanged = true
     }
@@ -1670,7 +1670,7 @@ async function listContactSources(state: PhoneState, userId?: string): Promise<P
         const name = text(character?.name, 120)
         if (!sourceId || !name) continue
         options.push({
-          kind: 'character', sourceId, name, role: 'Character',
+          kind: 'character', sourceId, name, role: '캐릭터',
           description: text(character?.description, 600),
           avatarUrl: text(character?.avatar_url ?? character?.avatarUrl, 2_000),
           accent: text(character?.color ?? character?.accent ?? character?.metadata?.color, 20),
@@ -1688,7 +1688,7 @@ async function listContactSources(state: PhoneState, userId?: string): Promise<P
       if (!sourceId || !name) continue
       options.push({
         kind: 'council', sourceId, itemId, name,
-        role: text(member?.role, 120) || 'Council member',
+        role: text(member?.role, 120) || '위원회 멤버',
         description: text(member?.definition, 600), avatarUrl: text(member?.avatarUrl, 2_000),
         accent: text(member?.color ?? member?.accent, 20),
         importedContactId: state.contacts.find((entry) => sourceMatches(entry, 'council', sourceId, itemId))?.id,
@@ -2624,7 +2624,7 @@ function queueMessagePhoto(context: {chatId:string;characterId:string}, conversa
       if (target?.photo?.jobId !== photo.jobId || target.photo.status !== 'pending') return
       if (!(await loadPreferences(userId)).characterPictures) throw new Error('Character picture generation is disabled.')
       result = await cameraGenerate({ ...context, requestId: photo.jobId, scene: photo.prompt, purpose: 'message', enhance: false, __socialPhotoJob: marker }, userId)
-      if (!result.ok) failure = 'Photo generation stopped.'
+      if (!result.ok) failure = '사진 생성이 중지되었습니다.'
     } catch (error) { failure = error instanceof Error ? error.message : 'Could not generate the photo.' }
     await withStateLock(stateKey(context.chatId, context.characterId), async () => {
       const latest = await loadState(context.chatId, context.characterId, userId)

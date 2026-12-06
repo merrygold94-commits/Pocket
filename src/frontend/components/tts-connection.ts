@@ -4,7 +4,7 @@ export interface TtsChoice { id: string; label: string }
 
 export async function listTtsConnections(signal: AbortSignal): Promise<TtsConnection[]> {
   const response = await fetch('/api/v1/tts-connections?limit=100', { credentials: 'same-origin', signal })
-  if (!response.ok) throw new Error('Could not load Lumiverse TTS connections.')
+  if (!response.ok) throw new Error('Lumiverse TTS 연결을 불러오지 못했습니다.')
   const payload = await response.json()
   return (Array.isArray(payload.data) ? payload.data : []).flatMap((item: unknown) => {
     if (!item || typeof item !== 'object') return []
@@ -16,9 +16,9 @@ export async function listTtsConnections(signal: AbortSignal): Promise<TtsConnec
 
 export async function listTtsChoices(connectionId: string, kind: 'models' | 'voices', signal: AbortSignal): Promise<TtsChoice[]> {
   const response = await fetch(`/api/v1/tts-connections/${encodeURIComponent(connectionId)}/${kind}`, { credentials: 'same-origin', signal })
-  if (!response.ok) throw new Error('Could not load TTS choices.')
+  if (!response.ok) throw new Error('TTS 선택 항목을 불러오지 못했습니다.')
   const payload = await response.json()
-  if (payload.error) throw new Error('Could not load TTS choices.')
+  if (payload.error) throw new Error('TTS 선택 항목을 불러오지 못했습니다.')
   return (Array.isArray(payload[kind]) ? payload[kind] : []).flatMap((item: unknown) => {
     if (!item || typeof item !== 'object') return []
     const value = item as Record<string, unknown>
@@ -34,8 +34,8 @@ export async function synthesizeVoiceMessage(connectionId: string, text: string,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ connectionId, text, voice: options?.voice || undefined, model: options?.model || undefined }),
   })
-  if (!response.ok) throw new Error('The selected TTS connection could not generate audio. Check it in Lumiverse Connections.')
+  if (!response.ok) throw new Error('선택한 TTS 연결에서 오디오를 생성하지 못했습니다. Lumiverse 연결 설정을 확인하세요.')
   const blob = await response.blob()
-  if (!blob.size || !/^audio\//i.test(blob.type)) throw new Error('The TTS connection did not return playable audio.')
+  if (!blob.size || !/^audio\//i.test(blob.type)) throw new Error('TTS 연결이 재생 가능한 오디오를 반환하지 않았습니다.')
   return blob
 }

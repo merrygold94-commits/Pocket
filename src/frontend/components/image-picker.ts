@@ -54,13 +54,13 @@ export function wallpaperImageControl(
     preview.style.backgroundImage=url?`linear-gradient(rgba(5,4,8,${current.scrim}),rgba(5,4,8,${current.scrim})),url(${JSON.stringify(url)})`:''
     preview.style.backgroundSize=current.fit==='stretch'?'100% 100%':current.fit
     preview.style.backgroundPosition=`${current.focalX*100}% ${current.focalY*100}%`
-    preview.textContent=url?'':image?.error||'Top/bottom gradient'
-    copy.querySelector('.lp-copy')!.textContent=image?.sourceLabel||(personal&&inherited?'Device default':'Top/bottom gradient')
+    preview.textContent=url?'':image?.error||'상/하단 그라데이션'
+    copy.querySelector('.lp-copy')!.textContent=image?.sourceLabel||(personal&&inherited?'기기 기본값':'상/하단 그라데이션')
   }
   sync()
   const modes=el('div','lp-wallpaper-modes');if(useDefault)modes.append(useDefault,clear)
   const actions = el('div', 'lp-wallpaper-actions')
-  const presets = button('Pocket Wallpapers', 'lp-button lp-button-quiet lp-wallpaper-presets-button')
+  const presets = button('Pocket 배경화면', 'lp-button lp-button-quiet lp-wallpaper-presets-button')
   presets.addEventListener('click', () => showWallpaperGallery(presets, current, target.endsWith('chat') ? '채팅' : '홈', change))
   actions.append(presets)
   for (const [mode, text] of [['gallery', '갤러리'], ['upload', '업로드'], ['url', '이미지 URL']] as const) {

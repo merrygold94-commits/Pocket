@@ -275,13 +275,13 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
     }
     presence.append(presenceControls)
     if (host.state.chatId.startsWith('_freeform_')) {
-      presence.append(el('p', 'lp-copy', 'Ambient chats are session-bound in Freeform. Use Settings → Freeform to enroll or silence this whole session.'))
+      presence.append(el('p', 'lp-copy', '자유 모드에서는 주변 자동 채팅이 세션 단위로 묶입니다. 전체 세션을 등록하거나 끄려면 설정 → 자유 모드를 이용하세요.'))
     } else {
       const ambient = el('input'); ambient.type = 'checkbox'; ambient.checked = contact.messagingPolicy.ambientEnabled === true
       ambient.addEventListener('change', () => host.send('lumiphone:set_ambient_contact', { contactId: contact.id, enabled: ambient.checked }))
-      presence.append(controlRow('주변 자동 채팅', ambient), el('p', 'lp-copy', 'Let this profile independently start DMs and scheduled notifications for this Pocket conversation. Other contacts stay out unless you enable them too.'))
+      presence.append(controlRow('주변 자동 채팅', ambient), el('p', 'lp-copy', '이 프로필이 현재 Pocket 대화에서 독립적으로 DM과 예약 알림을 보낼 수 있도록 허용합니다. 다른 연락처는 직접 켜지 않는 한 참여하지 않습니다.'))
     }
-    presence.append(el('p', 'lp-copy', 'Correct their location now. Later story updates can change it.'))
+    presence.append(el('p', 'lp-copy', '현재 위치를 수정합니다. 이후 스토리 전개에 따라 다시 바뀔 수 있습니다.'))
     const message = button('메시지')
     message.addEventListener('click', () => host.openDirect(contact.id))
     content.prepend(hero); content.append(presence)
@@ -289,8 +289,8 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
       const bankId = contact.source.bankId
       const bankEntry = bankId ? host.npcBank.find((entry) => entry.id === bankId) || null : null
       const { section: bankCard, body: bankBody } = sectionBlock(
-        bankEntry ? 'NPC 뱅크에 저장됨' : contact.source.bankId ? 'NPC Bank copy missing' : '재사용 가능 NPC',
-        'Stable identity and texting style saved separately from this story.',
+        bankEntry ? 'NPC 뱅크에 저장됨' : contact.source.bankId ? 'NPC 뱅크 사본 없음' : '재사용 가능 NPC',
+        '현재 스토리와 별도로 저장된 고유 정체성 및 문자 스타일입니다.',
         'lp-card',
       )
       const saveBank = button(bankEntry ? 'NPC 뱅크 업데이트' : contact.source.bankId ? 'NPC 뱅크 복원' : 'NPC 뱅크에 저장', 'lp-button lp-button-quiet')
@@ -300,7 +300,7 @@ export function renderContactsView(host: ContactsViewHost): HTMLDivElement {
     }
     if (contact.source.kind !== 'npc' || contact.source.origin === 'discovered') {
       const profileOperation = [...host.operations.values()].find((entry) => entry.task === 'profile-refresh' && entry.phase !== 'complete' && entry.phase !== 'error')
-      const refresh = button(profileOperation ? (contact.source.kind === 'npc' ? 'Describing…' : 'Refreshing…') : (contact.source.kind === 'npc' ? 'Describe from phone context ✦' : 'Refresh compact profile ✦'), 'lp-button lp-button-quiet')
+      const refresh = button(profileOperation ? (contact.source.kind === 'npc' ? '설명 생성 중…' : '새로고침 중…') : (contact.source.kind === 'npc' ? '휴대폰 대화 맥락으로 설명 생성 ✦' : '간략 프로필 새로고침 ✦'), 'lp-button lp-button-quiet')
       refresh.disabled = !host.capabilities?.generation || Boolean(profileOperation)
       refresh.addEventListener('click', () => host.send('lumiphone:refresh_contact_profile', { contactId: contact.id }))
       content.appendChild(refresh)

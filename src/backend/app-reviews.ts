@@ -36,7 +36,7 @@ export class AppReviews {
     const job: ReviewJob = { controller: new AbortController(), cancelled: false, chatId: context.chatId, characterId: context.characterId, userId, task }
     const jobKey = (userId || '_default') + ':' + requestId
     this.jobs.set(jobKey, job)
-    send({ type: 'lumiphone:operation_progress', task, requestId, phase: 'generating', message: task === 'weather-week' ? 'Building the story outlook…' : 'Reading recent story beats…' }, userId)
+    send({ type: 'lumiphone:operation_progress', task, requestId, phase: 'generating', message: task === 'weather-week' ? '스토리 일기예보 생성 중…' : '최근 스토리 전개 읽는 중…' }, userId)
     try {
       const state = await loadState(context.chatId, context.characterId, userId)
       const snapshot = structuredClone(state.events.filter(event => !event.completed).slice(0, 16))
@@ -61,7 +61,7 @@ export class AppReviews {
         } else applied = applyTimelineReview(latest.events, snapshot, response.events, narrative)
         await saveState(latest, userId); await sendState(latest, userId, task)
       })
-      send({ type: 'lumiphone:operation_progress', task, requestId, phase: 'complete', message: task === 'weather-week' ? 'Seven-day story outlook ready.' : applied ? `${applied} timeline updates applied.` : 'No supported changes found in the supplied story. Events were left unchanged.' }, userId)
+      send({ type: 'lumiphone:operation_progress', task, requestId, phase: 'complete', message: task === 'weather-week' ? '7일간의 스토리 일기예보가 준비되었습니다.' : applied ? `${applied} timeline updates applied.` : 'No supported changes found in the supplied story. Events were left unchanged.' }, userId)
     } catch (error) {
       if (!job.cancelled) { send({ type: 'lumiphone:operation_progress', task, requestId, phase: 'error', message: error instanceof Error ? error.message : 'Review failed. Try again.' }, userId); throw error }
     } finally { if (this.jobs.get(jobKey) === job) this.jobs.delete(jobKey) }

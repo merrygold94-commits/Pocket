@@ -239,9 +239,9 @@ function normalizeBands(value, min, max, color) {
     return bands;
   const span = max - min;
   return [
-    { min, max: min + span * 0.33, label: "Low", color },
+    { min, max: min + span * 0.33, label: "\uB0AE\uC74C", color },
     { min: min + span * 0.33, max: min + span * 0.67, label: "Steady", color },
-    { min: min + span * 0.67, max, label: "High", color }
+    { min: min + span * 0.67, max, label: "\uB192\uC74C", color }
   ];
 }
 function normalizeHistory(value) {
@@ -279,7 +279,7 @@ function normalizeTracker(value, context = {}) {
   const initialValue = Math.max(min, Math.min(max, finite(value.initialValue, numeric)));
   const color = clean2(value.color, 40) || "#8b7dff";
   const ratePerHour = Math.max(-1e5, Math.min(1e5, finite(value.ratePerHour, 0)));
-  const target = legacy ? { type: "custom", id: "", label: "Unassigned" } : normalizeTrackerTarget(value.target, context.characterId ? { type: "character", id: context.characterId, label: context.characterName || "Character" } : { type: "custom", id: "", label: "Unassigned" });
+  const target = legacy ? { type: "custom", id: "", label: "Unassigned" } : normalizeTrackerTarget(value.target, context.characterId ? { type: "character", id: context.characterId, label: context.characterName || "\uCE90\uB9AD\uD130" } : { type: "custom", id: "", label: "Unassigned" });
   const clock = legacy ? "real" : CLOCKS.has(value.clock) ? value.clock : "real";
   const updateMode = MODES.has(value.updateMode) ? value.updateMode : ratePerHour ? "automatic" : "manual";
   const presentation = PRESENTATIONS.has(value.presentation) ? value.presentation : kind === "counter" ? "counter" : kind === "timer" ? "timer" : kind === "state" ? "state" : "meter";
@@ -464,7 +464,7 @@ function transact(wallet, input, id, at) {
   if (!amount || !label)
     throw new Error("Add an amount and a description.");
   const balance = walletAmount(wallet.balance + (external ? 0 : amount), wallet.currency);
-  const transaction = { id, amount, label, category: walletText(input.category, 40) || "Other", payer, external, at };
+  const transaction = { id, amount, label, category: walletText(input.category, 40) || "\uAE30\uD0C0", payer, external, at };
   wallet.balance = balance;
   wallet.transactions = [...wallet.transactions, transaction].slice(-500);
   return transaction;
@@ -1823,29 +1823,29 @@ function syncWalletTrackers(state, now) {
 
 // src/domain/launcher.ts
 var LAUNCHER_APPS = [
-  { app: "messages", label: "Messages", icon: "messages" },
-  { app: "camera", label: "Camera", icon: "camera" },
-  { app: "gallery", label: "Gallery", icon: "gallery" },
-  { app: "notes", label: "Notes", icon: "notes" },
-  { app: "weather", label: "Weather", icon: "weather" },
-  { app: "contacts", label: "Contacts", icon: "contacts" },
-  { app: "calendar", label: "Timeline", icon: "calendar" },
-  { app: "trackers", label: "Trackers", icon: "trackers" },
-  { app: "settings", label: "Settings", icon: "settings" },
-  { app: "appstore", label: "App Store", icon: "appstore" },
-  { app: "twitter", label: "Twitter", icon: "twitter" },
-  { app: "discord", label: "Discord", icon: "discord" },
-  { app: "instagram", label: "Instagram", icon: "instagram" },
-  { app: "tumblr", label: "Tumblr", icon: "tumblr" },
+  { app: "messages", label: "\uBA54\uC2DC\uC9C0", icon: "messages" },
+  { app: "camera", label: "\uCE74\uBA54\uB77C", icon: "camera" },
+  { app: "gallery", label: "\uAC24\uB7EC\uB9AC", icon: "gallery" },
+  { app: "notes", label: "\uBA54\uBAA8", icon: "notes" },
+  { app: "weather", label: "\uB0A0\uC528", icon: "weather" },
+  { app: "contacts", label: "\uC5F0\uB77D\uCC98", icon: "contacts" },
+  { app: "calendar", label: "\uD0C0\uC784\uB77C\uC778", icon: "calendar" },
+  { app: "trackers", label: "\uD2B8\uB798\uCEE4", icon: "trackers" },
+  { app: "settings", label: "\uC124\uC815", icon: "settings" },
+  { app: "appstore", label: "\uC571 \uC2A4\uD1A0\uC5B4", icon: "appstore" },
+  { app: "twitter", label: "\uD2B8\uC704\uD130", icon: "twitter" },
+  { app: "discord", label: "\uB514\uC2A4\uCF54\uB4DC", icon: "discord" },
+  { app: "instagram", label: "\uC778\uC2A4\uD0C0\uADF8\uB7A8", icon: "instagram" },
+  { app: "tumblr", label: "\uD140\uBE14\uB7EC", icon: "tumblr" },
   { app: "dating", label: "Lumistry", icon: "dating" },
-  { app: "spotify", label: "Spotify Share", icon: "spotify" },
-  { app: "sharing", label: "Screenshots", icon: "sharing" },
-  { app: "bank", label: "Pocket Bank", icon: "bank" },
-  { app: "birthdays", label: "Birthdays", icon: "birthdays" },
-  { app: "browser", label: "Browser", icon: "browser" },
-  { app: "maps", label: "Maps", icon: "maps" },
-  { app: "twitch", label: "Twitch", icon: "twitch" },
-  { app: "stickers", label: "Stickers", icon: "stickers" }
+  { app: "spotify", label: "\uC2A4\uD3EC\uD2F0\uD30C\uC774 \uACF5\uC720", icon: "spotify" },
+  { app: "sharing", label: "\uC2A4\uD06C\uB9B0\uC0F7", icon: "sharing" },
+  { app: "bank", label: "Pocket \uBC45\uD06C", icon: "bank" },
+  { app: "birthdays", label: "\uC0DD\uC77C", icon: "birthdays" },
+  { app: "browser", label: "\uBE0C\uB77C\uC6B0\uC800", icon: "browser" },
+  { app: "maps", label: "\uC9C0\uB3C4", icon: "maps" },
+  { app: "twitch", label: "\uD2B8\uC704\uCE58", icon: "twitch" },
+  { app: "stickers", label: "\uC2A4\uD2F0\uCEE4", icon: "stickers" }
 ];
 var POCKET_SYSTEM_APPS = ["messages", "contacts", "settings", "appstore"];
 var POCKET_PREINSTALLED_APPS = ["messages", "contacts", "settings", "appstore", "camera", "gallery", "notes", "weather", "calendar", "trackers"];
@@ -1861,14 +1861,14 @@ var launcherItemCount = (layout) => layout.pages.reduce((total, page) => total +
 var launcherAppIds = new Set(LAUNCHER_APPS.map((entry) => entry.app));
 function defaultLauncherLayout() {
   const apps = ["weather", "contacts", "calendar", "trackers", "settings", "appstore"].map((app) => ({ id: `app-${app}`, kind: "app", app }));
-  return { version: 2, pages: [{ id: "home", name: "Home", items: [{ id: "widget-clock", kind: "clock", size: "compact" }, { id: "widget-weather", kind: "weather", size: "compact", variant: "stripe" }, ...apps] }], dock: ["messages", "camera", "gallery", "notes"] };
+  return { version: 2, pages: [{ id: "home", name: "\uD648", items: [{ id: "widget-clock", kind: "clock", size: "compact" }, { id: "widget-weather", kind: "weather", size: "compact", variant: "stripe" }, ...apps] }], dock: ["messages", "camera", "gallery", "notes"] };
 }
 var isLauncherRecord = (raw) => Boolean(raw && typeof raw === "object" && !Array.isArray(raw));
 var launcherText = (raw, max = 120) => typeof raw === "string" ? raw.trim().slice(0, max) : "";
 function normalizeLauncherLayout(raw) {
   if (!isLauncherRecord(raw) || !Array.isArray(raw.dock))
     return defaultLauncherLayout();
-  const pages = raw.version === 1 && Array.isArray(raw.home) ? [{ id: "home", name: "Home", items: raw.home.map((app) => ({ id: `app-${app}`, kind: "app", app })) }] : raw.version === 2 && Array.isArray(raw.pages) ? raw.pages : [];
+  const pages = raw.version === 1 && Array.isArray(raw.home) ? [{ id: "home", name: "\uD648", items: raw.home.map((app) => ({ id: `app-${app}`, kind: "app", app })) }] : raw.version === 2 && Array.isArray(raw.pages) ? raw.pages : [];
   if (!pages.length)
     return defaultLauncherLayout();
   const used = new Set, widgets = new Set, ids = new Set, pageIds = new Set;
@@ -1906,7 +1906,7 @@ function normalizeLauncherLayout(raw) {
       if (item.kind === "folder" && Array.isArray(item.apps)) {
         const apps = item.apps.filter(accept).slice(0, MAX_LAUNCHER_ITEMS - itemCount - 1);
         itemCount += apps.length;
-        return [{ id: id(), kind: "folder", name: launcherText(item.name, 40) || "Folder", apps }];
+        return [{ id: id(), kind: "folder", name: launcherText(item.name, 40) || "\uD3F4\uB354", apps }];
       }
       if (item.kind === "tracker" && launcherText(item.trackerId) && !widgets.has(launcherText(item.trackerId))) {
         widgets.add(launcherText(item.trackerId));
@@ -27229,7 +27229,7 @@ class NativeAppsRuntime {
   }
   check(state, app) {
     if (!pocketAppInstalled(normalizeLauncherLayout(state.launcherLayouts?.[state.pocketPersonaActorId]), app))
-      throw new Error(`Get ${app === "bank" ? "Pocket Bank" : "this app"} from the App Store first.`);
+      throw new Error(`Get ${app === "bank" ? "Pocket \uBC45\uD06C" : "this app"} from the App Store first.`);
   }
   async update(context, user, app, requestId, change, revision, permission) {
     return this.h.withStateLock(this.h.stateKey(context.chatId, context.characterId), async () => {
@@ -27799,14 +27799,14 @@ function normalizeConnectionTokenLimits(value) {
 
 // src/domain/reasoning.ts
 var POCKET_REASONING_OPTIONS = [
-  ["off", "Off \xB7 recommended for texting"],
-  ["inherit", "Connection default"],
-  ["minimal", "Minimal"],
-  ["low", "Low"],
-  ["medium", "Medium"],
-  ["high", "High"],
-  ["xhigh", "Extra high"],
-  ["max", "Maximum"]
+  ["off", "\uB054 \xB7 \uBB38\uC790 \uB300\uD654\uC5D0 \uAD8C\uC7A5"],
+  ["inherit", "\uC5F0\uACB0 \uAE30\uBCF8\uAC12"],
+  ["minimal", "\uCD5C\uC18C"],
+  ["low", "\uB0AE\uC74C"],
+  ["medium", "\uBCF4\uD1B5"],
+  ["high", "\uB192\uC74C"],
+  ["xhigh", "\uB9E4\uC6B0 \uB192\uC74C"],
+  ["max", "\uCD5C\uB300"]
 ];
 function normalizeReasoningEffort(value) {
   return POCKET_REASONING_OPTIONS.some(([key]) => key === value) ? value : "off";
@@ -29977,24 +29977,24 @@ var frame = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="600" heigh
 var gradient = (top, bottom) => `<defs><linearGradient id="g" x2=".75" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><path fill="url(#g)" d="M0 0h600v1067H0z"/>`;
 var pattern = (background, art, size = 60) => frame(`<defs><pattern id="p" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${art}</pattern></defs><path fill="${background}" d="M0 0h600v1067H0z"/><path fill="url(#p)" d="M0 0h600v1067H0z"/>`);
 var BUILTIN_WALLPAPERS = [
-  { id: "sunset", name: "Sunset Cove", collection: "Scenes", scrim: 0.08, svg: frame(gradient("#746184", "#f7c49a") + '<circle cx="390" cy="570" r="92" fill="#ffe0af"/><g fill="none" stroke="#f9dbca" stroke-width="12" stroke-linecap="round" opacity=".38"><path d="M85 330h130M310 245h100"/></g><path d="M0 690Q150 610 300 690T600 680v387H0z" fill="#c58780"/><path d="M0 835Q190 670 370 820T600 815v252H0z" fill="#9b6875"/><path d="M0 965Q260 785 600 980v87H0z" fill="#59485f"/><path d="M325 710h130m-115 28h95" stroke="#ffd7ad" stroke-width="8" stroke-linecap="round" opacity=".6"/>') },
-  { id: "pink-hearts", name: "Pink Hearts", collection: "Patterns", scrim: 0.05, svg: pattern("#ffabd7", '<path d="M30 18c-12-13-28 6-14 19l14 13 14-13c14-13-2-32-14-19z" fill="#fff4fa"/><path d="M76 66c-8-9-19 4-9 13l9 9 9-9c10-9-1-22-9-13z" fill="#ff61ad"/>', 100) },
-  { id: "oled-moon", name: "Black Moonrise", collection: "Scenes", scrim: 0, svg: frame('<path fill="#000" d="M0 0h600v1067H0z"/><circle cx="440" cy="280" r="58" fill="#b8adff"/><g fill="#b8adff"><circle cx="95" cy="130" r="3"/><circle cx="260" cy="400" r="2"/><circle cx="500" cy="100" r="2"/></g><path d="M0 920L200 700l210 170 190-250" fill="none" stroke="#8b7dff" stroke-width="3"/>') },
-  { id: "oled-forest", name: "Black Forest", collection: "Scenes", scrim: 0, svg: frame('<path fill="#000" d="M0 0h600v1067H0z"/><g fill="none" stroke="#63d8a4" stroke-width="3"><path d="M0 800Q180 660 600 890M0 950Q350 660 600 950"/><path d="M100 550v170m-55-85 55-100 55 100m190-190v250m-80-110 80-150 80 150"/></g>') },
-  { id: "midnight-grid", name: "Midnight Grid", collection: "Patterns", scrim: 0.08, svg: pattern("#151b2c", '<path d="M60 0H0v60" fill="none" stroke="#8d9ab5" stroke-opacity=".18"/>') },
-  { id: "linen-dots", name: "Linen Dots", collection: "Patterns", scrim: 0.2, svg: pattern("#e7dfd2", '<circle cx="16" cy="16" r="2" fill="#86796b" opacity=".4"/>', 32) },
-  { id: "sage-check", name: "Sage Check", collection: "Patterns", scrim: 0.12, svg: pattern("#a8b6a0", '<path fill="#667b60" opacity=".2" d="M0 0h40v40H0zM40 40h40v40H40z"/><path d="M0 40h80M40 0v80" stroke="#fff" stroke-opacity=".15"/>', 80) },
-  { id: "blueprint", name: "Blueprint", collection: "Patterns", scrim: 0.06, svg: pattern("#17354a", '<path d="M0 0h80v80H0zM20 0v80M40 0v80M60 0v80M0 20h80M0 40h80M0 60h80" fill="none" stroke="#8eb9c8" stroke-opacity=".15"/><path d="M36 40h8M40 36v8" stroke="#8eb9c8" stroke-opacity=".55"/>', 80) },
-  { id: "rose-waves", name: "Rose Waves", collection: "Patterns", scrim: 0.12, svg: pattern("#482c3a", '<path d="M-30 30Q0 0 30 30T90 30M-30 60Q0 30 30 60T90 60M-30 0Q0-30 30 0T90 0" fill="none" stroke="#c48d9c" stroke-opacity=".26" stroke-width="2"/>') },
-  { id: "terrazzo", name: "Terrazzo", collection: "Patterns", scrim: 0.18, svg: pattern("#e8e2d9", '<path fill="#bd8f79" d="M12 12l17 5-9 16z"/><path fill="#738b84" d="M67 13l14 8-6 16-15-7z"/><path fill="#c7b67c" d="M41 58l20-8 7 13-22 9z"/><path fill="#8b879e" d="M10 82l10-8 8 11-14 7z"/><circle cx="82" cy="80" r="4" fill="#bd8f79"/>', 100) },
-  { id: "deep-tide", name: "Deep Tide", collection: "Gradients", scrim: 0.05, svg: frame(gradient("#243354", "#0e4d50")) },
-  { id: "dusk", name: "Dusk", collection: "Gradients", scrim: 0.1, svg: frame(gradient("#3d355d", "#a56872")) },
-  { id: "apricot", name: "Apricot Haze", collection: "Gradients", scrim: 0.18, svg: frame(gradient("#e6b8a1", "#a395b8")) },
-  { id: "aurora", name: "Aurora", collection: "Gradients", scrim: 0.1, svg: frame(gradient("#101b35", "#233d40") + '<defs><radialGradient id="a"><stop stop-color="#78c5aa" stop-opacity=".55"/><stop offset="1" stop-color="#78c5aa" stop-opacity="0"/></radialGradient><radialGradient id="b"><stop stop-color="#a58bd5" stop-opacity=".6"/><stop offset="1" stop-color="#a58bd5" stop-opacity="0"/></radialGradient></defs><ellipse cx="70" cy="350" rx="450" ry="600" fill="url(#a)"/><ellipse cx="550" cy="800" rx="450" ry="500" fill="url(#b)"/>') },
-  { id: "moonrise", name: "Moonrise", collection: "Scenes", scrim: 0.04, svg: frame(gradient("#101728", "#414364") + '<circle cx="430" cy="290" r="60" fill="#ede2bd"/><g fill="#dce4ec" opacity=".6"><circle cx="95" cy="130" r="2"/><circle cx="280" cy="210" r="2"/><circle cx="500" cy="110" r="2"/><circle cx="160" cy="400" r="2"/></g><path d="M0 820L160 560l210 300 140-190 90 140v257H0z" fill="#25293c"/><path d="M0 930l260-210 340 240v107H0z" fill="#171c2b"/>') },
-  { id: "coastal", name: "Coastal Morning", collection: "Scenes", scrim: 0.17, svg: frame(gradient("#94b7c6", "#edc9a5") + '<circle cx="170" cy="390" r="70" fill="#f4deae"/><path d="M0 640Q160 600 300 650T600 630v437H0z" fill="#7ea7ae"/><path d="M0 780Q160 720 330 790T600 770v297H0z" fill="#4f828e"/><path d="M0 930Q200 820 410 950T600 940v127H0z" fill="#315c6d"/>') },
-  { id: "desert", name: "Desert Light", collection: "Scenes", scrim: 0.15, svg: frame(gradient("#ddba9a", "#efdbbc") + '<circle cx="450" cy="320" r="85" fill="#f7e6be"/><path d="M0 700Q170 500 600 770v297H0z" fill="#ca9776"/><path d="M0 890Q290 590 600 830v237H0z" fill="#ac735c"/><path d="M0 940Q400 820 600 1040v27H0z" fill="#805746"/>') },
-  { id: "forest", name: "Forest Layers", collection: "Scenes", scrim: 0.05, svg: frame(gradient("#203c3c", "#8ba88b") + '<path d="M0 560Q200 470 600 660v407H0z" fill="#527966"/><path d="M0 790Q350 530 600 780v287H0z" fill="#315b50"/><path d="M0 940Q220 720 600 940v127H0z" fill="#1b3d38"/>') }
+  { id: "sunset", name: "Sunset Cove", collection: "\uC7A5\uBA74", scrim: 0.08, svg: frame(gradient("#746184", "#f7c49a") + '<circle cx="390" cy="570" r="92" fill="#ffe0af"/><g fill="none" stroke="#f9dbca" stroke-width="12" stroke-linecap="round" opacity=".38"><path d="M85 330h130M310 245h100"/></g><path d="M0 690Q150 610 300 690T600 680v387H0z" fill="#c58780"/><path d="M0 835Q190 670 370 820T600 815v252H0z" fill="#9b6875"/><path d="M0 965Q260 785 600 980v87H0z" fill="#59485f"/><path d="M325 710h130m-115 28h95" stroke="#ffd7ad" stroke-width="8" stroke-linecap="round" opacity=".6"/>') },
+  { id: "pink-hearts", name: "Pink Hearts", collection: "\uD328\uD134", scrim: 0.05, svg: pattern("#ffabd7", '<path d="M30 18c-12-13-28 6-14 19l14 13 14-13c14-13-2-32-14-19z" fill="#fff4fa"/><path d="M76 66c-8-9-19 4-9 13l9 9 9-9c10-9-1-22-9-13z" fill="#ff61ad"/>', 100) },
+  { id: "oled-moon", name: "Black Moonrise", collection: "\uC7A5\uBA74", scrim: 0, svg: frame('<path fill="#000" d="M0 0h600v1067H0z"/><circle cx="440" cy="280" r="58" fill="#b8adff"/><g fill="#b8adff"><circle cx="95" cy="130" r="3"/><circle cx="260" cy="400" r="2"/><circle cx="500" cy="100" r="2"/></g><path d="M0 920L200 700l210 170 190-250" fill="none" stroke="#8b7dff" stroke-width="3"/>') },
+  { id: "oled-forest", name: "Black Forest", collection: "\uC7A5\uBA74", scrim: 0, svg: frame('<path fill="#000" d="M0 0h600v1067H0z"/><g fill="none" stroke="#63d8a4" stroke-width="3"><path d="M0 800Q180 660 600 890M0 950Q350 660 600 950"/><path d="M100 550v170m-55-85 55-100 55 100m190-190v250m-80-110 80-150 80 150"/></g>') },
+  { id: "midnight-grid", name: "Midnight Grid", collection: "\uD328\uD134", scrim: 0.08, svg: pattern("#151b2c", '<path d="M60 0H0v60" fill="none" stroke="#8d9ab5" stroke-opacity=".18"/>') },
+  { id: "linen-dots", name: "Linen Dots", collection: "\uD328\uD134", scrim: 0.2, svg: pattern("#e7dfd2", '<circle cx="16" cy="16" r="2" fill="#86796b" opacity=".4"/>', 32) },
+  { id: "sage-check", name: "Sage Check", collection: "\uD328\uD134", scrim: 0.12, svg: pattern("#a8b6a0", '<path fill="#667b60" opacity=".2" d="M0 0h40v40H0zM40 40h40v40H40z"/><path d="M0 40h80M40 0v80" stroke="#fff" stroke-opacity=".15"/>', 80) },
+  { id: "blueprint", name: "Blueprint", collection: "\uD328\uD134", scrim: 0.06, svg: pattern("#17354a", '<path d="M0 0h80v80H0zM20 0v80M40 0v80M60 0v80M0 20h80M0 40h80M0 60h80" fill="none" stroke="#8eb9c8" stroke-opacity=".15"/><path d="M36 40h8M40 36v8" stroke="#8eb9c8" stroke-opacity=".55"/>', 80) },
+  { id: "rose-waves", name: "Rose Waves", collection: "\uD328\uD134", scrim: 0.12, svg: pattern("#482c3a", '<path d="M-30 30Q0 0 30 30T90 30M-30 60Q0 30 30 60T90 60M-30 0Q0-30 30 0T90 0" fill="none" stroke="#c48d9c" stroke-opacity=".26" stroke-width="2"/>') },
+  { id: "terrazzo", name: "Terrazzo", collection: "\uD328\uD134", scrim: 0.18, svg: pattern("#e8e2d9", '<path fill="#bd8f79" d="M12 12l17 5-9 16z"/><path fill="#738b84" d="M67 13l14 8-6 16-15-7z"/><path fill="#c7b67c" d="M41 58l20-8 7 13-22 9z"/><path fill="#8b879e" d="M10 82l10-8 8 11-14 7z"/><circle cx="82" cy="80" r="4" fill="#bd8f79"/>', 100) },
+  { id: "deep-tide", name: "Deep Tide", collection: "\uADF8\uB77C\uB370\uC774\uC158", scrim: 0.05, svg: frame(gradient("#243354", "#0e4d50")) },
+  { id: "dusk", name: "Dusk", collection: "\uADF8\uB77C\uB370\uC774\uC158", scrim: 0.1, svg: frame(gradient("#3d355d", "#a56872")) },
+  { id: "apricot", name: "Apricot Haze", collection: "\uADF8\uB77C\uB370\uC774\uC158", scrim: 0.18, svg: frame(gradient("#e6b8a1", "#a395b8")) },
+  { id: "aurora", name: "Aurora", collection: "\uADF8\uB77C\uB370\uC774\uC158", scrim: 0.1, svg: frame(gradient("#101b35", "#233d40") + '<defs><radialGradient id="a"><stop stop-color="#78c5aa" stop-opacity=".55"/><stop offset="1" stop-color="#78c5aa" stop-opacity="0"/></radialGradient><radialGradient id="b"><stop stop-color="#a58bd5" stop-opacity=".6"/><stop offset="1" stop-color="#a58bd5" stop-opacity="0"/></radialGradient></defs><ellipse cx="70" cy="350" rx="450" ry="600" fill="url(#a)"/><ellipse cx="550" cy="800" rx="450" ry="500" fill="url(#b)"/>') },
+  { id: "moonrise", name: "Moonrise", collection: "\uC7A5\uBA74", scrim: 0.04, svg: frame(gradient("#101728", "#414364") + '<circle cx="430" cy="290" r="60" fill="#ede2bd"/><g fill="#dce4ec" opacity=".6"><circle cx="95" cy="130" r="2"/><circle cx="280" cy="210" r="2"/><circle cx="500" cy="110" r="2"/><circle cx="160" cy="400" r="2"/></g><path d="M0 820L160 560l210 300 140-190 90 140v257H0z" fill="#25293c"/><path d="M0 930l260-210 340 240v107H0z" fill="#171c2b"/>') },
+  { id: "coastal", name: "Coastal Morning", collection: "\uC7A5\uBA74", scrim: 0.17, svg: frame(gradient("#94b7c6", "#edc9a5") + '<circle cx="170" cy="390" r="70" fill="#f4deae"/><path d="M0 640Q160 600 300 650T600 630v437H0z" fill="#7ea7ae"/><path d="M0 780Q160 720 330 790T600 770v297H0z" fill="#4f828e"/><path d="M0 930Q200 820 410 950T600 940v127H0z" fill="#315c6d"/>') },
+  { id: "desert", name: "Desert Light", collection: "\uC7A5\uBA74", scrim: 0.15, svg: frame(gradient("#ddba9a", "#efdbbc") + '<circle cx="450" cy="320" r="85" fill="#f7e6be"/><path d="M0 700Q170 500 600 770v297H0z" fill="#ca9776"/><path d="M0 890Q290 590 600 830v237H0z" fill="#ac735c"/><path d="M0 940Q400 820 600 1040v27H0z" fill="#805746"/>') },
+  { id: "forest", name: "Forest Layers", collection: "\uC7A5\uBA74", scrim: 0.05, svg: frame(gradient("#203c3c", "#8ba88b") + '<path d="M0 560Q200 470 600 660v407H0z" fill="#527966"/><path d="M0 790Q350 530 600 780v287H0z" fill="#315b50"/><path d="M0 940Q220 720 600 940v127H0z" fill="#1b3d38"/>') }
 ];
 function builtinWallpaper(id) {
   return BUILTIN_WALLPAPERS.find((entry) => entry.id === id);
@@ -30701,7 +30701,7 @@ function normalizePocketContact(value, context) {
     id: contactId,
     name,
     aliases: [...new Set((Array.isArray(value.aliases) ? value.aliases : []).map((alias) => clean10(alias, 120)).filter(Boolean))].slice(0, 24),
-    role: clean10(value.role, 120) || clean10(value.subtitle, 120) || (source.kind === "character" ? "Character" : source.kind === "council" ? "Council member" : "Pocket NPC"),
+    role: clean10(value.role, 120) || clean10(value.subtitle, 120) || (source.kind === "character" ? "\uCE90\uB9AD\uD130" : source.kind === "council" ? "\uC704\uC6D0\uD68C \uBA64\uBC84" : "Pocket NPC"),
     description,
     identityBrief,
     phoneProfile: normalizePhoneProfile(value.phoneProfile),
@@ -30925,8 +30925,8 @@ function activeContact(context) {
   const contactId = context.characterId || "character";
   return {
     id: contactId,
-    name: context.characterName || "Character",
-    role: "Character",
+    name: context.characterName || "\uCE90\uB9AD\uD130",
+    role: "\uCE90\uB9AD\uD130",
     description: "",
     identityBrief: "",
     sceneNote: "",
@@ -30991,7 +30991,7 @@ function normalizeContactCollections(value, context) {
       current = activeContact(context);
       contacts.unshift(current);
     }
-  } else if (current && context.characterName && context.characterName !== "Character") {
+  } else if (current && context.characterName && context.characterName !== "\uCE90\uB9AD\uD130") {
     current.name = context.characterName;
   }
   const legacy = Number(value.version || 0) < 3 || Array.isArray(value.contacts) && value.contacts.some((entry) => record6(entry) && Array.isArray(entry.messages));
@@ -33958,22 +33958,22 @@ function pocketShareSources(state) {
       continue;
     const items = committedConversationMessages(c, state).filter((m) => m.sender !== "system" && m.status !== "pending" && m.status !== "failed").map((m) => ({ id: m.id, speaker: m.sender === "persona" ? state.pocketPersona.displayName || "You" : m.senderName, text: m.text, photoDescription: m.datingPhoto?.description || m.photo?.prompt || (m.imageId ? "Photo attachment; visual contents are not available." : "") }));
     if (items.length)
-      sources.push({ id: `conversation:${c.id}`, title: `${c.channel === "dating" ? "Lumistry" : "Messages"} \xB7 ${c.title}`, items });
+      sources.push({ id: `conversation:${c.id}`, title: `${c.channel === "dating" ? "Lumistry" : "\uBA54\uC2DC\uC9C0"} \xB7 ${c.title}`, items });
   }
   if (state.notes.length)
-    sources.push({ id: "notes", title: "Notes", items: state.notes.map((n) => ({ id: n.id, speaker: n.title, text: n.body, photoDescription: "" })) });
+    sources.push({ id: "notes", title: "\uBA54\uBAA8", items: state.notes.map((n) => ({ id: n.id, speaker: n.title, text: n.body, photoDescription: "" })) });
   if (state.events.length)
-    sources.push({ id: "calendar", title: "Timeline", items: state.events.map((e) => ({ id: e.id, speaker: e.title, text: [e.whenText || e.start, e.description, (e.participantNames || []).join(", ")].filter(Boolean).join(`
+    sources.push({ id: "calendar", title: "\uD0C0\uC784\uB77C\uC778", items: state.events.map((e) => ({ id: e.id, speaker: e.title, text: [e.whenText || e.start, e.description, (e.participantNames || []).join(", ")].filter(Boolean).join(`
 `), photoDescription: "" })) });
   if (state.trackers.length)
-    sources.push({ id: "trackers", title: "Trackers", items: state.trackers.map((t) => ({ id: t.id, speaker: t.label, text: t.kind === "state" ? t.state : `${t.value}${t.unit || ""}`, photoDescription: "" })) });
+    sources.push({ id: "trackers", title: "\uD2B8\uB798\uCEE4", items: state.trackers.map((t) => ({ id: t.id, speaker: t.label, text: t.kind === "state" ? t.state : `${t.value}${t.unit || ""}`, photoDescription: "" })) });
   if (state.weather.location)
-    sources.push({ id: "weather", title: "Weather", items: [{ id: "current", speaker: state.weather.location, text: `${state.weather.condition} \xB7 ${state.weather.temperature}\xB0${state.weather.unit}
+    sources.push({ id: "weather", title: "\uB0A0\uC528", items: [{ id: "current", speaker: state.weather.location, text: `${state.weather.condition} \xB7 ${state.weather.temperature}\xB0${state.weather.unit}
 ${state.weather.details || ""}`, photoDescription: "" }] });
   for (const app of ["twitter", "instagram", "tumblr", "discord"]) {
     const posts = (state.social?.posts || []).filter((p) => p.app === app && (app !== "discord" || state.social?.servers.some((server) => server.memberActorIds.includes(owner) && server.channels.some((channel) => channel.id === p.channelId))));
     if (posts.length)
-      sources.push({ id: app, title: app === "twitter" ? "Twitter" : app === "instagram" ? "Instagram" : app === "tumblr" ? "Tumblr" : "Discord", items: posts.map((p) => ({ id: p.id, speaker: p.account.name, text: [p.title, p.text].filter(Boolean).join(`
+      sources.push({ id: app, title: app === "twitter" ? "\uD2B8\uC704\uD130" : app === "instagram" ? "\uC778\uC2A4\uD0C0\uADF8\uB7A8" : app === "tumblr" ? "\uD140\uBE14\uB7EC" : "\uB514\uC2A4\uCF54\uB4DC", items: posts.map((p) => ({ id: p.id, speaker: p.account.name, text: [p.title, p.text].filter(Boolean).join(`
 `), photoDescription: p.photo || (p.imageId ? "Photo attachment; visual contents are not available." : "") })) });
   }
   return sources;
@@ -34968,7 +34968,7 @@ function inspectFreeformLore(entries, scan) {
     const row = { id: String(entry.id || ""), title: String(entry.comment || entry.uid || entry.id || "Untitled entry").slice(0, 160), bookId: String(entry.world_book_id || ""), reason: "", chars: 0 };
     diagnostics.push(row);
     if (entry.disabled || !entry.content || seen.has(entry.id)) {
-      row.reason = entry.disabled ? "Disabled" : !entry.content ? "Empty" : "Duplicate";
+      row.reason = entry.disabled ? "Disabled" : !entry.content ? "\uBE44\uC5B4 \uC788\uC74C" : "Duplicate";
       return [];
     }
     const matches = (key) => {
@@ -35716,7 +35716,7 @@ class AppReviews {
     const job = { controller: new AbortController, cancelled: false, chatId: context.chatId, characterId: context.characterId, userId, task };
     const jobKey = (userId || "_default") + ":" + requestId;
     this.jobs.set(jobKey, job);
-    send({ type: "lumiphone:operation_progress", task, requestId, phase: "generating", message: task === "weather-week" ? "Building the story outlook\u2026" : "Reading recent story beats\u2026" }, userId);
+    send({ type: "lumiphone:operation_progress", task, requestId, phase: "generating", message: task === "weather-week" ? "\uC2A4\uD1A0\uB9AC \uC77C\uAE30\uC608\uBCF4 \uC0DD\uC131 \uC911\u2026" : "\uCD5C\uADFC \uC2A4\uD1A0\uB9AC \uC804\uAC1C \uC77D\uB294 \uC911\u2026" }, userId);
     try {
       const state = await loadState(context.chatId, context.characterId, userId);
       const snapshot = structuredClone(state.events.filter((event) => !event.completed).slice(0, 16));
@@ -35746,7 +35746,7 @@ class AppReviews {
         await saveState(latest, userId);
         await sendState(latest, userId, task);
       });
-      send({ type: "lumiphone:operation_progress", task, requestId, phase: "complete", message: task === "weather-week" ? "Seven-day story outlook ready." : applied ? `${applied} timeline updates applied.` : "No supported changes found in the supplied story. Events were left unchanged." }, userId);
+      send({ type: "lumiphone:operation_progress", task, requestId, phase: "complete", message: task === "weather-week" ? "7\uC77C\uAC04\uC758 \uC2A4\uD1A0\uB9AC \uC77C\uAE30\uC608\uBCF4\uAC00 \uC900\uBE44\uB418\uC5C8\uC2B5\uB2C8\uB2E4." : applied ? `${applied} timeline updates applied.` : "No supported changes found in the supplied story. Events were left unchanged." }, userId);
     } catch (error) {
       if (!job.cancelled) {
         send({ type: "lumiphone:operation_progress", task, requestId, phase: "error", message: error instanceof Error ? error.message : "Review failed. Try again." }, userId);
@@ -35835,7 +35835,7 @@ function normalizeSocialDirectThreads(raw) {
 
 // src/domain/social.ts
 var SOCIAL_APPS = ["twitter", "discord", "instagram", "tumblr"];
-var SOCIAL_NAMES = { twitter: "Twitter", discord: "Discord", instagram: "Instagram", tumblr: "Tumblr" };
+var SOCIAL_NAMES = { twitter: "\uD2B8\uC704\uD130", discord: "\uB514\uC2A4\uCF54\uB4DC", instagram: "\uC778\uC2A4\uD0C0\uADF8\uB7A8", tumblr: "\uD140\uBE14\uB7EC" };
 var isSocialApp = (value) => SOCIAL_APPS.includes(value);
 var TUMBLR_THEMES = ["true-blue", "goth-rave", "dark-mode", "pride"];
 var socialRecord = (value) => Boolean(value && typeof value === "object" && !Array.isArray(value));
@@ -37569,7 +37569,7 @@ async function assemblePocketContext(options) {
   const recentLimit = state.chatId.startsWith("_freeform_") ? preferences.freeformRoleplayMessages : preferences.recentRoleplayMessages;
   const selectedRecent = mode !== "off" && wantsRecent && recentLimit > 0 ? hostMessages.slice(-recentLimit) : [];
   const recentLines = selectedRecent.map((message, index) => {
-    const role = message.role === "user" ? `Pocket Persona (${state.pocketPersona.displayName?.trim() || "You"})` : message.role === "assistant" ? `Active RP Character (${state.characterName || "Character"})` : "System";
+    const role = message.role === "user" ? `Pocket Persona (${state.pocketPersona.displayName?.trim() || "You"})` : message.role === "assistant" ? `Active RP Character (${state.characterName || "\uCE90\uB9AD\uD130"})` : "System";
     const anchor = clean15(message.id, 180);
     const source = anchor ? ` [${anchor} #${messageIndex(message, hostMessages.length - selectedRecent.length + index)}]` : "";
     return `${role}${source}: ${sanitizeNarrativeContent(message.content, 520)}`;
@@ -38941,13 +38941,13 @@ function statePath(chatId, characterId) {
 }
 function defaultWeather() {
   return {
-    location: "The current scene",
-    condition: "Clear",
+    location: "\uD604\uC7AC \uC7A5\uBA74",
+    condition: "\uB9D1\uC74C",
     temperature: 21,
     unit: "C",
     high: 24,
     low: 16,
-    details: "Quiet, clear conditions in the roleplay timeline.",
+    details: "\uB864\uD50C\uB808\uC774 \uD0C0\uC784\uB77C\uC778\uC758 \uACE0\uC694\uD558\uACE0 \uB9D1\uC740 \uB0A0\uC528\uC785\uB2C8\uB2E4.",
     updatedAt: nowIso()
   };
 }
@@ -39001,7 +39001,7 @@ function pocketPersonaPhoneBrief(persona) {
 `).slice(0, 900);
   return text9(persona.identityBrief, 520);
 }
-function defaultState(chatId, characterId, characterName = "Character") {
+function defaultState(chatId, characterId, characterName = "\uCE90\uB9AD\uD130") {
   const createdAt = nowIso();
   const personaActorId = canonicalPocketPersonaActorId(chatId, characterId);
   const collections = normalizeContactCollections({}, { characterId, characterName, now: createdAt, makeId: id, personaActorId });
@@ -39009,7 +39009,7 @@ function defaultState(chatId, characterId, characterName = "Character") {
     version: STATE_VERSION,
     chatId,
     characterId,
-    characterName: characterName || "Character",
+    characterName: characterName || "\uCE90\uB9AD\uD130",
     roleplayNow: createdAt,
     stateRevision: 0,
     hostSwipeSelections: [],
@@ -39218,8 +39218,8 @@ function normalizeState(value, chatId, characterId, characterName) {
     details: text9(weatherValue.details, 2000) || fallback.weather.details,
     updatedAt: text9(weatherValue.updatedAt, 40) || nowIso()
   };
-  if (weather.details === "A quiet, clear day in the roleplay timeline.")
-    weather.details = "Quiet, clear conditions in the roleplay timeline.";
+  if (weather.details === "\uB864\uD50C\uB808\uC774 \uD0C0\uC784\uB77C\uC778\uC758 \uACE0\uC694\uD558\uACE0 \uB9D1\uC740 \uD558\uB8E8\uC785\uB2C8\uB2E4.")
+    weather.details = "\uB864\uD50C\uB808\uC774 \uD0C0\uC784\uB77C\uC778\uC758 \uACE0\uC694\uD558\uACE0 \uB9D1\uC740 \uB0A0\uC528\uC785\uB2C8\uB2E4.";
   const snapshotValue = isRecord2(value.sceneSnapshot) ? value.sceneSnapshot : null;
   const sceneSnapshot = snapshotValue ? {
     actors: (Array.isArray(snapshotValue.actors) ? snapshotValue.actors : []).slice(0, 8).flatMap((entry) => {
@@ -39533,7 +39533,7 @@ function normalizeState(value, chatId, characterId, characterName) {
 }
 async function characterPresentationFor(characterId, userId) {
   if (!characterId || !spindle.permissions.has("characters"))
-    return { name: "Character", avatarUrl: "", accent: "" };
+    return { name: "\uCE90\uB9AD\uD130", avatarUrl: "", accent: "" };
   try {
     const character = await spindle.characters.get(characterId, userId);
     let avatarUrl = text9(character?.avatar_url ?? character?.avatarUrl, 2000);
@@ -39544,12 +39544,12 @@ async function characterPresentationFor(characterId, userId) {
     }
     const accentCandidate = text9(character?.color ?? character?.accent ?? character?.metadata?.color ?? character?.metadata?.accent, 20);
     return {
-      name: text9(character?.name, 120) || "Character",
+      name: text9(character?.name, 120) || "\uCE90\uB9AD\uD130",
       avatarUrl,
       accent: /^#[0-9a-f]{6}$/i.test(accentCandidate) ? accentCandidate : ""
     };
   } catch {
-    return { name: "Character", avatarUrl: "", accent: "" };
+    return { name: "\uCE90\uB9AD\uD130", avatarUrl: "", accent: "" };
   }
 }
 async function characterNameFor(characterId, userId) {
@@ -39732,7 +39732,7 @@ async function loadState(chatId, characterId, userId) {
   });
   const contact = state.contacts.find((item) => item.source.kind === "character" && item.source.characterId === characterId);
   if (contact) {
-    if (characterName !== "Character" && contact.name !== characterName) {
+    if (characterName !== "\uCE90\uB9AD\uD130" && contact.name !== characterName) {
       contact.name = characterName;
       stateChanged = true;
     }
@@ -40410,7 +40410,7 @@ async function listContactSources(state, userId) {
           kind: "character",
           sourceId,
           name,
-          role: "Character",
+          role: "\uCE90\uB9AD\uD130",
           description: text9(character?.description, 600),
           avatarUrl: text9(character?.avatar_url ?? character?.avatarUrl, 2000),
           accent: text9(character?.color ?? character?.accent ?? character?.metadata?.color, 20),
@@ -40432,7 +40432,7 @@ async function listContactSources(state, userId) {
         sourceId,
         itemId,
         name,
-        role: text9(member?.role, 120) || "Council member",
+        role: text9(member?.role, 120) || "\uC704\uC6D0\uD68C \uBA64\uBC84",
         description: text9(member?.definition, 600),
         avatarUrl: text9(member?.avatarUrl, 2000),
         accent: text9(member?.color ?? member?.accent, 20),
@@ -41533,7 +41533,7 @@ function queueMessagePhoto(context, conversationId, message, userId) {
           throw new Error("Character picture generation is disabled.");
         result = await cameraGenerate({ ...context, requestId: photo.jobId, scene: photo.prompt, purpose: "message", enhance: false, __socialPhotoJob: marker }, userId);
         if (!result.ok)
-          failure = "Photo generation stopped.";
+          failure = "\uC0AC\uC9C4 \uC0DD\uC131\uC774 \uC911\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4.";
       } catch (error) {
         failure = error instanceof Error ? error.message : "Could not generate the photo.";
       }

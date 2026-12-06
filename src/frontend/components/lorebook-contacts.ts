@@ -20,12 +20,12 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
   people.maxLength = 500; people.placeholder = '쉼표로 구분된 이름 또는 별칭'
   const library = el('aside', 'lp-lorebook-library'), bookRows = el('div', 'lp-lorebook-books'), scopes = el('div', 'lp-lorebook-scopes')
   const attached = button('연결됨', 'lp-lorebook-filter'), all = button('모든 로어북', 'lp-lorebook-filter')
-  scopes.setAttribute('role', 'group'); scopes.setAttribute('aria-label', 'Lorebook library filter'); scopes.append(attached, all)
+  scopes.setAttribute('role', 'group'); scopes.setAttribute('aria-label', '로어북 라이브러리 필터'); scopes.append(attached, all)
   library.append(fieldBlock('로어북 검색', bookSearch), scopes, bookRows)
   const entriesPane = el('section', 'lp-lorebook-entries'), entryHeader = el('div', 'lp-lorebook-entry-header'), bookTitle = el('h3', '', '로어북 선택'), entryTotal = el('span', 'lp-lorebook-meta')
   entryHeader.append(bookTitle, entryTotal)
   const rows = el('div', 'lp-lorebook-rows'), count = el('p', 'lp-lorebook-selection')
-  rows.setAttribute('role', 'group'); rows.setAttribute('aria-label', 'Source entries')
+  rows.setAttribute('role', 'group'); rows.setAttribute('aria-label', '소스 항목')
   const selectVisible = button('표시된 항목 선택', 'lp-lorebook-link'), clear = button('선택 해제', 'lp-lorebook-link')
   const entryTools = el('div', 'lp-lorebook-tools'); entryTools.append(selectVisible, clear)
   entriesPane.append(entryHeader, fieldBlock('출처 항목 찾기', query), entryTools, rows)
@@ -39,7 +39,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
     if (!anchor.isConnected && document.activeElement === document.body) surface?.querySelector<HTMLElement>('[data-lorebook-import]')?.focus({ preventScroll: true })
   } })
   if (!sheet) return
-  const fail = (error: unknown) => { status.textContent = error instanceof Error ? error.message : 'Lorebook import failed. Try again.' }
+  const fail = (error: unknown) => { status.textContent = error instanceof Error ? error.message : '로어북 가져오기에 실패했습니다. 다시 시도해 주세요.' }
   const visible = () => rankLorebookSearch(entries, query.value, entry => entry)
   const updateCount = () => {
     const books = new Set([...selection.values()].map(source => source.bookId)).size
@@ -54,10 +54,10 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
       const title = lorebookEntryTitle(item.title), text = el('span', 'lp-lorebook-entry-text')
       text.append(el('strong', '', title.name)); if (title.category) text.append(el('small', '', title.category))
       checked.type = 'checkbox'; checked.checked = selection.has(item.id); checked.disabled = item.disabled || busy
-      if (item.disabled) text.append(el('small', '', 'Disabled entry'))
+      if (item.disabled) text.append(el('small', '', '비활성화된 항목'))
       label.append(checked, text)
       checked.onchange = () => {
-        if (checked.checked && selection.size >= 24) { checked.checked = false; status.textContent = 'Choose up to 24 source entries for one pass.'; return }
+        if (checked.checked && selection.size >= 24) { checked.checked = false; status.textContent = '한 번에 최대 24개의 소스 항목을 선택하세요.'; return }
         if (checked.checked) selection.set(item.id, { bookId: activeBookId, entryId: item.id, title: item.title })
         else selection.delete(item.id)
         updateCount()
@@ -65,7 +65,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
       const preview = el('details', 'lp-lorebook-preview'); preview.append(el('summary', '', `Preview ${title.name}`), el('p', '', item.preview))
       row.append(label, preview); rows.append(row)
     }
-    if (!rows.childElementCount) rows.append(el('p', 'lp-lorebook-empty', activeBookId ? 'No matching entries. Try a name, keyword, or phrase.' : 'Choose a lorebook to browse its entries.'))
+    if (!rows.childElementCount) rows.append(el('p', 'lp-lorebook-empty', activeBookId ? '일치하는 항목이 없습니다. 다른 이름, 키워드 또는 문구를 입력해 보세요.' : '항목을 둘러볼 로어북을 선택하세요.'))
     entryTotal.textContent = `${visible().length} ${query.value.trim() ? 'matches' : 'entries'}`
     updateCount()
   }
@@ -92,11 +92,11 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
       const choice = button('', 'lp-lorebook-book'); choice.disabled = busy; choice.setAttribute('aria-pressed', String(book.id === activeBookId))
       choice.append(el('strong', '', book.name))
       const badges = el('span', 'lp-lorebook-badges')
-      for (const tag of book.attachedTo || []) badges.append(el('span', '', tag === 'chat' ? '현재 채팅' : 'Character'))
-      if (!badges.childElementCount) badges.append(el('span', '', 'Library'))
+      for (const tag of book.attachedTo || []) badges.append(el('span', '', tag === 'chat' ? '현재 채팅' : '캐릭터'))
+      if (!badges.childElementCount) badges.append(el('span', '', '라이브러리'))
       choice.append(badges); choice.onclick = () => { void chooseBook(book) }; bookRows.append(choice)
     }
-    if (!filtered.length) bookRows.append(el('p', 'lp-lorebook-empty', scope === 'attached' ? 'No matching attached lorebooks. Browse all lorebooks, or check Chat and Character permissions.' : 'No lorebooks match your search.'))
+    if (!filtered.length) bookRows.append(el('p', 'lp-lorebook-empty', scope === 'attached' ? '일치하는 연결된 로어북이 없습니다. 전체 로어북을 둘러보거나 채팅 및 캐릭터 권한을 확인하세요.' : '검색어와 일치하는 로어북이 없습니다.'))
   }
   bookSearch.oninput = renderBooks
   attached.onclick = () => { scope = 'attached'; renderBooks() }; all.onclick = () => { scope = 'all'; renderBooks() }
@@ -104,7 +104,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
     if (busy) return
     const current = ++revision; activeBookId = book.id; bookTitle.textContent = book.name
     entries = []; query.value = ''; renderEntries(); renderBooks(); query.disabled = true
-    status.textContent = 'Loading entries…'
+    status.textContent = '항목 불러오는 중…'
     try {
       const response = await request('lumiphone:lorebook_contact_entries', { bookId: book.id })
       if (closed || current !== revision) return
@@ -114,7 +114,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
   const reviewDrafts = (drafts: PocketLorebookContactDraft[]) => {
     const form = el('fieldset', 'lp-lorebook-review-grid')
     const selected = new Set(drafts.flatMap((draft, index) => !draft.existingContactId && !draft.matchWarning ? [index] : []))
-    const save = button('Save selected contacts', 'lp-button lp-button-primary'), back = button('Change source entries', 'lp-button lp-button-quiet')
+    const save = button('선택한 연락처 저장', 'lp-button lp-button-primary'), back = button('소스 항목 변경', 'lp-button lp-button-quiet')
     const updateSave = () => { save.disabled = busy || !selected.size; save.textContent = `${selected.size} 저장 selected contact${selected.size === 1 ? '' : 's'}` }
     for (const [index, draft] of drafts.entries()) {
       const card = el('fieldset', 'lp-lorebook-person')
@@ -124,7 +124,7 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
       const avatar = el('span', 'lp-lorebook-monogram', draft.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('')); avatar.setAttribute('aria-hidden', 'true')
       label.append(avatar, addLabel, check); check.onchange = () => { if (check.checked) selected.add(index); else selected.delete(index); updateSave() }
       card.append(label)
-      if (draft.existingContactId) card.append(el('p', 'lp-copy', 'Already in Contacts. Selecting this profile reuses that contact and preserves its current details.'))
+      if (draft.existingContactId) card.append(el('p', 'lp-copy', '이미 연락처에 있습니다. 이 프로필을 선택하면 기존 연락처를 재사용하고 현재 상세 정보를 유지합니다.'))
       if (draft.matchWarning) card.append(el('p', 'lp-copy', draft.matchWarning))
       const evidence = draft.evidenceEntryIds.map(id => selection.get(id)?.title || id)
       const evidenceBlock = el('details', 'lp-lorebook-evidence'); evidenceBlock.append(el('summary', '', `${evidence.length} source ${evidence.length === 1 ? 'entry' : 'entries'}`), el('p', '', evidence.join(' · '))); card.append(evidenceBlock)
@@ -133,9 +133,9 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
         input.value = value; input.maxLength = max; input.oninput = () => update(input.value)
         return fieldBlock(title, input)
       }
-      card.append(field('이름', draft.name, 120, value => { draft.name = value; legend.textContent = value.trim() || 'Unnamed NPC'; addLabel.textContent = `Add ${value.trim() || 'unnamed NPC'}` }), field('간단 프로필', draft.identityBrief, 1_200, value => { draft.identityBrief = value }, true))
-      const details = el('details', 'lp-lorebook-profile-details'); details.append(el('summary', '', 'Role, aliases & phone profile'))
-      details.append(field('역할', draft.role, 120, value => { draft.role = value }), fieldBlock('Aliases (one per line)', (() => {
+      card.append(field('이름', draft.name, 120, value => { draft.name = value; legend.textContent = value.trim() || '이름 없는 NPC'; addLabel.textContent = `Add ${value.trim() || 'unnamed NPC'}` }), field('간단 프로필', draft.identityBrief, 1_200, value => { draft.identityBrief = value }, true))
+      const details = el('details', 'lp-lorebook-profile-details'); details.append(el('summary', '', '역할, 별칭 및 휴대폰 프로필'))
+      details.append(field('역할', draft.role, 120, value => { draft.role = value }), fieldBlock('별칭 (한 줄에 하나씩)', (() => {
         const aliases = el('textarea', 'lp-textarea'); aliases.value = draft.aliases.join('\n'); aliases.maxLength = 2_880
         aliases.oninput = () => { draft.aliases = aliases.value.split('\n').map(alias => alias.trim()).filter(Boolean) }; return aliases
       })()))
@@ -146,21 +146,21 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
     back.onclick = () => { renderSources(); status.textContent = '' }
     save.onclick = async () => {
       if (save.disabled) return
-      busy = true; form.disabled = back.disabled = true; updateSave(); status.textContent = 'Saving reviewed contacts…'
+      busy = true; form.disabled = back.disabled = true; updateSave(); status.textContent = '검토된 연락처 저장 중…'
       try {
         const result = await request('lumiphone:lorebook_contacts_save', { drafts: drafts.filter((_, index) => selected.has(index)) })
         if (closed) return
         const summary = el('section', 'lp-lorebook-result'), ornament = el('span', 'lp-lorebook-progress-symbol', '✦'); ornament.setAttribute('aria-hidden', 'true')
-        summary.append(ornament, el('h3', '', 'Contacts ready'), el('p', 'lp-copy', `Added ${result.addedCount || 0} contact${result.addedCount === 1 ? '' : 's'}. Reused ${result.reusedCount || 0} existing profile${result.reusedCount === 1 ? '' : 's'}.`), el('p', 'lp-copy', 'Open a contact to save its reusable identity to NPC Bank.'))
+        summary.append(ornament, el('h3', '', '연락처 준비 완료'), el('p', 'lp-copy', `Added ${result.addedCount || 0} contact${result.addedCount === 1 ? '' : 's'}. Reused ${result.reusedCount || 0} existing profile${result.reusedCount === 1 ? '' : 's'}.`), el('p', 'lp-copy', '연락처를 열어 재사용 가능한 정체성을 NPC 뱅크에 저장하세요.'))
         status.textContent = ''; const done = button('완료', 'lp-button lp-button-primary'); done.onclick = () => sheet.dismiss(); summary.append(done); stage.replaceChildren(summary); done.focus()
       } catch (error) { if (!closed) fail(error) }
       finally { busy = false; form.disabled = back.disabled = false; updateSave() }
     }
-    const heading = el('h3', 'lp-title', 'Review NPCs'); heading.tabIndex = -1
-    const reviewIntro = el('div', 'lp-lorebook-review-intro'); reviewIntro.append(heading, el('p', '', 'A little context, a familiar voice. Choose and refine the people joining your Contacts.'))
+    const heading = el('h3', 'lp-title', 'NPC 검토'); heading.tabIndex = -1
+    const reviewIntro = el('div', 'lp-lorebook-review-intro'); reviewIntro.append(heading, el('p', '', '간단한 설정과 익숙한 말투. 연락처에 추가할 인물들을 선택하고 다듬어 보세요.'))
     const footer = el('footer', 'lp-lorebook-footer'); footer.append(back, save)
     stage.replaceChildren(reviewIntro, form, footer)
-    if (!drafts.length) form.append(el('p', 'lp-copy', 'No supported NPC profiles found. Try other source entries or specify names.'))
+    if (!drafts.length) form.append(el('p', 'lp-copy', '지원되는 NPC 프로필을 찾지 못했습니다. 다른 소스 항목을 선택하거나 이름을 직접 지정해 보세요.'))
     updateSave(); heading.focus()
   }
   scan.onclick = async () => {
@@ -169,20 +169,20 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
     const progressView = el('div', 'lp-lorebook-progress'), symbol = el('div', 'lp-lorebook-progress-symbol', '✦')
     symbol.setAttribute('aria-hidden', 'true')
     const steps = el('ol'), meter = el('progress'), elapsed = el('p', 'lp-lorebook-meta'), started = Date.now()
-    meter.setAttribute('aria-label', 'Finding NPCs')
-    for (const title of ['Read selected entries', 'Build the profiles', 'Check existing contacts']) steps.append(el('li', '', title))
-    progressView.append(symbol, el('h3', '', 'Finding your NPCs'), el('p', '', 'Turning scattered lore into familiar faces.'), steps, meter, elapsed)
-    stage.replaceChildren(progressView); status.textContent = 'Reading selected lorebooks…'
+    meter.setAttribute('aria-label', 'NPC 찾는 중')
+    for (const title of ['선택한 항목 읽기', '프로필 생성', '기존 연락처 확인']) steps.append(el('li', '', title))
+    progressView.append(symbol, el('h3', '', 'NPC를 찾는 중입니다'), el('p', '', '흩어진 설정을 익숙한 얼굴들로 엮어내는 중입니다.'), steps, meter, elapsed)
+    stage.replaceChildren(progressView); status.textContent = '선택한 로어북 읽는 중…'
     progressTimer = window.setInterval(() => { elapsed.textContent = `${Math.floor((Date.now() - started) / 1000)} seconds elapsed` }, 1000)
     const progress = (value: LorebookContactProgress) => {
       if (closed || current !== revision) return
       const active = value.phase === 'request' ? 0 : value.phase === 'parsing' ? 2 : 1
       for (const [index, step] of [...steps.children].entries()) { step.classList.toggle('is-done', index < active); if (index === active) step.setAttribute('aria-current', 'step'); else step.removeAttribute('aria-current') }
       status.textContent = value.message
-      if (value.phase === 'request' && value.totalEntries) { meter.max = value.totalEntries; meter.value = value.completedEntries || 0; meter.setAttribute('aria-label', 'Reading source entries') }
-      else { meter.removeAttribute('value'); meter.setAttribute('aria-label', 'Finding NPCs') }
+      if (value.phase === 'request' && value.totalEntries) { meter.max = value.totalEntries; meter.value = value.completedEntries || 0; meter.setAttribute('aria-label', '소스 항목 읽는 중') }
+      else { meter.removeAttribute('value'); meter.setAttribute('aria-label', 'NPC 찾는 중') }
     }
-    progress({ phase: 'request', message: 'Reading selected lorebooks…' })
+    progress({ phase: 'request', message: '선택한 로어북 읽는 중…' })
     try {
       const response = await request('lumiphone:lorebook_contacts_extract', { sources: [...selection.values()].map(({ bookId, entryId }) => ({ bookId, entryId })), people: people.value }, progress)
       if (closed || current !== revision) return
@@ -190,14 +190,14 @@ export function showLorebookContactPicker(anchor: HTMLElement, request: Lorebook
     } catch (error) { if (!closed && current === revision) { renderSources(); fail(error) } }
     finally { busy = false; window.clearInterval(progressTimer); updateCount(); renderBooks() }
   }
-  renderSources(); renderEntries(); status.textContent = 'Loading lorebooks…'
+  renderSources(); renderEntries(); status.textContent = '로어북 불러오는 중…'
   void request('lumiphone:lorebook_contact_books', {}).then(response => {
     if (closed) return
     books = response.books || []; bookSearch.disabled = false
     scope = books.some(book => book.attachedTo?.length) ? 'attached' : 'all'; renderBooks()
     const preferred = books.find(book => book.attachedTo?.length) || books[0]
     if (preferred) void chooseBook(preferred)
-    else status.textContent = 'No lorebooks available.'
+    else status.textContent = '사용 가능한 로어북이 없습니다.'
   }).catch(error => { if (!closed) fail(error) })
   return () => { if (!closed) sheet.dismiss() }
 }

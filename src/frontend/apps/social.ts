@@ -116,11 +116,11 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     host.render()
     const discussionTarget = returnToDiscussion ? [...(mount?.querySelectorAll<HTMLElement>('[data-social-focus]') || [])].find(node => node.dataset.socialFocus === ui.discussionFocus) : undefined
     if (discussionTarget) { ui.focusDiscussion = false; discussionTarget.focus({ preventScroll: true }) }
-    else mount?.querySelector<HTMLElement>(returnToUsername ? '[data-social-focus="사용자 이름 변경"]' : returnToChannels ? '[data-social-focus="채널"]' : '[data-social-focus="App navigation"]')?.focus({ preventScroll: true })
+    else mount?.querySelector<HTMLElement>(returnToUsername ? '[data-social-focus="사용자 이름 변경"]' : returnToChannels ? '[data-social-focus="채널"]' : '[data-social-focus="앱 탐색"]')?.focus({ preventScroll: true })
     return true
   }
   const internalView = Boolean(ui.settingsOpen || ui.profileEdit || ui.usernameEdit || ui.dmOpen || ui.serverOpen || ui.peopleOpen || ui.channelsOpen || ui.threadId || ui.replyTo || ui.reblogOf || ui.composing || ui.ownOnly || ui.tumblrView)
-  const backName = ui.friendsScreen ? `Back to ${SOCIAL_NAMES[app]} settings` : ui.settingsOpen ? `Close ${SOCIAL_NAMES[app]} settings` : ui.usernameEdit ? `Back to ${SOCIAL_NAMES[app]} profile` : ui.threadId && ui.tumblrView ? `Back to Tumblr ${ui.tumblrView === 'search' ? 'search' : 'activity'}` : ui.dmOpen ? (ui.dmAccountId || ui.dmThreadId ? `Back to ${SOCIAL_NAMES[app]} ${app === 'tumblr' ? 'messages' : 'inbox'}` : `Back to ${SOCIAL_NAMES[app]} feed`) : app === 'discord' ? 'Back to Discord channels' : `Back to ${SOCIAL_NAMES[app]} feed`
+  const backName = ui.friendsScreen ? `Back to ${SOCIAL_NAMES[app]} settings` : ui.settingsOpen ? `Close ${SOCIAL_NAMES[app]} settings` : ui.usernameEdit ? `Back to ${SOCIAL_NAMES[app]} profile` : ui.threadId && ui.tumblrView ? `Back to Tumblr ${ui.tumblrView === 'search' ? 'search' : 'activity'}` : ui.dmOpen ? (ui.dmAccountId || ui.dmThreadId ? `Back to ${SOCIAL_NAMES[app]} ${app === 'tumblr' ? 'messages' : 'inbox'}` : `Back to ${SOCIAL_NAMES[app]} feed`) : app === 'discord' ? '디스코드 채널 목록으로 돌아가기' : `Back to ${SOCIAL_NAMES[app]} feed`
   page.addEventListener('keydown', event => { if (event.key === 'Escape' && navigateBack()) { event.preventDefault(); event.stopPropagation() } })
   const toolbar = el('div', 'lp-social-toolbar'), identity = el('div', 'lp-social-wordmark', app === 'twitter' ? '' : app === 'instagram' ? '인스타그램' : app === 'tumblr' ? 'tumblr' : '디스코드')
   if (app === 'twitter') { identity.append(socialIcon('bird')); identity.setAttribute('aria-label', '트위터') }
@@ -138,7 +138,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     if (oldBack) {
       const back = internalView || host.home ? button('', 'lp-nav-action lp-social-back') : oldBack
       if (internalView || host.home) { back.onclick = () => { if (internalView) navigateBack(); else host.home?.() }; oldBack.replaceWith(back) }
-      back.disabled = false; back.setAttribute('aria-label', internalView ? backName : 'Pocket 홈으로 돌아가기'); back.title = internalView ? backName : 'Pocket 홈'; back.dataset.socialFocus = 'App navigation'; back.replaceChildren(socialIcon(internalView ? 'back' : 'home')); back.classList.add('lp-social-back')
+      back.disabled = false; back.setAttribute('aria-label', internalView ? backName : 'Pocket 홈으로 돌아가기'); back.title = internalView ? backName : 'Pocket 홈'; back.dataset.socialFocus = '앱 탐색'; back.replaceChildren(socialIcon(internalView ? 'back' : 'home')); back.classList.add('lp-social-back')
     }
     const actions = el('div', 'lp-social-header-actions'); actions.append(quickRefresh); if (inbox) actions.append(inbox); actions.append(gear); nav.append(actions)
   } else { toolbar.append(identity); const actions = el('div', 'lp-social-header-actions'); actions.append(quickRefresh); if (inbox) actions.append(inbox); actions.append(gear); toolbar.append(actions); content.append(toolbar) }
@@ -160,11 +160,11 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     const field = el('label', 'lp-card lp-control-row lp-social-settings-toggle'), input = el('input'); input.type = 'checkbox'; input.checked = savedSettings[key]; input.disabled = Boolean(ui.pending); input.dataset.socialFocus = label; input.onchange = () => { ui.settingsFocus = label; host.request({ action: 'settings', app, [key]: input.checked }) }; field.append(el('span', 'lp-control-label', label), input); generationSection.body.append(field)
   }
   if (app === 'discord') {
-    const appearance = sectionBlock('외모', 'Choose a home for your conversations.'), label = el('label', 'lp-field'), select = el('select', 'lp-select')
-    label.append(el('span', '', 'Discord theme'), select)
-    for (const [value, title] of [['gray', 'Discord gray'], ['amoled', 'AMOLED'], ['gradient', 'Custom gradient']] as const) { const option = el('option', '', title); option.value = value; option.selected = (world.preferences?.[owner]?.discordTheme || 'gray') === value; select.append(option) }
-    select.disabled = Boolean(ui.pending); select.dataset.socialFocus = 'Discord theme'; select.onchange = () => { ui.settingsFocus = 'Discord theme'; host.request({ action: 'preferences', app, discordTheme: select.value as 'gray'|'amoled'|'gradient' }) }; appearance.body.append(label)
-    if (world.preferences?.[owner]?.discordTheme === 'gradient') { const customize = actionButton('테마 그라데이션 수정', 'Discord 테마 그라데이션 수정', () => discordGradientEditor(customize, world.preferences?.[owner]?.discordGradient || ['#302659','#171d37'], colors => { ui.settingsFocus = 'Edit Discord theme gradient'; host.request({ action: 'preferences', app, discordTheme: 'gradient', gradient: colors }) }, 'Discord 테마 그라데이션')); appearance.body.append(customize) }
+    const appearance = sectionBlock('외모', '대화를 나눌 공간을 선택하세요.'), label = el('label', 'lp-field'), select = el('select', 'lp-select')
+    label.append(el('span', '', '디스코드 테마'), select)
+    for (const [value, title] of [['gray', '디스코드 그레이'], ['amoled', '아몰레드 블랙'], ['gradient', '사용자 지정 그라데이션']] as const) { const option = el('option', '', title); option.value = value; option.selected = (world.preferences?.[owner]?.discordTheme || 'gray') === value; select.append(option) }
+    select.disabled = Boolean(ui.pending); select.dataset.socialFocus = '디스코드 테마'; select.onchange = () => { ui.settingsFocus = '디스코드 테마'; host.request({ action: 'preferences', app, discordTheme: select.value as 'gray'|'amoled'|'gradient' }) }; appearance.body.append(label)
+    if (world.preferences?.[owner]?.discordTheme === 'gradient') { const customize = actionButton('테마 그라데이션 수정', 'Discord 테마 그라데이션 수정', () => discordGradientEditor(customize, world.preferences?.[owner]?.discordGradient || ['#302659','#171d37'], colors => { ui.settingsFocus = '디스코드 테마 그라데이션 편집'; host.request({ action: 'preferences', app, discordTheme: 'gradient', gradient: colors }) }, 'Discord 테마 그라데이션')); appearance.body.append(customize) }
     settings.insertBefore(appearance.section, scheduleSection.section)
   }
   const friends = el('div', 'lp-social-friend-picker')
@@ -198,21 +198,21 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   }
   if (app === 'discord') {
     for (const server of world.servers.filter(server => server.memberActorIds.includes(owner))) peopleSection.body.append(actionButton(`People in ${server.name}`, `Manage people in ${server.name}`, () => { ui.serverId = server.id; ui.channelId = server.channels[0]?.id; ui.ownOnly = false; ui.settingsOpen = false; ui.peopleOpen = true; ui.channelsOpen = false; ui.serverOpen = false; ui.scrollTop = 0; host.render() }, 'lp-button lp-button-quiet'))
-    if (!world.servers.some(server => server.memberActorIds.includes(owner))) peopleSection.body.append(el('p', 'lp-copy', 'Create a server to choose its participants.'))
+    if (!world.servers.some(server => server.memberActorIds.includes(owner))) peopleSection.body.append(el('p', 'lp-copy', '참여자를 선택하려면 먼저 서버를 만드세요.'))
   } else {
-    const peopleButton = actionButton('Friends & casts', 'Choose friends and portable casts', () => { ui.friendsScreen = true; ui.scrollTop = 0; host.render() }, 'lp-button lp-button-quiet'); peopleSection.body.append(peopleButton)
+    const peopleButton = actionButton('친구 및 캐스트', '친구 및 휴대용 캐스트 선택', () => { ui.friendsScreen = true; ui.scrollTop = 0; host.render() }, 'lp-button lp-button-quiet'); peopleSection.body.append(peopleButton)
   }
   const servers = world.servers.filter(server => server.memberActorIds.includes(owner))
   let discordPeople: HTMLElement | undefined, discordPanel: HTMLElement | undefined, discordCreation: HTMLElement | undefined, discordRail: HTMLElement | undefined, discordHeader: HTMLElement | undefined, channelsToggle: HTMLButtonElement | undefined, serverNameInput: HTMLInputElement | undefined
   if (app === 'discord') {
     const server = servers.find(server => server.id === ui.serverId) || servers[0]
     ui.serverId = server?.id
-    const panel = el('section', 'lp-discord-channel-panel'); panel.id = requestId('social_channels'); panel.setAttribute('aria-label', 'Server channels'); discordPanel = panel
+    const panel = el('section', 'lp-discord-channel-panel'); panel.id = requestId('social_channels'); panel.setAttribute('aria-label', '서버 채널'); discordPanel = panel
     const rail = el('nav', 'lp-discord-server-rail'); rail.setAttribute('aria-label', '디스코드 서버'); discordRail = rail
     for (const item of servers) { const control = actionButton(item.name.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase(), `Open server ${item.name}`, () => { ui.serverId = item.id; ui.channelId = undefined; ui.ownOnly = false; ui.usernameEdit = false; ui.profileEdit = false; ui.serverOpen = false; ui.settingsOpen = false; ui.peopleOpen = false; ui.channelsOpen = true; host.render() }, 'lp-discord-server'); control.setAttribute('aria-pressed', String(item.id === server?.id)); control.title = item.name; if (item.imageUrl) { const image = el('img'); image.src = item.imageUrl; image.alt = ''; control.replaceChildren(image) }; rail.append(control) }
     rail.append(iconAction('plus', '디스코드 서버 만들기', () => { ui.ownOnly = false; ui.usernameEdit = false; ui.profileEdit = false; ui.channelsOpen = false; ui.peopleOpen = false; ui.serverOpen = true; ui.focusServerCreate = true; host.render() }, 'lp-discord-server lp-discord-add-server'))
     const profileButton = actionButton('', '디스코드 프로필', () => { resetNavigation(); ui.ownOnly = true; ui.serverOpen = false; ui.peopleOpen = false; ui.channelsOpen = false; ui.scrollTop = 0; host.render() }, 'lp-discord-server lp-discord-profile-launch')
-    profileButton.append(accountAvatar(account.name, account.actorId)); profileButton.title = 'Your Discord profile'; profileButton.setAttribute('aria-pressed', String(Boolean(ui.ownOnly))); rail.append(profileButton)
+    profileButton.append(accountAvatar(account.name, account.actorId)); profileButton.title = '내 디스코드 프로필'; profileButton.setAttribute('aria-pressed', String(Boolean(ui.ownOnly))); rail.append(profileButton)
     const selected = server?.channels.find(channel => channel.id === ui.channelId) || server?.channels[0]; ui.channelId = selected?.id
     refresh.disabled ||= !selected || Boolean(ui.serverOpen); quickRefresh.disabled ||= !selected || Boolean(ui.serverOpen)
     const channelHeading = el('header', 'lp-discord-channel-heading'); discordHeader = channelHeading
@@ -223,7 +223,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
       // Keep fast Enter/Escape sequences inside the replacement phone view.
       mount?.querySelector<HTMLElement>('[data-social-focus="채널"]')?.focus({ preventScroll: true })
     }
-    channelsToggle = iconAction(ui.peopleOpen ? 'back' : 'channels', ui.peopleOpen ? 'Back to server channels' : ui.channelsOpen ? 'Hide channels' : 'Show channels', () => { ui.channelsOpen = !ui.channelsOpen; ui.peopleOpen = false; ui.serverOpen = false; renderChannelNavigation() })
+    channelsToggle = iconAction(ui.peopleOpen ? 'back' : 'channels', ui.peopleOpen ? '서버 채널로 돌아가기' : ui.channelsOpen ? '채널 숨기기' : '채널 표시', () => { ui.channelsOpen = !ui.channelsOpen; ui.peopleOpen = false; ui.serverOpen = false; renderChannelNavigation() })
     channelsToggle.disabled = false
     channelsToggle.dataset.socialFocus = '채널'; channelsToggle.setAttribute('aria-expanded', String(Boolean(ui.channelsOpen))); channelsToggle.setAttribute('aria-controls', panel.id)
     const pins = button('', 'lp-social-button lp-social-icon-button lp-discord-pins-open'); pins.append(socialIcon('pin')); pins.setAttribute('aria-label', '고정된 메시지'); pins.setAttribute('aria-haspopup', 'dialog'); pins.onclick = () => discordPins(pins, world.posts.filter(post => post.app === 'discord' && post.channelId === ui.channelId), id => { const target = [...page.querySelectorAll<HTMLElement>('[data-social-post]')].find(node => node.dataset.socialPost === id); target?.scrollIntoView({ block: 'center' }); target?.focus({ preventScroll: true }) })
@@ -245,20 +245,20 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
       for (const channel of server.channels) { const control = actionButton(`# ${channel.name}`, `Open ${server.name} channel ${channel.name}`, () => { ui.serverMenus ||= {}; ui.serverMenus[server.id] = false; ui.channelId = channel.id; ui.replyTo = undefined; ui.channelsOpen = false; ui.focusChannels = true; ui.scrollTop = 0; host.render() }); control.setAttribute('aria-pressed', String(channel.id === selected?.id)); channels.append(control) }
       panel.append(menu)
       const menuError = content.querySelector<HTMLElement>('.lp-social-error'); if (menuError && ui.channelsOpen) panel.append(menuError)
-      panel.append(el('span', 'lp-discord-channel-label', 'TEXT CHANNELS'), channels)
+      panel.append(el('span', 'lp-discord-channel-label', '채팅 채널'), channels)
       if (server.description || selected?.topic) panel.append(el('p', 'lp-copy', selected?.topic || server.description))
 
     }
-    if (!server) panel.append(el('p', 'lp-copy', 'No servers yet. Use + in the server rail to create your first community.'))
+    if (!server) panel.append(el('p', 'lp-copy', '아직 서버가 없습니다. 왼쪽 서버 목록의 + 버튼을 눌러 첫 커뮤니티를 만들어 보세요.'))
     const create = el('section', 'lp-discord-server-create'); create.setAttribute('aria-label', '디스코드 서버 만들기'); discordCreation = create
     create.hidden = !ui.serverOpen
-    if (!nav) create.append(actionButton('Back to channels', 'Back to Discord channels', () => { ui.serverOpen = false; ui.focusChannels = true; host.render() }))
-    create.append(el('h2', '', 'Create your server'), el('p', 'lp-copy', 'Give your community a name and a few places to talk.'))
+    if (!nav) create.append(actionButton('채널 목록으로 돌아가기', '디스코드 채널 목록으로 돌아가기', () => { ui.serverOpen = false; ui.focusChannels = true; host.render() }))
+    create.append(el('h2', '', '서버 만들기'), el('p', 'lp-copy', '커뮤니티 이름과 대화를 나눌 채널들을 설정하세요.'))
     const form = el('form', 'lp-social-compose'); form.setAttribute('aria-label', 'Create Discord server form')
-    for (const [key, label, placeholder] of [['serverName', 'Server name', 'The midnight club'], ['serverTopic', 'What is it about?', 'A place for…'], ['serverChannels', 'Channels, separated by commas', 'general, off-topic, pictures']] as const) {
+    for (const [key, label, placeholder] of [['serverName', '서버 이름', '미드나잇 클럽'], ['serverTopic', '어떤 서버인가요?', 'A place for…'], ['serverChannels', '채널 목록 (쉼표로 구분)', 'general, off-topic, pictures']] as const) {
       const field = el('label', 'lp-social-field'), input = el('input', 'lp-input'); field.append(el('span', '', label), input); input.value = ui[key] || ''; input.placeholder = placeholder; input.maxLength = key === 'serverName' ? 80 : 240; input.required = key !== 'serverTopic'; input.disabled = Boolean(ui.pending); input.oninput = () => { ui[key] = input.value }; input.dataset.socialFocus = key; if (key === 'serverName') serverNameInput = input; form.append(field)
     }
-    const submit = button('Create server', 'lp-social-button'); submit.type = 'submit'; submit.disabled = Boolean(ui.pending || ui.imageBusy)
+    const submit = button('서버 생성', 'lp-social-button'); submit.type = 'submit'; submit.disabled = Boolean(ui.pending || ui.imageBusy)
     form.onsubmit = event => { event.preventDefault(); host.request({ action: 'server', app, imageId: ui.serverImage?.id, name: ui.serverName, text: ui.serverTopic, channels: (ui.serverChannels || '').split(',').map(name => name.trim()).filter(Boolean) }) }
     form.append(submit); create.append(discordServerPicture({ name: 'new server', url: ui.serverImage?.url, ui, upload: () => host.uploadServerPicture?.(), cancel: host.cancelPhoto }), form)
     const people = server ? renderDiscordPeople({
@@ -269,7 +269,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     discordPeople = people; people.hidden = !ui.peopleOpen
   } else {
     const filters = el('div', 'lp-social-filters'); filters.hidden = Boolean(ui.ownOnly); filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', `${SOCIAL_NAMES[app]} feed`)
-    for (const [second, label] of [[false, app === 'tumblr' ? '대시보드' : app === 'twitter' ? 'For you' : '피드'], [true, app === 'tumblr' ? '내 블로그' : app === 'twitter' ? '팔로잉' : '내 게시물']] as const) {
+    for (const [second, label] of [[false, app === 'tumblr' ? '대시보드' : app === 'twitter' ? '추천' : '피드'], [true, app === 'tumblr' ? '내 블로그' : app === 'twitter' ? '팔로잉' : '내 게시물']] as const) {
       const selected = app === 'twitter' ? (ui.twitterFeed === 'following') === second : Boolean(ui.ownOnly) === second
       const control = actionButton(label, label, () => { if (app === 'twitter') { ui.twitterFeed = second ? 'following' : 'for-you'; ui.ownOnly = false } else ui.ownOnly = second; ui.threadId = undefined; ui.scrollTop = 0; host.render() }); control.setAttribute('aria-pressed', String(selected)); filters.append(control)
     }
@@ -282,15 +282,15 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   const mentionCandidates = socialMentionCandidates(state, owner, app, host.npcBank || [], actualPlatformPosts)
   if (app === 'tumblr') {
     const palette = el('details', 'lp-tumblr-palettes'), summary = el('summary', '', '팔레트'); palette.open = Boolean(ui.paletteOpen); summary.onclick = () => { ui.paletteOpen = !palette.open }
-    const options = el('div', 'lp-tumblr-palette-options'); options.setAttribute('role', 'group'); options.setAttribute('aria-label', 'Tumblr palette')
+    const options = el('div', 'lp-tumblr-palette-options'); options.setAttribute('role', 'group'); options.setAttribute('aria-label', '텀블러 팔레트')
     const names = { 'goth-rave': 'Goth Rave', 'true-blue': 'True Blue', 'dark-mode': 'Dark Mode', pride: 'Pride' }
     for (const theme of TUMBLR_THEMES) { const choice = actionButton(names[theme], names[theme], () => host.request({ action: 'preferences', app, theme })); choice.dataset.palette = theme; choice.setAttribute('aria-pressed', String(socialTumblrTheme(world, owner) === theme)); options.append(choice) }
-    const appearance = sectionBlock('외모', 'Choose your Tumblr palette.'); appearance.body.append(options); settings.append(appearance.section)
+    const appearance = sectionBlock('외모', '텀블러 색상 팔레트를 선택하세요.'); appearance.body.append(options); settings.append(appearance.section)
   }
   if (showingPreviews && !ui.ownOnly) {
-    const notice = el('div', 'lp-social-preview-notice'); notice.append(el('span', '', 'Sample posts · a local preview, outside your roleplay'), actionButton('Hide', 'Hide sample posts', () => { ui.hidePreviews = true; ui.threadId = undefined; host.render() })); content.append(notice)
+    const notice = el('div', 'lp-social-preview-notice'); notice.append(el('span', '', 'Sample posts · a local preview, outside your roleplay'), actionButton('숨기기', '샘플 게시물 숨기기', () => { ui.hidePreviews = true; ui.threadId = undefined; host.render() })); content.append(notice)
     if (app === 'instagram') {
-      const stories = el('section', 'lp-instagram-stories'); stories.setAttribute('aria-label', 'Sample Instagram stories')
+      const stories = el('section', 'lp-instagram-stories'); stories.setAttribute('aria-label', '샘플 인스타그램 스토리')
       for (const story of SOCIAL_PREVIEW_STORIES) {
         const open = actionButton('', `Preview story by ${story.name}`, () => {
           const preview = el('div', 'lp-social-story-viewer'), image = el('img'); image.src = story.image; image.alt = story.caption
@@ -316,7 +316,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     } else profileIdentity.append(el('span', 'lp-social-profile-count', `${postCount} ${postCount === 1 ? 'post' : 'posts'}`))
     profile.append(profileHead)
     if (app === 'tumblr') profile.append(el('h2', 'lp-tumblr-blog-title', `${account.name}’s corner of the internet`))
-    profile.append(el('p', 'lp-social-bio', socialBio(state, owner) || 'A little space for a bio.'), actionButton('소개 편집', '소개 편집', () => { ui.profileEdit = !ui.profileEdit; ui.usernameEdit = false; ui.bioDraft ??= socialBio(state, owner); host.render() }, 'lp-social-button lp-social-edit-profile'))
+    profile.append(el('p', 'lp-social-bio', socialBio(state, owner) || '간단한 자기소개를 적어보세요.'), actionButton('소개 편집', '소개 편집', () => { ui.profileEdit = !ui.profileEdit; ui.usernameEdit = false; ui.bioDraft ??= socialBio(state, owner); host.render() }, 'lp-social-button lp-social-edit-profile'))
     if (ui.profileEdit) { const form = el('form', 'lp-social-bio-form'), label = el('label', 'lp-social-field'), bio = el('textarea', 'lp-input'); label.append(el('span', '', '소개'), bio); bio.value = ui.bioDraft ?? socialBio(state, owner); bio.maxLength = 280; bio.rows = 3; bio.disabled = Boolean(ui.pending); bio.oninput = () => { ui.bioDraft = bio.value }; bio.dataset.socialFocus = '소개'; const save = button('소개 저장', 'lp-social-primary'); save.type = 'submit'; save.disabled = Boolean(ui.pending); form.onsubmit = event => { event.preventDefault(); host.request({ action: 'profile', app, bio: bio.value }) }; form.append(label, save); profile.append(form) }
     const changeUsername = actionButton('사용자 이름 변경', '사용자 이름 변경', () => { ui.usernameEdit = !ui.usernameEdit; ui.profileEdit = false; ui.usernameDraft ??= account.handle; ui.usernameFocus = ui.usernameEdit ? 'field' : 'button'; host.render() }, 'lp-social-button lp-social-edit-profile')
     const usernameFormId = requestId('social_username')
@@ -328,7 +328,7 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     username.oninput = () => { ui.usernameDraft = username.value; saveUsername.disabled = Boolean(ui.pending) || !validSocialUsername(app, username.value.trim().replace(/^@/, '').toLowerCase()) }
     usernameLabel.append(el('span', '', '사용자 이름'), username); usernameForm.append(usernameLabel, hint, saveUsername)
     usernameForm.onsubmit = event => { event.preventDefault(); if (!saveUsername.disabled) host.request({ action: 'profile', app, username: username.value }) }; profile.append(usernameForm)
-    if (app === 'discord') discordOwnProfile(profile, state, owner, account, world, input => { ui.discussionFocus = 'Discord profile gradient'; ui.focusDiscussion = true; host.request(input) })
+    if (app === 'discord') discordOwnProfile(profile, state, owner, account, world, input => { ui.discussionFocus = '디스코드 프로필 그라데이션'; ui.focusDiscussion = true; host.request(input) })
     content.append(profile)
   }
   const rootOf = (post: SocialPost): SocialPost => {
@@ -336,11 +336,11 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     return parent ? rootOf(parent) : post
   }
   const threadPost = platformPosts.find(post => post.id === ui.threadId), thread = threadPost ? rootOf(threadPost) : undefined
-  if (thread && !nav) content.append(actionButton('Back to feed', 'Back to social feed', () => { navigateBack() }))
+  if (thread && !nav) content.append(actionButton('피드로 돌아가기', '소셜 피드로 돌아가기', () => { navigateBack() }))
   if (thread) { page.dataset.socialDiscussion = 'true'; const heading = el('h2', 'lp-social-discussion-heading', app === 'twitter' ? '게시' : app === 'instagram' ? '댓글' : '메모'); content.append(heading) }
   let notesTabs: HTMLElement | undefined
   if (thread && app === 'tumblr') {
-    const tabs = el('div', 'lp-tumblr-notes-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Tumblr notes')
+    const tabs = el('div', 'lp-tumblr-notes-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', '텀블러 반응')
     for (const [mode, label] of [['comments', '댓글'], ['reblogs', '리블로그']] as const) { const tab = actionButton(label, label, () => { ui.notesView = mode; ui.scrollTop = 0; host.render() }); tab.setAttribute('aria-pressed', String((ui.notesView || 'comments') === mode)); tabs.append(tab) }
     notesTabs = tabs
   }
@@ -349,18 +349,18 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   const composerTitle = el('div', 'lp-social-compose-title', reply ? `${app === 'tumblr' ? 'Commenting on' : 'Replying to'} @${reply.account.handle}` : reblog ? `${app === 'twitter' ? 'Quoting' : 'Reblogging'} @${reblog.account.handle}` : `Posting as ${account.name}`)
   if (reblog) {
     const original = reply || reblog!, context = el('blockquote', 'lp-social-compose-context'); context.setAttribute('aria-label', `${reply ? '답글 달기' : app === 'twitter' ? '인용하기' : '리블로그'} @${original.account.handle}`)
-    context.append(el('strong', '', `@${original.account.handle}`), el('p', '', original.text || original.photo || original.title || 'Photo post')); compose.append(context)
+    context.append(el('strong', '', `@${original.account.handle}`), el('p', '', original.text || original.photo || original.title || '사진 게시물')); compose.append(context)
   }
   compose.append(composerTitle)
-  if (reblog) compose.append(actionButton('취소', 'Cancel social reply or reblog', () => { ui.replyTo = undefined; ui.reblogOf = undefined; host.render() }))
+  if (reblog) compose.append(actionButton('취소', '답글 또는 리블로그 취소', () => { ui.replyTo = undefined; ui.reblogOf = undefined; host.render() }))
   if (reply) { compose.classList.add('lp-social-reply-compose', `lp-${app}-reply-compose`); compose.prepend(accountAvatar(account.name, account.actorId)); composerTitle.append(actionButton('취소', '답글 취소', () => { ui.replyTo = undefined; ui.composing = false; host.render() }, 'lp-social-reply-cancel')) }
   if (app === 'tumblr' && !reply) {
-    const titleLabel = el('label', 'lp-social-field lp-social-post-title-field'), title = el('input', 'lp-input'); titleLabel.append(el('span', '', '제목 (선택)'), title); title.placeholder = '제목'; title.value = ui.title || ''; title.maxLength = 160; title.disabled = Boolean(ui.pending); title.oninput = () => { ui.title = title.value }; title.dataset.socialFocus = 'Post title'; compose.append(titleLabel)
+    const titleLabel = el('label', 'lp-social-field lp-social-post-title-field'), title = el('input', 'lp-input'); titleLabel.append(el('span', '', '제목 (선택)'), title); title.placeholder = '제목'; title.value = ui.title || ''; title.maxLength = 160; title.disabled = Boolean(ui.pending); title.oninput = () => { ui.title = title.value }; title.dataset.socialFocus = '게시물 제목'; compose.append(titleLabel)
   }
   const textLabel = el('label', 'lp-social-field lp-social-post-text-field'), text = el('textarea', 'lp-input'), mentionAnchor = el('div', 'lp-social-mention-anchor'), mentionPopover = el('div', 'lp-social-mention-popover')
-  textLabel.append(el('span', '', reply ? app === 'tumblr' ? 'Your comment' : 'Your reply' : app === 'instagram' ? '캡션' : app === 'discord' ? '메시지' : 'Your post'), text)
-  text.value = ui.draft || ''; text.rows = reply ? (app === 'twitter' ? 2 : 1) : app === 'tumblr' ? 4 : 2; text.maxLength = app === 'twitter' ? 280 : 6000; text.placeholder = reply ? app === 'tumblr' ? '댓글 달기' : 'Post your reply' : reblog && app === 'twitter' ? '댓글 달기' : app === 'twitter' ? '당신의 세계에 무슨 일이 일어나고 있나요?' : app === 'tumblr' ? 'Go on. Make a little post.' : app === 'discord' ? 'Say something to the channel…' : 'A little moment, a little caption…'; text.dataset.socialFocus = 'Social composer'; text.disabled = Boolean(ui.pending)
-  mentionPopover.id = requestId('social_mentions'); mentionPopover.hidden = true; mentionPopover.setAttribute('role', 'listbox'); mentionPopover.setAttribute('aria-label', 'Mention someone')
+  textLabel.append(el('span', '', reply ? app === 'tumblr' ? '내 댓글' : '내 답글' : app === 'instagram' ? '캡션' : app === 'discord' ? '메시지' : '내 게시물'), text)
+  text.value = ui.draft || ''; text.rows = reply ? (app === 'twitter' ? 2 : 1) : app === 'tumblr' ? 4 : 2; text.maxLength = app === 'twitter' ? 280 : 6000; text.placeholder = reply ? app === 'tumblr' ? '댓글 달기' : '답글 게시' : reblog && app === 'twitter' ? '댓글 달기' : app === 'twitter' ? '당신의 세계에 무슨 일이 일어나고 있나요?' : app === 'tumblr' ? '자유롭게 짧은 글을 올려보세요.' : app === 'discord' ? 'Say something to the channel…' : 'A little moment, a little caption…'; text.dataset.socialFocus = '소셜 글쓰기'; text.disabled = Boolean(ui.pending)
+  mentionPopover.id = requestId('social_mentions'); mentionPopover.hidden = true; mentionPopover.setAttribute('role', 'listbox'); mentionPopover.setAttribute('aria-label', '누군가 멘션하기')
   text.setAttribute('aria-controls', mentionPopover.id); text.setAttribute('aria-autocomplete', 'list'); text.setAttribute('aria-expanded', 'false')
   const footer = el('div', 'lp-social-compose-footer'), count = el('span', 'lp-social-count', `${text.value.length}/${text.maxLength}`), submit = button(app === 'discord' ? '보내기' : reply ? app === 'tumblr' ? '댓글' : app === 'instagram' ? '게시' : '답글' : reblog ? app === 'twitter' ? '인용' : '리블로그' : '게시', 'lp-social-primary'); submit.type = 'submit'
   let updateEmotePreview=()=>{}
@@ -404,42 +404,42 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   text.onclick = refreshMentions; text.onfocus = refreshMentions; text.onblur = () => closeMentions()
   mentionAnchor.append(textLabel, mentionPopover); compose.append(mentionAnchor)
   if (app !== 'discord' && !reply) {
-    const media = el('details', 'lp-social-media'), summary = el('summary', '', ui.imageId ? 'Photo attached' : 'Add a photo or description'); media.open = Boolean(ui.mediaOpen || ui.photosOpen || ui.photo || ui.imageId); summary.onclick = () => { ui.mediaOpen = !media.open }
-    const field = el('label', 'lp-social-field'), photo = el('textarea', 'lp-input'); field.append(el('span', '', 'Photo description (optional)'), photo); photo.value = ui.photo || ''; photo.maxLength = 1000; photo.rows = 2; photo.disabled = Boolean(ui.pending); photo.oninput = () => { ui.photo = photo.value; updateSubmit() }; photo.dataset.socialFocus = '사진 설명'
+    const media = el('details', 'lp-social-media'), summary = el('summary', '', ui.imageId ? '사진 첨부됨' : '사진 또는 설명 추가'); media.open = Boolean(ui.mediaOpen || ui.photosOpen || ui.photo || ui.imageId); summary.onclick = () => { ui.mediaOpen = !media.open }
+    const field = el('label', 'lp-social-field'), photo = el('textarea', 'lp-input'); field.append(el('span', '', '사진 설명 (선택)'), photo); photo.value = ui.photo || ''; photo.maxLength = 1000; photo.rows = 2; photo.disabled = Boolean(ui.pending); photo.oninput = () => { ui.photo = photo.value; updateSubmit() }; photo.dataset.socialFocus = '사진 설명'
     media.append(summary, field)
-    const promptLabel = el('label', 'lp-social-field'), prompt = el('textarea', 'lp-input'); promptLabel.append(el('span', '', 'Photo prompt'), prompt); prompt.value = ui.photoPrompt || ''; prompt.rows = 2; prompt.maxLength = 2000; prompt.placeholder = 'Describe the photo you want to make…'; prompt.dataset.socialFocus = 'Photo prompt'; prompt.oninput = () => { ui.photoPrompt = prompt.value; updatePhotoTools() }
+    const promptLabel = el('label', 'lp-social-field'), prompt = el('textarea', 'lp-input'); promptLabel.append(el('span', '', '사진 프롬프트'), prompt); prompt.value = ui.photoPrompt || ''; prompt.rows = 2; prompt.maxLength = 2000; prompt.placeholder = 'Describe the photo you want to make…'; prompt.dataset.socialFocus = '사진 프롬프트'; prompt.oninput = () => { ui.photoPrompt = prompt.value; updatePhotoTools() }
     const tools = el('div', 'lp-social-photo-tools'), generate = actionButton('사진 생성', '사진 생성', () => host.generatePhoto?.(prompt.value.trim() || ui.photo?.trim() || ui.draft?.trim() || ''))
     updatePhotoTools = () => { generate.disabled = Boolean(ui.pending || ui.imageBusy) || !host.generatePhoto || !(prompt.value.trim() || ui.photo?.trim() || ui.draft?.trim()) }; updatePhotoTools()
     const upload = actionButton('사진 업로드', '사진 업로드', () => host.uploadPhoto?.()); upload.disabled ||= !host.uploadPhoto || Boolean(ui.imageBusy); tools.append(generate, upload)
-    if (ui.imageBusy) { const cancel = button('Cancel photo operation', 'lp-social-button'); cancel.onclick = () => host.cancelPhoto?.(); tools.append(cancel) }
+    if (ui.imageBusy) { const cancel = button('사진 작업 취소', 'lp-social-button'); cancel.onclick = () => host.cancelPhoto?.(); tools.append(cancel) }
     media.append(promptLabel, tools)
     if (ui.imageProgress) { const progress = el('p', 'lp-social-image-progress', ui.imageProgress); progress.setAttribute('role', 'status'); media.append(progress) }
-    if (ui.imagePreview) { const preview = el('img', 'lp-social-attachment-preview'); preview.src = ui.imagePreview; preview.alt = 'Attached photo preview'; media.append(preview) }
-    const gallery = actionButton('갤러리에서 선택', 'Choose social photo from Gallery', () => { ui.photosOpen = true; host.photos() }); gallery.disabled ||= Boolean(ui.imageBusy); media.append(gallery)
+    if (ui.imagePreview) { const preview = el('img', 'lp-social-attachment-preview'); preview.src = ui.imagePreview; preview.alt = '첨부된 사진 미리보기'; media.append(preview) }
+    const gallery = actionButton('갤러리에서 선택', '갤러리에서 소셜 사진 선택', () => { ui.photosOpen = true; host.photos() }); gallery.disabled ||= Boolean(ui.imageBusy); media.append(gallery)
     if (ui.photosOpen) {
-      const photos = el('div', 'lp-social-photo-picker'); photos.setAttribute('role', 'group'); photos.setAttribute('aria-label', 'Gallery photos for this post')
+      const photos = el('div', 'lp-social-photo-picker'); photos.setAttribute('role', 'group'); photos.setAttribute('aria-label', '이 게시물용 갤러리 사진')
       for (const image of host.gallery.data) {
         const choose = actionButton('', `Attach ${image.filename || image.id}`, () => { ui.imageId = image.id; ui.imagePreview = image.fullUrl || image.url || image.thumbnailUrl; ui.imageProgress = undefined; host.render() })
         choose.disabled ||= Boolean(ui.imageBusy); choose.setAttribute('aria-pressed', String(ui.imageId === image.id)); const preview = el('img'); preview.src = image.thumbnailUrl || image.url; preview.alt = ''; preview.loading = 'lazy'; choose.append(preview); photos.append(choose)
       }
-      if (!host.gallery.data.length) photos.append(el('p', 'lp-copy', 'No Gallery photos loaded. You can describe the photo, or take one in Camera first.'))
+      if (!host.gallery.data.length) photos.append(el('p', 'lp-copy', '불러온 갤러리 사진이 없습니다. 사진 설명을 직접 적거나 카메라에서 먼저 촬영하세요.'))
       media.append(photos)
     }
-    if (ui.imageId) { const remove = actionButton('사진 제거', 'Remove attached social photo', () => { ui.imageId = undefined; ui.imagePreview = undefined; ui.imageProgress = undefined; host.render() }); remove.disabled ||= Boolean(ui.imageBusy); media.append(remove) }
+    if (ui.imageId) { const remove = actionButton('사진 제거', '첨부된 소셜 사진 제거', () => { ui.imageId = undefined; ui.imagePreview = undefined; ui.imageProgress = undefined; host.render() }); remove.disabled ||= Boolean(ui.imageBusy); media.append(remove) }
     if (app === 'instagram') compose.prepend(media); else compose.append(media)
-    const tagLabel = el('label', 'lp-social-field lp-social-post-tags-field'), tags = el('input', 'lp-input'); tagLabel.append(el('span', '', 'Tags, separated by commas'), tags); tags.placeholder = app === 'tumblr' ? '# Add tags' : '해시태그 추가'; tags.value = ui.tags || ''; tags.maxLength = 400; tags.disabled = Boolean(ui.pending); tags.oninput = () => { ui.tags = tags.value }; tags.dataset.socialFocus = '게시물 태그'; if (app === 'instagram' || app === 'tumblr') compose.append(tagLabel)
+    const tagLabel = el('label', 'lp-social-field lp-social-post-tags-field'), tags = el('input', 'lp-input'); tagLabel.append(el('span', '', '태그 (쉼표로 구분)'), tags); tags.placeholder = app === 'tumblr' ? '# Add tags' : '해시태그 추가'; tags.value = ui.tags || ''; tags.maxLength = 400; tags.disabled = Boolean(ui.pending); tags.oninput = () => { ui.tags = tags.value }; tags.dataset.socialFocus = '게시물 태그'; if (app === 'instagram' || app === 'tumblr') compose.append(tagLabel)
   }
   if (app === 'discord' || (app === 'twitter' && host.searchGifs)) {
-    const gifs = button(app === 'discord' ? '' : 'GIF', app === 'discord' ? 'lp-discord-expression-button' : 'lp-discord-gif-button'); gifs.setAttribute('aria-label', app === 'discord' ? 'Emoji and GIFs' : 'Attach a GIF'); if(app==='discord')gifs.setAttribute('aria-expanded','false');else gifs.setAttribute('aria-haspopup', 'dialog'); gifs.disabled = Boolean(ui.pending)
+    const gifs = button(app === 'discord' ? '' : 'GIF', app === 'discord' ? 'lp-discord-expression-button' : 'lp-discord-gif-button'); gifs.setAttribute('aria-label', app === 'discord' ? '이모지 및 GIF' : 'GIF 첨부'); if(app==='discord')gifs.setAttribute('aria-expanded','false');else gifs.setAttribute('aria-haspopup', 'dialog'); gifs.disabled = Boolean(ui.pending)
     const chooseGif = (gif:SocialGif) => { ui.gif = gif; ui.focusComposer = true; host.render() }
     if (app === 'discord') { gifs.append(socialIcon('smile')); gifs.onclick = () => discordExpressionPicker(gifs, host.searchGifs, emoji => {
       const start = text.selectionStart, end = text.selectionEnd
       if (text.value.length - (end - start) + emoji.length > text.maxLength) return
       text.setRangeText(emoji, start, end, 'end'); ui.draft = text.value; ui.focusComposer = true
-      const mount = page.parentElement; host.render(); const replacement = mount?.querySelector<HTMLTextAreaElement>('[data-social-focus="Social composer"]'); replacement?.focus({preventScroll:true}); replacement?.setSelectionRange(start + emoji.length, start + emoji.length)
-    }, chooseGif,{library:nativeFor({...state,pocketPersonaActorId:owner}),pack:ui.emotePack,query:ui.emoteQuery,remember:(pack,query)=>{ui.emotePack=pack;ui.emoteQuery=query},manage:host.manageStickers,chooseEmote:sticker=>{const token=stickerToken(sticker),start=text.selectionStart,end=text.selectionEnd;if(text.value.length-(end-start)+token.length+2>text.maxLength)return;text.setRangeText(' '+token+' ',start,end,'end');ui.draft=text.value;ui.focusComposer=true;const mount=page.parentElement;host.render();const replacement=mount?.querySelector<HTMLTextAreaElement>('[data-social-focus="Social composer"]');replacement?.focus({preventScroll:true});replacement?.setSelectionRange(start+token.length+2,start+token.length+2)}}) } else gifs.onclick = () => gifPicker(gifs, host.searchGifs!, chooseGif)
+      const mount = page.parentElement; host.render(); const replacement = mount?.querySelector<HTMLTextAreaElement>('[data-social-focus="소셜 글쓰기"]'); replacement?.focus({preventScroll:true}); replacement?.setSelectionRange(start + emoji.length, start + emoji.length)
+    }, chooseGif,{library:nativeFor({...state,pocketPersonaActorId:owner}),pack:ui.emotePack,query:ui.emoteQuery,remember:(pack,query)=>{ui.emotePack=pack;ui.emoteQuery=query},manage:host.manageStickers,chooseEmote:sticker=>{const token=stickerToken(sticker),start=text.selectionStart,end=text.selectionEnd;if(text.value.length-(end-start)+token.length+2>text.maxLength)return;text.setRangeText(' '+token+' ',start,end,'end');ui.draft=text.value;ui.focusComposer=true;const mount=page.parentElement;host.render();const replacement=mount?.querySelector<HTMLTextAreaElement>('[data-social-focus="소셜 글쓰기"]');replacement?.focus({preventScroll:true});replacement?.setSelectionRange(start+token.length+2,start+token.length+2)}}) } else gifs.onclick = () => gifPicker(gifs, host.searchGifs!, chooseGif)
     footer.append(gifs)
-    if (ui.gif) { const preview = el('div', 'lp-social-gif-draft'), remove = actionButton('GIF 제거', 'Remove attached GIF', () => { ui.gif = undefined; host.render() }); preview.append(gifMedia(ui.gif), remove); compose.append(preview) }
+    if (ui.gif) { const preview = el('div', 'lp-social-gif-draft'), remove = actionButton('GIF 제거', '첨부된 GIF 제거', () => { ui.gif = undefined; host.render() }); preview.append(gifMedia(ui.gif), remove); compose.append(preview) }
   }
   if(app==='discord'){const preview=el('div','lp-discord-emote-preview');updateEmotePreview=()=>{const refs=messageEmotes(nativeFor({...state,pocketPersonaActorId:owner}),text.value);preview.replaceChildren();preview.hidden=!refs.length;if(refs.length)preview.append(discordEmoteText(text.value,refs))};compose.append(preview);updateEmotePreview()}
   text.onkeydown = event => { if (handleMentionKey(event)) return; if (app === 'discord' && event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!submit.disabled) compose.requestSubmit() } }
@@ -447,18 +447,18 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
   if (app === 'discord') { submit.setAttribute('aria-label', '보내기'); submit.replaceChildren(socialIcon('send')); const bar = el('div', 'lp-discord-composer-bar'); bar.append(mentionAnchor, footer); compose.append(bar) }
   compose.onsubmit = event => { event.preventDefault(); if (!submit.disabled) host.request({ action: reblog ? 'reblog' : 'post', app, text: ui.draft, title: ui.title, photo: ui.photo, tags: (ui.tags || '').split(',').map(tag => tag.trim()).filter(Boolean), imageId: ui.imageId, gif: ui.gif, replyTo: reply?.id, postId: reblog?.id, channelId: ui.channelId }) }
   const composeShell = el('section', 'lp-social-compose-disclosure'), composeSummary = actionButton(app === 'instagram' ? '사진 게시물 작성' : app === 'tumblr' ? '게시물 작성' : '무슨 일이 일어나고 있나요?', `Write a ${SOCIAL_NAMES[app]} post`, () => { ui.composing = true; ui.focusComposer = true; host.render() }, 'lp-social-new-post')
-  composeSummary.dataset.socialFocus = 'Start social post'; composeShell.append(composeSummary)
+  composeSummary.dataset.socialFocus = '소셜 게시물 작성 시작'; composeShell.append(composeSummary)
   if (app === 'twitter' && !thread && !ui.ownOnly) content.append(composeShell)
   const feed = el('section', 'lp-social-feed'); feed.setAttribute('aria-label', `${SOCIAL_NAMES[app]} ${thread ? 'thread' : 'posts'}`)
   const visible = thread ? platformPosts.filter(post => rootOf(post).id === thread.id && (app !== 'tumblr' || post.id === thread.id || ((ui.notesView || 'comments') === 'reblogs' ? Boolean(post.reblogOf) : !post.reblogOf))) : app === 'discord' ? platformPosts : [...platformPosts].reverse().filter(post => !post.replyTo && (!ui.ownOnly || post.account.actorId === owner) && (app !== 'twitter' || ui.ownOnly || ui.twitterFeed !== 'following' || following.includes(post.account.id)))
-  const quoteBlock = (post: SocialPost) => { const quote = el('blockquote', 'lp-social-quote'); quote.append(el('strong', '', `@${post.account.handle}`), el('p', '', post.text || post.photo || post.gif?.description || 'Photo post')); return quote }
+  const quoteBlock = (post: SocialPost) => { const quote = el('blockquote', 'lp-social-quote'); quote.append(el('strong', '', `@${post.account.handle}`), el('p', '', post.text || post.photo || post.gif?.description || '사진 게시물')); return quote }
   const renderPost = (post: SocialPost) => {
     if (app === 'discord') return discordMessage({ state, world, owner, posts: platformPosts, avatar: accountAvatar, timestamp: postTimestamp, request: input => { ui.discussionFocus = `Discord message ${post.id}`; ui.focusDiscussion = true; host.request(input) }, pending: Boolean(ui.pending), reply: post => { ui.replyTo = post.id; ui.threadId = undefined; ui.focusComposer = true; host.render() } }, post)
     const preview = post.id.startsWith('preview:')
     const card = el('article', 'lp-social-post'); card.dataset.socialPost = post.id; if (preview) card.dataset.socialPreview = 'true'
     const heading = el('header', 'lp-social-post-heading'), avatar = accountAvatar(post.account.name, post.account.actorId, post.account.avatarUrl)
     const identity = el('div', 'lp-social-post-identity'); identity.append(el('strong', '', app === 'tumblr' ? post.account.handle : post.account.name), el('span', '', `@${post.account.handle}`)); heading.append(avatar, identity)
-    const time = el('time', '', preview ? 'Sample' : postTimestamp(post)); time.dateTime = post.createdAt; time.title = post.createdAt; heading.append(time); card.append(heading)
+    const time = el('time', '', preview ? '샘플' : postTimestamp(post)); time.dateTime = post.createdAt; time.title = post.createdAt; heading.append(time); card.append(heading)
     const body = el('div', 'lp-social-post-body')
     if (post.reblogOf) {
       const trail: SocialPost[] = []; let original = platformPosts.find(item => item.id === post.reblogOf)
@@ -467,8 +467,8 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
       for (const entry of trail.reverse()) body.append(quoteBlock(entry))
     } else if (post.replyTo && !thread) { const original = platformPosts.find(item => item.id === post.replyTo); if (original) body.append(el('span', 'lp-social-reblog-label', '↳ replying'), quoteBlock(original)) }
     if (post.title && app === 'tumblr') body.append(el('h2', 'lp-social-post-title', post.title))
-    if (post.imageUrl) { const image = el('img', 'lp-social-photo'); image.src = post.imageUrl; image.alt = post.photo || `Photo shared by ${post.account.name}`; image.loading = 'lazy'; image.onerror = () => { image.replaceWith(el('p', 'lp-social-photo-description', post.photo || 'This photo is unavailable.')) }; body.append(image) }
-    else if (post.photo && (app === 'instagram' || app === 'tumblr')) { const photo = el('figure', 'lp-social-photo-description'); photo.append(socialIcon('camera'), el('span', '', 'PHOTO DESCRIPTION'), el('figcaption', '', post.photo)); body.append(photo) }
+    if (post.imageUrl) { const image = el('img', 'lp-social-photo'); image.src = post.imageUrl; image.alt = post.photo || `Photo shared by ${post.account.name}`; image.loading = 'lazy'; image.onerror = () => { image.replaceWith(el('p', 'lp-social-photo-description', post.photo || '이 사진을 사용할 수 없습니다.')) }; body.append(image) }
+    else if (post.photo && (app === 'instagram' || app === 'tumblr')) { const photo = el('figure', 'lp-social-photo-description'); photo.append(socialIcon('camera'), el('span', '', '사진 설명'), el('figcaption', '', post.photo)); body.append(photo) }
     if (post.gif) body.append(gifMedia(post.gif))
     if (post.text) { const copy = el('p', 'lp-social-post-text'); if (app === 'instagram') { copy.classList.add('lp-social-caption'); copy.append(el('strong', '', post.account.handle + ' '), el('span', '', post.text)) } else copy.textContent = post.text; if(app==='twitter')body.prepend(copy);else body.append(copy) }
     if (post.tags.length && (app === 'instagram' || app === 'tumblr')) body.append(el('p', 'lp-social-tags', post.tags.map(tag => `#${tag}`).join(' ')))
@@ -493,8 +493,8 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     const avatar = accountAvatar(post.account.name, post.account.actorId, post.account.avatarUrl), body = el('div', 'lp-social-comment-body'), heading = el('header', 'lp-social-comment-heading')
     heading.append(el('strong', '', app === 'tumblr' ? post.account.handle : post.account.name))
     if (app === 'twitter') heading.append(el('span', '', `@${post.account.handle}`))
-    const time = el('time', '', preview ? 'Sample' : postTimestamp(post)); time.dateTime = post.createdAt; heading.append(time); body.append(heading)
-    if (post.reblogOf) body.append(el('span', 'lp-social-reblog-label', 'Reblogged with tags'))
+    const time = el('time', '', preview ? '샘플' : postTimestamp(post)); time.dateTime = post.createdAt; heading.append(time); body.append(heading)
+    if (post.reblogOf) body.append(el('span', 'lp-social-reblog-label', '태그와 함께 리블로그됨'))
     const parent = platformPosts.find(item => item.id === post.replyTo)
     if (app === 'twitter' && parent && parent.id !== thread?.id) body.append(el('span', 'lp-social-reply-target', `Replying to @${parent.account.handle}`))
     body.append(el('p', 'lp-social-comment-text', post.text || post.photo || ''))
@@ -524,35 +524,35 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     }
   }
   if (thread && reply && app !== 'twitter') feed.append(compose)
-  if (thread && !reply && !thread.id.startsWith('preview:')) feed.append(actionButton(app === 'twitter' ? 'Post your reply' : 'Add a comment…', app === 'twitter' ? 'Write a reply' : 'Write a comment', () => { ui.replyTo = thread.id; ui.composing = true; ui.focusComposer = true; host.render() }, `lp-social-comment-prompt lp-${app}-comment-prompt`))
-  if (!visible.length) { const empty = el('div', 'lp-social-empty'); empty.append(el('strong', '', app === 'discord' && !ui.channelId ? 'Find your people.' : ui.ownOnly ? 'Your corner of the internet.' : 'A whole world, waiting.'), el('p', '', app === 'discord' && !ui.channelId ? 'Create a server, then Refresh a channel to meet its voices.' : ui.ownOnly ? 'Your posts will appear here.' : 'Tap Refresh for posts from your cast and people beyond it.')); feed.append(empty) }
+  if (thread && !reply && !thread.id.startsWith('preview:')) feed.append(actionButton(app === 'twitter' ? '답글 게시' : 'Add a comment…', app === 'twitter' ? '답글 작성' : '댓글 작성', () => { ui.replyTo = thread.id; ui.composing = true; ui.focusComposer = true; host.render() }, `lp-social-comment-prompt lp-${app}-comment-prompt`))
+  if (!visible.length) { const empty = el('div', 'lp-social-empty'); empty.append(el('strong', '', app === 'discord' && !ui.channelId ? '취향이 맞는 사람들을 찾아보세요.' : ui.ownOnly ? '나만의 작은 인터넷 공간.' : '새로운 세계가 기다리고 있습니다.'), el('p', '', app === 'discord' && !ui.channelId ? '서버를 만든 뒤 채널을 새로고침하여 대화를 시작하세요.' : ui.ownOnly ? '작성한 게시물이 여기에 표시됩니다.' : '새로고침을 눌러 내 캐스트와 주변 인물들의 게시물을 불러오세요.')); feed.append(empty) }
   if (reblog && app === 'twitter') { feed.hidden = true; page.dataset.socialComposeMode = 'quote' }
   if (app === 'instagram' && ui.ownOnly && !thread && visible.length) { feed.classList.add('lp-instagram-profile-grid'); for (const card of feed.querySelectorAll<HTMLElement>('.lp-social-post')) card.classList.add('lp-instagram-profile-tile') }
   content.append(feed)
   if (app !== 'discord' && !reply && (ui.composing || reblog)) {
     page.dataset.socialView = 'compose'; compose.classList.add(`lp-${app}-new-compose`)
-    const editorBar = el('header', 'lp-social-editor-bar'), heading = el('h2', 'lp-social-editor-title', reblog ? app === 'twitter' ? 'Quote post' : '리블로그' : '새 게시물')
+    const editorBar = el('header', 'lp-social-editor-bar'), heading = el('h2', 'lp-social-editor-title', reblog ? app === 'twitter' ? '인용 게시물' : '리블로그' : '새 게시물')
     if (app === 'instagram' && !reblog) submit.textContent = '공유'
     editorBar.append(heading, submit); compose.prepend(editorBar)
     editorBar.after(composerTitle)
     composerTitle.replaceChildren(accountAvatar(account.name, account.actorId), el('strong', '', `@${account.handle}`))
     content.replaceChildren(...(!nav ? [toolbar] : []), compose); settings.hidden = true; content.append(settings)
     quickRefresh.hidden = true; if (inbox) inbox.hidden = true; operation.hidden = !ui.refreshing && (!ui.status || ui.status === '저장되었습니다.')
-    text.placeholder = app === 'tumblr' ? 'Add something, if you’d like' : reblog && app === 'twitter' ? '댓글 달기' : app === 'twitter' ? '무슨 일이 일어나고 있나요?' : 'Write a caption…'
-    if (app === 'instagram') { const hint = el('p', 'lp-social-photo-hint', 'Choose a photo, then add your caption.'); compose.querySelector('.lp-social-media')?.before(hint) }
+    text.placeholder = app === 'tumblr' ? '원한다면 내용을 덧붙여 보세요' : reblog && app === 'twitter' ? '댓글 달기' : app === 'twitter' ? '무슨 일이 일어나고 있나요?' : 'Write a caption…'
+    if (app === 'instagram') { const hint = el('p', 'lp-social-photo-hint', '사진을 선택한 뒤 캡션을 입력하세요.'); compose.querySelector('.lp-social-media')?.before(hint) }
     if (ui.error) { const error = el('p', 'lp-social-error', ui.error); error.setAttribute('role', 'alert'); content.prepend(error) }
   }
   settings.hidden = !ui.settingsOpen
   if (ui.settingsOpen && app !== 'discord') for (const child of [...content.children]) if (child !== settings) (child as HTMLElement).hidden = true
   content.append(settings)
   if (ui.friendsScreen && app !== 'discord') {
-    const people = el('section', 'lp-social-settings lp-settings-section lp-social-friends-screen'); people.setAttribute('aria-label', 'Friends and portable casts'); people.append(el('h2', '', 'Friends & casts'), el('p', 'lp-copy', 'Choose familiar characters, NPC Bank people, or a portable cast.')); people.append(friends); settings.hidden = true; content.replaceChildren(people, settings)
+    const people = el('section', 'lp-social-settings lp-settings-section lp-social-friends-screen'); people.setAttribute('aria-label', '친구 및 휴대용 캐스트'); people.append(el('h2', '', '친구 및 캐스트'), el('p', 'lp-copy', '익숙한 캐릭터, NPC 뱅크 인물 또는 휴대용 캐스트를 선택하세요.')); people.append(friends); settings.hidden = true; content.replaceChildren(people, settings)
   }
   const switchTumblrTab = (tab: 'activity' | 'messages') => { saveDmDraft(); ui.tumblrView = 'activity'; ui.tumblrHubTab = tab; ui.dmOpen = tab === 'messages'; ui.dmAccountId = undefined; ui.dmThreadId = undefined; ui.dmDraft = ''; ui.scrollTop = 0; host.render() }
   const openTumblrPost = (post: SocialPost, focus?: string) => {
     ui.discussionFocus = focus; ui.threadId = rootOf(post).id; ui.notesView = post.reblogOf ? 'reblogs' : 'comments'; ui.replyTo = undefined; ui.reblogOf = undefined; ui.composing = false; leaveDm(); ui.scrollTop = 0
     const mount = page.parentElement; host.render()
-    mount?.querySelector<HTMLElement>('[data-social-focus="App navigation"],[data-social-focus="Back to social feed"]')?.focus({ preventScroll: true })
+    mount?.querySelector<HTMLElement>('[data-social-focus="앱 탐색"],[data-social-focus="소셜 피드로 돌아가기"]')?.focus({ preventScroll: true })
   }
   if (app === 'tumblr' && ui.tumblrView && !ui.settingsOpen && !ui.friendsScreen && !ui.threadId && !ui.composing) {
     if (ui.tumblrView === 'search') content.replaceChildren(tumblrSearch({ posts: platformPosts, ui, open: openTumblrPost, renderPost }), settings)
@@ -580,12 +580,12 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     const dmClass = (part: string) => `lp-social-private-${part} lp-${app}-${part}`
     const dms = el('section', dmClass('dms')); dms.setAttribute('aria-label', `${SOCIAL_NAMES[app]} messages`); page.dataset.socialDmView = target ? 'thread' : 'inbox'; if (app === 'instagram') page.dataset.instagramView = target ? 'thread' : 'inbox'
     if (inbox) inbox.hidden = true
-    if (!nav) dms.append(actionButton(target ? 'Back to inbox' : 'Back to feed', target ? `Back to ${SOCIAL_NAMES[app]} ${app === 'tumblr' ? 'messages' : 'inbox'}` : `Back to ${SOCIAL_NAMES[app]} feed`, () => { navigateBack() }))
+    if (!nav) dms.append(actionButton(target ? '받은편지함으로 돌아가기' : '피드로 돌아가기', target ? `Back to ${SOCIAL_NAMES[app]} ${app === 'tumblr' ? 'messages' : 'inbox'}` : `Back to ${SOCIAL_NAMES[app]} feed`, () => { navigateBack() }))
     identity.classList.add(...dmClass('message-title').split(' ')); identity.replaceChildren()
     if (target) {
       identity.classList.add(...dmClass('recipient').split(' ')); const who = el('span'); who.append(el('strong', '', target.name), el('small', '', `@${target.handle}`)); identity.append(accountAvatar(target.name, target.actorId, target.avatarUrl), who)
       const log = el('section', dmClass('dm-log')); log.setAttribute('aria-label', `Conversation with ${target.name}`)
-      if (!thread?.messages.length) { const intro = el('div', dmClass('dm-intro')); intro.append(accountAvatar(target.name, target.actorId, target.avatarUrl), el('strong', '', target.name), el('span', '', `@${target.handle}`), el('p', '', 'Send a message to start the conversation.')); log.append(intro) }
+      if (!thread?.messages.length) { const intro = el('div', dmClass('dm-intro')); intro.append(accountAvatar(target.name, target.actorId, target.avatarUrl), el('strong', '', target.name), el('span', '', `@${target.handle}`), el('p', '', '메시지를 보내 대화를 시작하세요.')); log.append(intro) }
       for (const message of thread?.messages || []) {
         const row = el('div', `${dmClass('dm-row')} lp-${app}-dm-row-${message.sender}`), group = el('div', dmClass('dm-message')), bubble = el('p', `${dmClass('dm-bubble')} lp-${app}-dm-${message.sender}`, message.text), time = el('time', dmClass('dm-time'))
         time.dateTime = message.createdAt; const clock = activityClock({ presentation: { storyAt: message.createdAt, storyTimezoneOffsetMinutes: state.roleplayTimezoneOffsetMinutes } } as PocketActivity); time.textContent = clock.time || '스토리 시간'; time.title = clock.date
@@ -594,12 +594,12 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
       if (ui.dmBusy) { const typing = el('p', dmClass('typing'), `${target.name} is typing…`); typing.setAttribute('role', 'status'); log.append(typing) }
       dms.append(log)
       if (ui.dmError) { const error = el('p', 'lp-social-error', ui.dmError); error.setAttribute('role', 'alert'); dms.append(error) }
-      const form = el('form', dmClass('dm-compose')); form.setAttribute('aria-label', `${SOCIAL_NAMES[app]} message composer`); const label = el('label', 'lp-social-field'), text = el('textarea', 'lp-input'); label.append(el('span', 'lp-social-visually-hidden', '메시지'), text); text.value = ui.dmDraft || ''; text.rows = 1; text.maxLength = 2000; text.placeholder = 'Message…'; text.disabled = Boolean(ui.dmBusy || ui.pending); text.dataset.socialFocus = `${SOCIAL_NAMES[app]} DM composer`
+      const form = el('form', dmClass('dm-compose')); form.setAttribute('aria-label', `${SOCIAL_NAMES[app]} message composer`); const label = el('label', 'lp-social-field'), text = el('textarea', 'lp-input'); label.append(el('span', 'lp-social-visually-hidden', '메시지'), text); text.value = ui.dmDraft || ''; text.rows = 1; text.maxLength = 2000; text.placeholder = '메시지 입력…'; text.disabled = Boolean(ui.dmBusy || ui.pending); text.dataset.socialFocus = `${SOCIAL_NAMES[app]} DM composer`
       const send = button('보내기', 'lp-social-primary'); send.setAttribute('aria-label', '메시지 전송'); send.type = 'submit'; const update = () => { send.disabled = Boolean(ui.dmBusy || ui.pending) || !host.dmSend || !text.value.trim() }; update(); text.oninput = () => { ui.dmDraft = text.value; ui.dmDrafts ||= {}; ui.dmDrafts[target.id] = text.value; update() }; form.onsubmit = event => { event.preventDefault(); if (!send.disabled) host.dmSend?.(target.id, text.value.trim(), thread?.id) }; form.append(label, send); dms.append(form)
       log.onscroll = () => { if (!log.isConnected) return; ui.dmScrollTop ||= {}; ui.dmStickToBottom ||= {}; ui.dmScrollTop[target.id] = log.scrollTop; ui.dmStickToBottom[target.id] = log.scrollHeight - log.scrollTop - log.clientHeight < 48 }
       content.ownerDocument.defaultView?.requestAnimationFrame?.(() => { if (log.isConnected) log.scrollTop = ui.dmStickToBottom?.[target.id] === false ? ui.dmScrollTop?.[target.id] || 0 : log.scrollHeight })
     } else {
-      identity.textContent = app === 'tumblr' ? account.handle : '메시지'; if (app === 'tumblr') identity.classList.add('lp-tumblr-hub-title'); dms.append(el('h2', dmClass('inbox-heading'), 'Your messages'))
+      identity.textContent = app === 'tumblr' ? account.handle : '메시지'; if (app === 'tumblr') identity.classList.add('lp-tumblr-hub-title'); dms.append(el('h2', dmClass('inbox-heading'), '내 메시지'))
       if (ui.dmError) { const error = el('p', 'lp-social-error', ui.dmError); error.setAttribute('role', 'alert'); dms.append(error) }
       const list = el('div', dmClass('inbox-list')); list.setAttribute('aria-label', '비공개 대화')
       for (const account of accounts.values()) { const existing = threads.find(thread => thread.account.id === account.id), open = actionButton('', `Message ${account.name}`, () => openDm(account.id, existing?.id), dmClass('inbox-account')), copy = el('span'); copy.append(el('strong', '', account.name), el('span', '', existing?.messages.at(-1)?.text || `Say hello to @${account.handle}`)); open.append(accountAvatar(account.name, account.actorId, account.avatarUrl), copy); list.append(open) }
@@ -622,8 +622,8 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
     const create = iconAction(app === 'instagram' ? 'plus' : 'compose', `Compose ${SOCIAL_NAMES[app]} post`, () => { resetNavigation(); ui.composing = true; ui.focusComposer = true; host.render() }, 'lp-social-create')
     const profile = iconAction('profile', `${SOCIAL_NAMES[app]} profile`, () => { resetNavigation(); ui.ownOnly = true; ui.scrollTop = 0; host.render() }); profile.setAttribute('aria-pressed', String(Boolean(ui.ownOnly)))
     if (app === 'tumblr') {
-      const search = iconAction('search', 'Search Tumblr posts', () => { resetNavigation(); ui.ownOnly = false; ui.tumblrView = 'search'; ui.focusTumblrSearch = true; ui.scrollTop = 0; host.render() })
-      const activity = iconAction('activity', 'Tumblr activity and messages', () => { resetNavigation(); ui.ownOnly = false; ui.tumblrView = 'activity'; ui.dmOpen = ui.tumblrHubTab === 'messages'; ui.scrollTop = 0; host.render() })
+      const search = iconAction('search', '텀블러 게시물 검색', () => { resetNavigation(); ui.ownOnly = false; ui.tumblrView = 'search'; ui.focusTumblrSearch = true; ui.scrollTop = 0; host.render() })
+      const activity = iconAction('activity', '텀블러 활동 및 메시지', () => { resetNavigation(); ui.ownOnly = false; ui.tumblrView = 'activity'; ui.dmOpen = ui.tumblrHubTab === 'messages'; ui.scrollTop = 0; host.render() })
       home.setAttribute('aria-pressed', String(!ui.ownOnly && !ui.tumblrView)); search.setAttribute('aria-pressed', String(ui.tumblrView === 'search')); activity.setAttribute('aria-pressed', String(ui.tumblrView === 'activity'))
       bottom.append(home, search, activity, profile); create.classList.add('lp-tumblr-floating-compose'); create.hidden = Boolean(ui.composing || ui.settingsOpen || ui.friendsScreen || ui.threadId || ui.tumblrView); page.append(create)
     } else bottom.append(home, create, profile)
@@ -645,11 +645,11 @@ export function renderSocial(host: SocialViewHost): HTMLDivElement {
       if (canRestoreFocus()) page.querySelector<HTMLElement>(ui.usernameFocus === 'field' ? '[data-social-focus="사용자 이름"]' : '[data-social-focus="사용자 이름 변경"]')?.focus({ preventScroll: true })
       ui.usernameFocus = undefined
     }
-    if (ui.focusTumblrSearch) { ui.focusTumblrSearch = false; if (canRestoreFocus()) page.querySelector<HTMLElement>('[data-social-focus="Tumblr search"]')?.focus({ preventScroll: true }) }
+    if (ui.focusTumblrSearch) { ui.focusTumblrSearch = false; if (canRestoreFocus()) page.querySelector<HTMLElement>('[data-social-focus="텀블러 검색"]')?.focus({ preventScroll: true }) }
     if (ui.focusDiscussion && !ui.pending) { ui.focusDiscussion = false; if (canRestoreFocus()) [...page.querySelectorAll<HTMLElement>('[data-social-focus]')].find(node => node.dataset.socialFocus === ui.discussionFocus)?.focus({ preventScroll: true }) }
     if (ui.focusServerCreate) { ui.focusServerCreate = false; if (canRestoreFocus()) serverNameInput?.focus({ preventScroll: true }) }
     if (ui.focusChannels) { ui.focusChannels = false; if (canRestoreFocus()) channelsToggle?.focus({ preventScroll: true }) }
-    if (ui.focusStart) { ui.focusStart = false; if (canRestoreFocus()) (app === 'twitter' ? composeSummary : app === 'tumblr' && ui.tumblrView === 'search' ? page.querySelector<HTMLElement>('[data-social-focus="Tumblr search"]') : app === 'tumblr' && ui.tumblrView === 'activity' ? page.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') : page.querySelector<HTMLElement>(`[data-social-focus="Compose ${SOCIAL_NAMES[app]} post"]`))?.focus({ preventScroll: true }) }
+    if (ui.focusStart) { ui.focusStart = false; if (canRestoreFocus()) (app === 'twitter' ? composeSummary : app === 'tumblr' && ui.tumblrView === 'search' ? page.querySelector<HTMLElement>('[data-social-focus="텀블러 검색"]') : app === 'tumblr' && ui.tumblrView === 'activity' ? page.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') : page.querySelector<HTMLElement>(`[data-social-focus="Compose ${SOCIAL_NAMES[app]} post"]`))?.focus({ preventScroll: true }) }
     if (ui.focusComposer) { ui.focusComposer = false; if (canRestoreFocus()) { text.focus(); text.scrollIntoView?.({ block: 'nearest' }) } }
   })
   return page

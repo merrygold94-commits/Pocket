@@ -176,7 +176,7 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
   const addContact = button('＋ Add a contact', 'lp-button lp-button-quiet')
   addContact.addEventListener('click', () => host.openContacts())
   groupBody.appendChild(addContact)
-  const noMatches = el('p', 'lp-copy', 'Nobody by that name yet. Try another search or add a contact.')
+  const noMatches = el('p', 'lp-copy', '해당 이름의 연락처가 없습니다. 다른 검색어를 입력하거나 연락처를 추가하세요.')
   noMatches.hidden = true
   search.addEventListener('input', () => {
     let count = 0
@@ -193,7 +193,7 @@ function newConversationView(host: MessagesViewHost): HTMLDivElement {
 }
 
 function groupEditor(host: MessagesViewHost, conversation: PocketConversation | null): HTMLDivElement {
-  if (host.readOnlyDevice) return host.empty('Inspection mode', 'Switch back to the roleplay Persona device to modify group membership.')
+  if (host.readOnlyDevice) return host.empty('열람 전용 모드', '그룹 멤버를 수정하려면 롤플레이 페르소나 기기로 다시 전환하세요.')
   let saveGroup = () => {}
   const { page, content } = host.page(conversation ? '그룹 상세' : '새 그룹', '연락처를 두 명 이상 선택하세요', { label: '저장', callback: () => saveGroup() })
   const title = el('input', 'lp-input')
@@ -245,7 +245,7 @@ function groupEditor(host: MessagesViewHost, conversation: PocketConversation | 
   saveGroup = () => {
     const participantActorIds = [...choices.querySelectorAll<HTMLInputElement>('input:checked')].map((entry) => entry.value)
     if (participantActorIds.length < 2) return
-    save.disabled = true; save.textContent = 'Creating…'
+    save.disabled = true; save.textContent = '생성 중…'
     if (host.groupSaving) return
     host.saveGroup(conversation ? 'lumiphone:update_conversation' : 'lumiphone:create_conversation', {
       conversationId: conversation?.id, title: title.value.trim(), participantActorIds,
@@ -287,11 +287,11 @@ function handoffActivity(host: MessagesViewHost, conversation: PocketConversatio
   const copy = el('div', 'lp-grow')
   const arrival = relay.kind === 'arrival'
   const title = arrival
-    ? completed ? 'Continued toward arrival' : failed ? 'Couldn’t continue toward arrival' : generating ? 'Continuing toward arrival…' : accepted ? 'Host accepted the arrival bridge' : 'Preparing arrival bridge…'
-    : completed ? 'Continued in roleplay' : failed ? 'Couldn’t continue in roleplay' : generating ? 'Continuing in roleplay…' : accepted ? 'Host accepted the handoff' : 'Preparing roleplay handoff…'
+    ? completed ? '도착 장면으로 이어짐' : failed ? '도착 장면으로 이어가지 못함' : generating ? '도착 장면으로 이어가는 중…' : accepted ? '호스트가 도착 연결을 수락함' : '도착 연결 준비 중…'
+    : completed ? '롤플레이로 이어짐' : failed ? '롤플레이로 이어가지 못함' : generating ? '롤플레이로 이어가는 중…' : accepted ? '호스트가 대화 인계를 수락함' : '롤플레이 인계 준비 중…'
   const subtitle = arrival
-    ? completed ? `${actor} is still marked on the way until the RP establishes arrival.` : failed ? continuation.error || relay.injectionError || 'The arrival bridge is still pending.' : generating ? `${actor} is moving toward you; you can continue chatting.` : accepted ? 'Waiting for arrival-relay injection.' : `${actor} is moving toward you; you can continue chatting. After a quiet moment, Pocket continues the roleplay.`
-    : completed ? `${actor} continued in the main RP.` : failed ? continuation.error || relay.injectionError || 'The handoff is still pending.' : generating ? 'Pocket delivered the conversation context to the scene.' : accepted ? 'Waiting for relay injection.' : 'Gathering the latest phone exchange.'
+    ? completed ? `${actor} is still marked on the way until the RP establishes arrival.` : failed ? continuation.error || relay.injectionError || '도착 연결이 아직 대기 중입니다.' : generating ? `${actor} is moving toward you; you can continue chatting.` : accepted ? '도착 릴레이 주입을 기다리는 중입니다.' : `${actor} is moving toward you; you can continue chatting. After a quiet moment, Pocket continues the roleplay.`
+    : completed ? `${actor} continued in the main RP.` : failed ? continuation.error || relay.injectionError || '대화 인계가 아직 대기 중입니다.' : generating ? 'Pocket이 대화 맥락을 장면에 전달했습니다.' : accepted ? '릴레이 주입을 기다리는 중입니다.' : '최신 휴대폰 대화 내용을 모으는 중입니다.'
   copy.append(el('strong', '', title), el('span', 'lp-copy', subtitle))
   primary.append(mark, copy)
   if (completed) {
@@ -357,13 +357,13 @@ function referenceAttachment(host: MessagesViewHost, reference: PocketContextRef
   node.setAttribute('role', 'status')
   const copy = el('div', 'lp-grow')
   const title = reference.status === 'failed'
-    ? 'Reference wasn’t delivered'
+    ? '참조가 전달되지 않았습니다'
     : reference.status === 'injected'
-      ? 'Reference attached to roleplay generation'
-      : 'Attached to next roleplay turn'
+      ? '롤플레이 생성에 참조가 첨부됨'
+      : '다음 롤플레이 턴에 첨부됨'
   const scope = reference.scope === 'selected_messages'
     ? `${reference.messages.length} selected message${reference.messages.length === 1 ? '' : 's'}`
-    : reference.scope === 'recent_messages' ? 'Recent messages' : 'Current conversation'
+    : reference.scope === 'recent_messages' ? '최근 메시지' : '현재 대화'
   copy.append(el('strong', '', title), el('span', 'lp-copy', `${reference.conversationTitle} · ${scope}`))
   const mark = el('span', 'lp-reference-mark', reference.status === 'failed' ? '!' : reference.status === 'injected' ? '↗' : '✓')
   const actions = el('div', 'lp-reference-actions')
@@ -384,9 +384,9 @@ function referenceAttachment(host: MessagesViewHost, reference: PocketContextRef
   head.append(mark, copy, actions)
   node.appendChild(head)
   node.appendChild(el('p', 'lp-reference-safety', reference.status === 'injected'
-    ? 'Pocket supplied this as context only; participant scene presence was not changed.'
-    : reference.status === 'failed' ? reference.error || 'The reference remains available to attach again.'
-      : 'Pocket will wait for your RP message. This does not move any participant into the scene.'))
+    ? 'Pocket이 이를 참고 맥락으로만 제공했으며, 참여자의 현장 등장 여부는 변경되지 않았습니다.'
+    : reference.status === 'failed' ? reference.error || '이 참조는 나중에 다시 첨부할 수 있습니다.'
+      : 'Pocket이 사용자의 RP 메시지를 기다립니다. 참여자를 장면으로 이동시키지는 않습니다.'))
   const diagnostics = el('details', 'lp-reference-diagnostics')
   const body = el('div', 'lp-handoff-diagnostics')
   for (const row of [
@@ -402,7 +402,7 @@ function referenceAttachment(host: MessagesViewHost, reference: PocketContextRef
   ].filter(Boolean)) body.appendChild(el('span', 'lp-copy', row))
   if (reference.serializedReference) {
     const serialized = el('details', 'lp-channel-diagnostic')
-    serialized.append(el('summary', '', 'View serialized reference'), el('pre', 'lp-code-block', reference.serializedReference))
+    serialized.append(el('summary', '', '직렬화된 참조 보기'), el('pre', 'lp-code-block', reference.serializedReference))
     body.appendChild(serialized)
   }
   diagnostics.append(el('summary', '', '진단'), body)
@@ -610,7 +610,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
       const pending=message.photo.status==='pending',status=el('div',`lp-message-photo-status ${pending?'is-pending':'is-failed'}`)
       const indicator=el('span','lp-message-photo-indicator');indicator.setAttribute('aria-hidden','true')
       const copy=el('span','lp-message-photo-copy')
-      copy.append(el('strong','',pending?'Developing photo…':'사진 생성 중단됨'),el('span','',pending?'Rendering the shot':message.photo.error||'Photo generation stopped.'))
+      copy.append(el('strong','',pending?'사진 현상 중…':'사진 생성 중단됨'),el('span','',pending?'사진 렌더링 중':message.photo.error||'사진 생성이 중지되었습니다.'))
       status.append(indicator,copy)
       if (!host.readOnlyDevice) {
         const action=pending?'stop':'retry',control=button(action==='stop'?'중지':'다시 시도','lp-message-photo-control')
@@ -697,11 +697,11 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     const failure = conversation.replyFailure, card = el('aside', 'lp-reply-failure'); card.setAttribute('role', 'status')
     const retry = button('답장 다시 시도', 'lp-button lp-button-quiet'); retry.disabled = !host.generationAvailable
     retry.onclick = () => { retry.disabled = true; if (failure.retryMessageId) host.send('lumiphone:retry_message', { conversationId: conversation.id, messageId: failure.retryMessageId }); else host.generateReply(conversation.id, failure.speakerActorId) }
-    card.append(el('strong', '', failure.kind === 'length' ? 'Reply hit the output limit' : 'Reply interrupted'), el('p', '', failure.message), retry); bubbles.append(card)
+    card.append(el('strong', '', failure.kind === 'length' ? '답장이 출력 한도에 도달했습니다' : '답장 생성이 중단되었습니다'), el('p', '', failure.message), retry); bubbles.append(card)
   }
   if (busy?.phase === 'checking') {
     const checking = el('div', conversation.kind === 'group' ? 'lp-group-typing' : 'lp-conversation-status')
-    checking.appendChild(el('span', '', conversation.kind === 'group' ? titleText : 'Checking for reply…'))
+    checking.appendChild(el('span', '', conversation.kind === 'group' ? titleText : '답장 확인 중…'))
     if (conversation.kind === 'group') {
       const dots = el('span', 'lp-typing-dots'); dots.append(el('i'), el('i'), el('i')); checking.appendChild(dots)
     }
@@ -784,7 +784,7 @@ export function renderMessagesView(host: MessagesViewHost): HTMLDivElement {
     speakerMenu.append(summary, sheet)
   } else speakerMenu.hidden = true
   sparkle.addEventListener('click', () => replyBusy ? host.cancelReply(conversation.id) : host.generateReply(conversation.id, conversation.kind === 'group' ? selectedGroupSpeaker : counterpartIds[0]))
-  const textarea = el('textarea', 'lp-textarea'); textarea.rows = 1; textarea.placeholder = 'Message…'; textarea.value = host.draft
+  const textarea = el('textarea', 'lp-textarea'); textarea.rows = 1; textarea.placeholder = '메시지 입력…'; textarea.value = host.draft
   textarea.dataset.pocketComposer = conversation.id
   const resizeComposer = () => {
     textarea.style.height = 'auto'

@@ -5,12 +5,12 @@ import { listTtsChoices, listTtsConnections, type TtsChoice, type TtsConnection 
 
 export function ttsSettings(getSettings: () => DevicePreferences, commit: (mutate: (next: DevicePreferences) => void) => void, onCleanup?: (cleanup: () => void) => void): HTMLElement {
   const panel = el('div')
-  const connection = el('select', 'lp-select'); connection.setAttribute('aria-label', 'Voice message TTS connection')
+  const connection = el('select', 'lp-select'); connection.setAttribute('aria-label', '음성 메시지 TTS 연결')
   const status = el('p', 'lp-copy', 'Lumiverse TTS 연결을 불러오는 중…')
   const provider = el('div'), browser = el('div')
-  const models = el('select', 'lp-select'); models.setAttribute('aria-label', 'Voice message TTS model')
-  const voices = el('select', 'lp-select'); voices.setAttribute('aria-label', 'Voice message provider voice')
-  const browserVoices = el('select', 'lp-select'); browserVoices.setAttribute('aria-label', 'Voice message TTS voice')
+  const models = el('select', 'lp-select'); models.setAttribute('aria-label', '음성 메시지 TTS 모델')
+  const voices = el('select', 'lp-select'); voices.setAttribute('aria-label', '음성 메시지 제공자 보이스')
+  const browserVoices = el('select', 'lp-select'); browserVoices.setAttribute('aria-label', '음성 메시지 TTS 음성')
   let connections: TtsConnection[] = [], disposed = false, request: AbortController | undefined
   const abort = new AbortController()
   onCleanup?.(() => { disposed = true; abort.abort(); request?.abort() })

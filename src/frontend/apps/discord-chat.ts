@@ -66,7 +66,7 @@ export function discordExpressionPicker(anchor:HTMLElement,searchGifs:((query:st
   const close=(focus=true)=>{body.remove();anchor.setAttribute('aria-expanded','false');anchor.removeAttribute('aria-controls');if(focus&&anchor.isConnected)anchor.focus({preventScroll:true})}
   tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','메시지 표현');const dismiss=button('×','lp-discord-tray-close');dismiss.setAttribute('aria-label','메시지 표현 닫기');dismiss.onclick=()=>close();head.append(tabs,dismiss)
   const emoji=emojiChoices(value=>{close(false);chooseEmoji(value)}),gifs=searchGifs?gifSearchContent(searchGifs,value=>{close(false);chooseGif(value)}):undefined
-  const emotes=options.library?stickerCollection({library:options.library,pack:options.pack,query:options.query,remember:options.remember,verb:'Insert',choose:s=>{close(false);options.chooseEmote?.(s)}}):undefined
+  const emotes=options.library?stickerCollection({library:options.library,pack:options.pack,query:options.query,remember:options.remember,verb:'삽입',choose:s=>{close(false);options.chooseEmote?.(s)}}):undefined
   if(emotes&&options.manage){const manage=button('팩 둘러보기 및 관리','lp-discord-manage-packs');manage.onclick=()=>{close(false);options.manage?.()};emotes.root.append(manage)}
   const choices=[{name:'이모지',content:emoji},{name:'이모트',content:emotes?{body:emotes.root,focus:emotes.focus}:undefined},{name:'GIF',content:gifs}]
   let active=0
@@ -79,7 +79,7 @@ export function discordExpressionPicker(anchor:HTMLElement,searchGifs:((query:st
   body.append(head,...panels);select(0);compose.prepend(body);emoji.focus()
 }
 
-export function discordGradientEditor(anchor:HTMLElement,colors:[string,string],save:(colors:[string,string])=>void,title='Profile gradient') {
+export function discordGradientEditor(anchor:HTMLElement,colors:[string,string],save:(colors:[string,string])=>void,title='프로필 그라데이션') {
   const body=el('form','lp-discord-gradient-editor'),preview=el('div','lp-discord-gradient-preview'),values:[string,string]=[...colors]
   const update=()=>{preview.style.background=`linear-gradient(135deg,${values[0]},${values[1]})`};update();body.append(preview)
   for(const index of [0,1] as const) {const label=el('label','',index===0?'첫 번째 색상':'두 번째 색상'),input=el('input');input.type='color';input.value=values[index];input.oninput=()=>{values[index]=input.value;update()};label.append(input);body.append(label)}
@@ -93,7 +93,7 @@ export function discordOwnProfile(profile:HTMLElement,state:PhoneState,owner:str
   const count=body.querySelector('.lp-social-profile-count');if(count)count.textContent='내 Discord 프로필'
   const name=body.querySelector<HTMLElement>('.lp-social-profile-identity strong');if(name)name.style.color=discordNameColor(state,account)
   const bio=body.querySelector('.lp-social-bio');if(bio) {const about=el('section','lp-discord-about');about.append(el('h3','','내 소개'),bio);body.insertBefore(about,body.querySelector('.lp-social-edit-profile'))}
-  const gradient=button('그라데이션 꾸미기','lp-social-button lp-social-edit-profile');gradient.dataset.socialFocus='Discord profile gradient';gradient.setAttribute('aria-haspopup','dialog');gradient.onclick=()=>discordGradientEditor(gradient,colors,colors=>request({action:'profile',app:'discord',gradient:colors}));body.append(gradient)
+  const gradient=button('그라데이션 꾸미기','lp-social-button lp-social-edit-profile');gradient.dataset.socialFocus='디스코드 프로필 그라데이션';gradient.setAttribute('aria-haspopup','dialog');gradient.onclick=()=>discordGradientEditor(gradient,colors,colors=>request({action:'profile',app:'discord',gradient:colors}));body.append(gradient)
 }
 export function discordMemberProfile(anchor:HTMLElement,person:SocialAccount,state:PhoneState,world:PocketSocialState,avatar:Avatar) {
   const body=el('div','lp-discord-member-profile'),colors=gradientColors(world.profiles?.[person.actorId||person.id]?.discordGradient)||[discordNameColor(state,person),'#27283d'],banner=el('div','lp-discord-profile-banner'),identity=el('div','lp-discord-profile-body'),name=el('h2','',person.name)
@@ -118,7 +118,7 @@ export function discordMessage(host:MessageHost,post:SocialPost) {
   menu.onclick=()=>{
     const body=el('div','lp-discord-message-actions'),quick=el('div','lp-discord-quick-reactions');let handle:ReturnType<typeof sheet>
     for(const emoji of QUICK_REACTIONS){const pick=button(emoji,'lp-discord-emoji');pick.setAttribute('aria-label',`React with ${emoji}`);pick.disabled=Boolean(host.pending);pick.onclick=()=>{handle?.dismiss();react(emoji)};quick.append(pick)}
-    const more=button('+','lp-discord-emoji');more.setAttribute('aria-label','Choose another emoji');more.disabled=Boolean(host.pending);more.onclick=()=>{handle?.dismiss();emojiPicker(menu,react)};quick.append(more);body.append(quick)
+    const more=button('+','lp-discord-emoji');more.setAttribute('aria-label','다른 이모지 선택');more.disabled=Boolean(host.pending);more.onclick=()=>{handle?.dismiss();emojiPicker(menu,react)};quick.append(more);body.append(quick)
     const reply=button('↩  답장','lp-discord-context-action');reply.onclick=()=>{handle?.dismiss();host.reply(post)}
     const pin=button(post.pinned?'메시지 고정 해제':'메시지 고정','lp-discord-context-action');pin.disabled=Boolean(host.pending);pin.onclick=()=>{handle?.dismiss();host.request({action:'pin',app:'discord',postId:post.id,channelId:post.channelId})}
     body.append(reply,pin);handle=sheet(menu,'메시지 동작',body)
@@ -128,7 +128,7 @@ export function discordMessage(host:MessageHost,post:SocialPost) {
   if(post.text)main.append(discordEmoteText(post.text,post.emotes))
   if(post.gif)main.append(gifMedia(post.gif))
   const reactions=el('div','lp-discord-reactions')
-  for(const reaction of post.reactions||[]) {const choice=button(`${reaction.emoji} ${reaction.actorIds.length}`,'lp-discord-reaction');choice.setAttribute('aria-label',`${reaction.emoji} reaction, ${reaction.actorIds.length} people`);choice.setAttribute('aria-pressed',String(reaction.actorIds.includes(owner)));choice.title=reaction.actorIds.map(id=>id===owner?'나':world.servers.flatMap(server=>server.participants||[]).find(member=>member.id===id)?.name||host.posts.find(post=>post.account.id===id)?.account.name||'Member').join(', ');choice.disabled=Boolean(host.pending);choice.onclick=()=>react(reaction.emoji);reactions.append(choice)}
+  for(const reaction of post.reactions||[]) {const choice=button(`${reaction.emoji} ${reaction.actorIds.length}`,'lp-discord-reaction');choice.setAttribute('aria-label',`${reaction.emoji} reaction, ${reaction.actorIds.length} people`);choice.setAttribute('aria-pressed',String(reaction.actorIds.includes(owner)));choice.title=reaction.actorIds.map(id=>id===owner?'나':world.servers.flatMap(server=>server.participants||[]).find(member=>member.id===id)?.name||host.posts.find(post=>post.account.id===id)?.account.name||'멤버').join(', ');choice.disabled=Boolean(host.pending);choice.onclick=()=>react(reaction.emoji);reactions.append(choice)}
   if(reactions.childElementCount){const add=button('+','lp-discord-reaction');add.setAttribute('aria-label',`Add reaction to ${member.name}’s message`);add.disabled=Boolean(host.pending);add.onclick=()=>emojiPicker(add,react);reactions.append(add);main.append(reactions)}
   if(post.pinned)main.append(el('span','lp-discord-pinned-label','고정됨'))
   row.append(avatarButton,main);return row

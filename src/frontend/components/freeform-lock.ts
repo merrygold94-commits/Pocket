@@ -11,7 +11,7 @@ export function renderFreeformLock(directory: FreeformDirectory | null, draft: F
   refresh(): void
 }): HTMLElement {
   const root = el('section', 'pocket-freeform-lock')
-  root.setAttribute('aria-label', 'Freeform lock screen')
+  root.setAttribute('aria-label', '자유 모드 잠금 화면')
   const mark = el('span', 'pocket-lock-mark'); mark.setAttribute('aria-hidden', 'true')
   mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>'
   const heading = el('h2', '', '편하게 둘러보세요.'); heading.tabIndex = -1

@@ -76,7 +76,7 @@ export function buildVoicePill(options: {
 
   const setTranscriptOpen = (open: boolean) => {
     transcriptToggle.setAttribute('aria-expanded', String(open))
-    toggleLabel.textContent = open ? 'Hide transcript' : 'Transcript'
+    toggleLabel.textContent = open ? '자막 숨기기' : '자막 보기'
     transcriptEl.hidden = !open
   }
 

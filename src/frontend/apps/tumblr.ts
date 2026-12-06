@@ -74,7 +74,7 @@ export function tumblrSearch(options: {
   screen.setAttribute('aria-label', 'Tumblr 둘러보기'); hero.append(el('h2', '', '둘러보기'))
   const form = el('form', 'lp-tumblr-search-form'), label = el('label'), input = el('input'), submit = button('검색', 'lp-tumblr-search-submit')
   form.setAttribute('role', 'search'); form.setAttribute('aria-label', 'Tumblr 게시물 검색')
-  input.type = 'search'; input.placeholder = 'Tumblr 검색'; input.value = ui.tumblrSearch || ''; input.maxLength = 180; input.autocomplete = 'off'; input.dataset.socialFocus = 'Tumblr search'
+  input.type = 'search'; input.placeholder = 'Tumblr 검색'; input.value = ui.tumblrSearch || ''; input.maxLength = 180; input.autocomplete = 'off'; input.dataset.socialFocus = '텀블러 검색'
   label.append(el('span', 'lp-social-visually-hidden', 'Tumblr 게시물 검색'), socialIcon('search'), input); submit.type = 'submit'; form.append(label, submit); hero.append(form); screen.append(hero)
   const results = el('section', 'lp-tumblr-search-results'); results.id = requestId('tumblr_search_results'); input.setAttribute('aria-controls', results.id); screen.append(results)
   const roots = new Map(posts.map(post => [post.id, post]))

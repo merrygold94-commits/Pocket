@@ -21,7 +21,7 @@ export function showWallpaperGallery(anchor: HTMLElement, wallpaper: PocketWallp
     for (const card of grid.querySelectorAll<HTMLElement>('[data-wallpaper-id]')) card.setAttribute('aria-pressed', String(card.dataset.wallpaperId === item.id))
   }
   const collNames: Record<string, string> = { All: '전체', Patterns: '패턴', Gradients: '그라데이션', Scenes: '장면' };
-  for (const collection of ['전체', 'Patterns', 'Gradients', 'Scenes']) {
+  for (const collection of ['전체', '패턴', '그라데이션', '장면']) {
     const filter = button(collNames[collection] || collection, 'lp-chip'); filter.setAttribute('aria-pressed', String(collection === '전체'))
     filter.addEventListener('click', () => {
       for (const chip of filters.querySelectorAll('button')) chip.setAttribute('aria-pressed', String(chip === filter))

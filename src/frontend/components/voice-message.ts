@@ -47,7 +47,7 @@ export class VoiceMessagePlayer {
     const supported = typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
     button.disabled = !enabled || (!supported && !connectionId)
     if (button.disabled) {
-      status.textContent = enabled ? 'Speech playback unavailable in this browser.' : 'Voice playback is disabled in Settings.'
+      status.textContent = enabled ? '이 브라우저에서는 음성 재생을 지원하지 않습니다.' : '설정에서 음성 재생이 비활성화되어 있습니다.'
       setTranscriptOpen(true)
     }
 
@@ -61,11 +61,11 @@ export class VoiceMessagePlayer {
         const active: NonNullable<VoiceMessagePlayer['active']> = { button, setPlaying, status, abort: new AbortController() }
         this.active = active
         setPlaying(true)
-        status.textContent = 'Preparing voice message…'
+        status.textContent = '음성 메시지 준비 중…'
         active.timer = setTimeout(() => {
           if (this.active !== active) return
           this.stop()
-          status.textContent = 'TTS generation timed out. Try again.'
+          status.textContent = 'TTS 생성 시간이 초과되었습니다. 다시 시도해 주세요.'
           setTranscriptOpen(true)
         }, 90_000)
 
@@ -78,7 +78,7 @@ export class VoiceMessagePlayer {
           active.audio.onerror = () => {
             if (this.active !== active) return
             this.stop()
-            status.textContent = 'Could not play the generated audio. The transcript is available below.'
+            status.textContent = '생성된 오디오를 재생할 수 없습니다. 아래에서 자막을 확인할 수 있습니다.'
             setTranscriptOpen(true)
           }
           await active.audio.play()
@@ -86,7 +86,7 @@ export class VoiceMessagePlayer {
         }).catch((error) => {
           if (this.active !== active) return
           this.stop()
-          status.textContent = error instanceof Error ? error.message : 'TTS playback failed. The transcript is available below.'
+          status.textContent = error instanceof Error ? error.message : 'TTS 재생에 실패했습니다. 아래에서 자막을 확인할 수 있습니다.'
           setTranscriptOpen(true)
         })
         return
@@ -114,14 +114,14 @@ export class VoiceMessagePlayer {
       utterance.onend = finish
       utterance.onerror = () => {
         finish()
-        status.textContent = 'Could not play this voice message. The transcript is available below.'
+        status.textContent = '이 음성 메시지를 재생할 수 없습니다. 아래에서 자막을 확인할 수 있습니다.'
         setTranscriptOpen(true)
       }
       try {
         window.speechSynthesis.speak(utterance)
       } catch {
         finish()
-        status.textContent = 'Speech playback failed. Try again.'
+        status.textContent = '음성 재생에 실패했습니다. 다시 시도해 주세요.'
         setTranscriptOpen(true)
       }
     })

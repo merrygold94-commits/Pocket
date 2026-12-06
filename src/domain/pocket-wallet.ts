@@ -22,7 +22,7 @@ export function transact(wallet:PocketWallet,input:{amount:unknown;label:unknown
   const amount=walletAmount(input.amount,wallet.currency),label=walletText(input.label),payer=walletText(input.payer,80)||'You',external=amount<0&&payer!=='You'
   if(!amount||!label)throw new Error('Add an amount and a description.')
   const balance=walletAmount(wallet.balance+(external?0:amount),wallet.currency)
-  const transaction={id,amount,label,category:walletText(input.category,40)||'Other',payer,external,at}
+  const transaction={id,amount,label,category:walletText(input.category,40)||'기타',payer,external,at}
   wallet.balance=balance;wallet.transactions=[...wallet.transactions,transaction].slice(-500);return transaction
 }
 export function convertWallet(wallet:PocketWallet,currency:string,factor?:unknown):PocketWallet {

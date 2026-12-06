@@ -21,7 +21,7 @@ export function inspectFreeformLore(entries: any[], scan: string): {text: string
   const selected = [...entries].sort((a,b) => (b.priority || 0) - (a.priority || 0) || (b.order_value || 0) - (a.order_value || 0)).flatMap(entry => {
     const row = {id:String(entry.id || ''), title:String(entry.comment || entry.uid || entry.id || 'Untitled entry').slice(0,160), bookId:String(entry.world_book_id || ''), reason:'', chars:0}
     diagnostics.push(row)
-    if (entry.disabled || !entry.content || seen.has(entry.id)) { row.reason = entry.disabled ? 'Disabled' : !entry.content ? 'Empty' : 'Duplicate'; return [] }
+    if (entry.disabled || !entry.content || seen.has(entry.id)) { row.reason = entry.disabled ? 'Disabled' : !entry.content ? '비어 있음' : 'Duplicate'; return [] }
     const matches = (key: string) => {
       if (!key.trim()) return false
       const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

@@ -438,7 +438,7 @@ function editor(h: DatingHost, p: DatingProfile, self: boolean): HTMLElement {
     const discard=act(self?'Discard character edits':'Discard draft',()=>{clearProfileEditor(h.ui);h.render();},false,'x');
     bar.append(dirty,save,discard);card.append(bar);
     const preview=el('aside','lumistry-editor-preview');preview.setAttribute('aria-label','Live dating card preview');
-    const paint=()=>{dirty.textContent=profileEditorDirty(h.ui)?'Unsaved changes':'No unsaved edits';preview.replaceChildren(el('h2','lp-title','Preview dating card'),profileCard(h,p,false));};
+    const paint=()=>{dirty.textContent=profileEditorDirty(h.ui)?'저장되지 않은 변경사항':'No unsaved edits';preview.replaceChildren(el('h2','lp-title','Preview dating card'),profileCard(h,p,false));};
     card.addEventListener('input',paint);card.addEventListener('change',paint);paint();
     const layout=el('div','lumistry-editor-layout');layout.append(card,preview);return layout;
 }
@@ -770,7 +770,7 @@ function renderLumistryContent(h: DatingHost): HTMLDivElement {
     page.append(content);
     const preferenceScope=JSON.stringify([h.state.chatId,h.state.characterId,h.owner]);
     if(h.ui.preferenceDraft&&h.ui.preferenceDraft.scope!==preferenceScope){h.ui.preferenceDraft=undefined;h.ui.preferenceLeave=undefined;h.ui.selfPage=undefined;}
-    if(h.ui.editorLeave){const warning=el('section','lp-card lp-stack');warning.setAttribute('role','alertdialog');warning.setAttribute('aria-label','Unsaved profile changes');warning.append(el('h2','lp-title','Unsaved changes'),el('p','lp-copy','Keep editing or discard this draft. Your saved profile has not changed.'),act('계속 편집',()=>{h.ui.editorLeave=undefined;h.render();}),act('Discard changes and leave',()=>{const go=h.ui.editorLeave;clearProfileEditor(h.ui);go?.();h.render();},false,undefined,true));content.append(warning);return page;}
+    if(h.ui.editorLeave){const warning=el('section','lp-card lp-stack');warning.setAttribute('role','alertdialog');warning.setAttribute('aria-label','Unsaved profile changes');warning.append(el('h2','lp-title','저장되지 않은 변경사항'),el('p','lp-copy','Keep editing or discard this draft. Your saved profile has not changed.'),act('계속 편집',()=>{h.ui.editorLeave=undefined;h.render();}),act('Discard changes and leave',()=>{const go=h.ui.editorLeave;clearProfileEditor(h.ui);go?.();h.render();},false,undefined,true));content.append(warning);return page;}
     if(h.ui.preferenceLeave){const warning=el('div','lp-card lp-stack');warning.dataset.draftWarning='true';warning.setAttribute('role','alertdialog');warning.setAttribute('aria-label','Unsaved preferences');warning.append(el('h2','lp-title','Unsaved preferences'),el('p','lp-copy','Keep editing or discard this draft before leaving. Saved preferences have not changed.'),act('계속 편집',()=>{h.ui.preferenceLeave=undefined;h.render();}),act('Discard changes and leave',()=>{const go=h.ui.preferenceLeave;h.ui.preferenceLeave=undefined;go?.();h.render();},false,undefined,true));content.append(warning);return page;}
     const settingsTools=h.ui.tab==='settings'?el('details','lp-card lumistry-settings-section'):undefined;
     const diagnostics=el('div','lp-stack');

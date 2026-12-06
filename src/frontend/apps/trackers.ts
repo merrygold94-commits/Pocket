@@ -140,7 +140,7 @@ function detail(host: TrackerViewHost, tracker: PhoneTracker): HTMLDivElement {
   operations.setAttribute('aria-busy', String(host.pending))
   const change = (payload: Record<string, unknown>) => host.send('lumiphone:action', { action: 'tracker', payload: { trackerId: tracker.id, reason: 'Changed in Pocket', ...payload } })
   if (tracker.kind === 'state' && tracker.freeText) {
-    const text=el('textarea','lp-textarea'); text.value=tracker.state; text.maxLength=2000; text.setAttribute('aria-label','Field text');
+    const text=el('textarea','lp-textarea'); text.value=tracker.state; text.maxLength=2000; text.setAttribute('aria-label','필드 텍스트');
     const save=button('텍스트 저장','lp-button'); save.disabled=host.pending; save.onclick=()=>change({operation:'set_state',state:text.value});
     const reset=button('텍스트 초기화','lp-button lp-button-quiet');reset.disabled=host.pending;reset.onclick=()=>change({operation:'reset'});
     operations.append(text,save,reset)
@@ -164,13 +164,13 @@ function detail(host: TrackerViewHost, tracker: PhoneTracker): HTMLDivElement {
     if (tracker.kind === 'timer' && tracker.updateMode === 'automatic') {
       const pause = button(tracker.clockPaused ? '시계 재개' : '시계 일시 정지')
       pause.addEventListener('click', () => change({ command: 'clock', clockAction: tracker.clockPaused ? 'resume' : 'pause' }))
-      operations.append(pause, el('p', 'lp-copy', tracker.clockPaused ? 'Resume from this value, without counting the paused time.' : `Runs on ${tracker.clock === 'real' ? 'real time' : 'the story clock'}.`))
+      operations.append(pause, el('p', 'lp-copy', tracker.clockPaused ? '일시정지된 시간은 계산하지 않고 이 값부터 다시 시작합니다.' : `Runs on ${tracker.clock === 'real' ? 'real time' : 'the story clock'}.`))
     }
     const amount = el('input', 'lp-input'); amount.type = 'number'; amount.step = 'any'; amount.value = String(host.draft?.operationAmount ?? (tracker.kind === 'counter' ? tracker.step : 1))
     amount.addEventListener('input', () => host.updateDraft({ ...host.draft, operationAmount: amount.value }))
-    amount.setAttribute('aria-label', 'Tracker amount')
+    amount.setAttribute('aria-label', '트래커 수량')
     const row = el('div', 'lp-tracker-operation-row')
-    for (const [operation, label] of [['subtract', '−'], ['add', '+'], ['set', 'Set']] as const) {
+    for (const [operation, label] of [['subtract', '−'], ['add', '+'], ['set', '설정']] as const) {
       const control = button(label)
       control.addEventListener('click', () => { if (amount.value.trim() && Number.isFinite(Number(amount.value))) change({ operation, amount: Number(amount.value) }) })
       row.appendChild(control)

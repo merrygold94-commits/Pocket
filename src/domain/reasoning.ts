@@ -1,14 +1,14 @@
 import type { DevicePreferences } from '../types.js'
 
 export const POCKET_REASONING_OPTIONS = [
-  ['off', 'Off · recommended for texting'],
-  ['inherit', 'Connection default'],
-  ['minimal', 'Minimal'],
-  ['low', 'Low'],
-  ['medium', 'Medium'],
-  ['high', 'High'],
-  ['xhigh', 'Extra high'],
-  ['max', 'Maximum'],
+  ['off', '끔 · 문자 대화에 권장'],
+  ['inherit', '연결 기본값'],
+  ['minimal', '최소'],
+  ['low', '낮음'],
+  ['medium', '보통'],
+  ['high', '높음'],
+  ['xhigh', '매우 높음'],
+  ['max', '최대'],
 ] as const
 
 export function normalizeReasoningEffort(value: unknown): NonNullable<DevicePreferences['reasoningEffort']> {

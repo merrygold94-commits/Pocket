@@ -95,12 +95,12 @@ function sequence(group: PhoneSequenceEntry[], open: (activity: PocketActivity, 
   phone.dataset.playback = 'playing'
   phone.dataset.reducedMotion = String(Boolean(first.options.reducedMotion))
   const controls = document.createElement('div'); controls.className = 'pocket-phone-playback'
-  for (const label of ['Replay', 'Show all']) {
+  for (const label of ['다시 재생', '모두 표시']) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = label
     button.setAttribute('aria-label', `${label} phone messages`)
     button.addEventListener('click', () => {
       phone.dataset.playback = 'complete'
-      if (label === 'Replay') { void phone.offsetWidth; phone.dataset.playback = 'playing' }
+      if (label === '다시 재생') { void phone.offsetWidth; phone.dataset.playback = 'playing' }
     })
     controls.append(button)
   }

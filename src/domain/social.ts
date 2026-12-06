@@ -7,7 +7,7 @@ import { socialGif, normalizeReactions, validEmoji, gradientColors, type SocialG
 
 export const SOCIAL_APPS = ['twitter', 'discord', 'instagram', 'tumblr'] as const
 export type SocialApp = typeof SOCIAL_APPS[number]
-export const SOCIAL_NAMES: Record<SocialApp, string> = { twitter: 'Twitter', discord: 'Discord', instagram: 'Instagram', tumblr: 'Tumblr' }
+export const SOCIAL_NAMES: Record<SocialApp, string> = { twitter: '트위터', discord: '디스코드', instagram: '인스타그램', tumblr: '텀블러' }
 export const isSocialApp = (value: unknown): value is SocialApp => SOCIAL_APPS.includes(value as SocialApp)
 export interface SocialAccount { id: string; name: string; handle: string; actorId?: string; cardId?: string; bankId?: string; avatarUrl?: string; bio?: string; accent?: string }
 export interface SocialGuestCard { id: string; name: string; role?: string; personality?: string; avatarUrl?: string; accent?: string; actorId?: string; kind?: 'npc-bank' | 'character' }

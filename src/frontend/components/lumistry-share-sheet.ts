@@ -39,7 +39,7 @@ export function lumistryShareSheet(options: {
       const capture = createLumistryCapture(state, draft)
       preview.append(renderLumistryCapture(capture))
       request = draft; previewText = lumistryCaptureText(capture)
-    } catch (e) { error.textContent = e instanceof Error ? e.message : 'Unable to preview.' }
+    } catch (e) { error.textContent = e instanceof Error ? e.message : '미리보기를 불러올 수 없습니다.' }
     send.disabled = !request || !target.value
   }
   const renderChoices = () => {

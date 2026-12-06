@@ -11,15 +11,15 @@ export function pocketShareSources(state:PhoneState):PocketShareSource[] {
   for(const c of state.conversations){
     if(!c.includesPocketPersona || c.archived || c.channel==='dating' && c.datingOwnerId!==owner)continue
     const items=committedConversationMessages(c,state).filter(m=>m.sender!=='system' && m.status!=='pending' && m.status!=='failed').map(m=>({id:m.id,speaker:m.sender==='persona'?state.pocketPersona.displayName||'You':m.senderName,text:m.text,photoDescription:m.datingPhoto?.description||m.photo?.prompt||(m.imageId?'Photo attachment; visual contents are not available.':'')}))
-    if(items.length)sources.push({id:`conversation:${c.id}`,title:`${c.channel==='dating'?'Lumistry':'Messages'} · ${c.title}`,items})
+    if(items.length)sources.push({id:`conversation:${c.id}`,title:`${c.channel==='dating'?'Lumistry':'메시지'} · ${c.title}`,items})
   }
-  if(state.notes.length)sources.push({id:'notes',title:'Notes',items:state.notes.map(n=>({id:n.id,speaker:n.title,text:n.body,photoDescription:''}))})
-  if(state.events.length)sources.push({id:'calendar',title:'Timeline',items:state.events.map(e=>({id:e.id,speaker:e.title,text:[e.whenText||e.start,e.description,(e.participantNames||[]).join(', ')].filter(Boolean).join('\n'),photoDescription:''}))})
-  if(state.trackers.length)sources.push({id:'trackers',title:'Trackers',items:state.trackers.map(t=>({id:t.id,speaker:t.label,text:t.kind==='state'?t.state:`${t.value}${t.unit||''}`,photoDescription:''}))})
-  if(state.weather.location)sources.push({id:'weather',title:'Weather',items:[{id:'current',speaker:state.weather.location,text:`${state.weather.condition} · ${state.weather.temperature}°${state.weather.unit}\n${state.weather.details||''}`,photoDescription:''}]})
+  if(state.notes.length)sources.push({id:'notes',title:'메모',items:state.notes.map(n=>({id:n.id,speaker:n.title,text:n.body,photoDescription:''}))})
+  if(state.events.length)sources.push({id:'calendar',title:'타임라인',items:state.events.map(e=>({id:e.id,speaker:e.title,text:[e.whenText||e.start,e.description,(e.participantNames||[]).join(', ')].filter(Boolean).join('\n'),photoDescription:''}))})
+  if(state.trackers.length)sources.push({id:'trackers',title:'트래커',items:state.trackers.map(t=>({id:t.id,speaker:t.label,text:t.kind==='state'?t.state:`${t.value}${t.unit||''}`,photoDescription:''}))})
+  if(state.weather.location)sources.push({id:'weather',title:'날씨',items:[{id:'current',speaker:state.weather.location,text:`${state.weather.condition} · ${state.weather.temperature}°${state.weather.unit}\n${state.weather.details||''}`,photoDescription:''}]})
   for(const app of ['twitter','instagram','tumblr','discord'] as const){
     const posts=(state.social?.posts||[]).filter(p=>p.app===app && (app!=='discord'||state.social?.servers.some(server=>server.memberActorIds.includes(owner)&&server.channels.some(channel=>channel.id===p.channelId))))
-    if(posts.length)sources.push({id:app,title:app==='twitter'?'Twitter':app==='instagram'?'Instagram':app==='tumblr'?'Tumblr':'Discord',items:posts.map(p=>({id:p.id,speaker:p.account.name,text:[p.title,p.text].filter(Boolean).join('\n'),photoDescription:p.photo||(p.imageId?'Photo attachment; visual contents are not available.':'')}))})
+    if(posts.length)sources.push({id:app,title:app==='twitter'?'트위터':app==='instagram'?'인스타그램':app==='tumblr'?'텀블러':'디스코드',items:posts.map(p=>({id:p.id,speaker:p.account.name,text:[p.title,p.text].filter(Boolean).join('\n'),photoDescription:p.photo||(p.imageId?'Photo attachment; visual contents are not available.':'')}))})
   }
   return sources
 }

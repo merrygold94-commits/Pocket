@@ -10,7 +10,7 @@ export function patchMessageProgress(root:ParentNode,id:string,busy:{phase:'chec
  const region=thread.querySelector<HTMLElement>('[data-pocket-progress]');if(!region)return;
  const group=thread.dataset.conversationKind==='group';region.replaceChildren();
  if(busy){const node=region.ownerDocument.createElement('div');node.className=group?'lp-group-typing':busy.phase==='checking'?'lp-conversation-status':'lp-bubble lp-bubble-pending';node.setAttribute('role','status');node.setAttribute('aria-live','polite');if(!group)node.dataset.sender='contact';if(busy.phase!=='checking')node.setAttribute('aria-label',group?`${busy.name} is typing`:'상대방이 입력 중...');
-  if(group||busy.phase==='checking'){const label=region.ownerDocument.createElement('span');label.textContent=busy.phase==='checking'?group?(thread.dataset.progressTitle||busy.name):'Checking for reply…':`${busy.name} is typing…`;node.append(label);}
+  if(group||busy.phase==='checking'){const label=region.ownerDocument.createElement('span');label.textContent=busy.phase==='checking'?group?(thread.dataset.progressTitle||busy.name):'답장 확인 중…':`${busy.name} is typing…`;node.append(label);}
   if(group||busy.phase!=='checking'){const dots=region.ownerDocument.createElement('span');dots.className='lp-typing-dots';for(let i=0;i<3;i++)dots.append(region.ownerDocument.createElement('i'));node.append(dots);}region.append(node);
  }
  const button=root.querySelector<HTMLButtonElement>('[data-pocket-reply-control]');

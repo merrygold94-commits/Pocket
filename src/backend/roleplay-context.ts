@@ -135,7 +135,7 @@ export async function assemblePocketContext(options: {
     const role = message.role === 'user'
       ? `Pocket Persona (${state.pocketPersona.displayName?.trim() || 'You'})`
       : message.role === 'assistant'
-        ? `Active RP Character (${state.characterName || 'Character'})`
+        ? `Active RP Character (${state.characterName || '캐릭터'})`
         : 'System'
     const anchor = clean(message.id, 180)
     const source = anchor ? ` [${anchor} #${messageIndex(message, hostMessages.length - selectedRecent.length + index)}]` : ''

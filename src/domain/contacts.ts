@@ -123,7 +123,7 @@ export function normalizePocketContact(value: unknown, context: {
     id: contactId,
     name,
     aliases: [...new Set((Array.isArray(value.aliases) ? value.aliases : []).map(alias => clean(alias, 120)).filter(Boolean))].slice(0, 24),
-    role: clean(value.role, 120) || clean(value.subtitle, 120) || (source.kind === 'character' ? 'Character' : source.kind === 'council' ? 'Council member' : 'Pocket NPC'),
+    role: clean(value.role, 120) || clean(value.subtitle, 120) || (source.kind === 'character' ? '캐릭터' : source.kind === 'council' ? '위원회 멤버' : 'Pocket NPC'),
     description,
     identityBrief,
     phoneProfile: normalizePhoneProfile(value.phoneProfile),
@@ -338,8 +338,8 @@ function activeContact(context: { characterId: string; characterName: string; no
   const contactId = context.characterId || 'character'
   return {
     id: contactId,
-    name: context.characterName || 'Character',
-    role: 'Character',
+    name: context.characterName || '캐릭터',
+    role: '캐릭터',
     description: '',
     identityBrief: '',
     sceneNote: '',
@@ -404,7 +404,7 @@ export function normalizeContactCollections(value: AnyRecord, context: {
       current = activeContact(context)
       contacts.unshift(current)
     }
-  } else if (current && context.characterName && context.characterName !== 'Character') {
+  } else if (current && context.characterName && context.characterName !== '캐릭터') {
     current.name = context.characterName
   }
 
